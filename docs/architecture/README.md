@@ -3,6 +3,14 @@
 This directory explains GiftUI's current accepted architecture. Its contents
 must be derived from accepted ADRs and updated when those decisions change.
 
+Follow the
+[amendment and source-state alignment rules](../engineering/DOCUMENTATION_RULES.md#amendments-rationale-and-source-state-alignment):
+keep explanations aligned with approved changes, refresh source-derived
+references with relevant code changes, and link explicit gap records wherever
+accepted design, approved contracts, and the source state differ. Label source
+baselines and implementation status so that a design description cannot be
+mistaken for evidence of completed migration.
+
 Architecture documents do not approve designs:
 
 ```text

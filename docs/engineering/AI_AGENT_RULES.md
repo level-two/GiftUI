@@ -138,6 +138,13 @@ authorization that experiment would normally require.
 
 ## Artifact creation and updates
 
+For amendments and relevant source changes, follow
+[Amendments, rationale, and source-state alignment](DOCUMENTATION_RULES.md#amendments-rationale-and-source-state-alignment).
+Record prior rationale and amendment provenance, update affected Specifications
+through their approval gates and architecture explanations with approved
+changes, and maintain linked source-state gaps. Check these obligations before
+reporting the work complete; approval and implementation are separate claims.
+
 When creating or superseding a lifecycle artifact:
 
 - allocate an immutable ID and use the matching template;

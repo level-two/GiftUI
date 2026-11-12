@@ -141,6 +141,69 @@ When two authoritative artifacts conflict, stop affected downstream work,
 record the conflict, and obtain human direction. Do not choose authority by
 document date alone.
 
+## Amendments, rationale, and source-state alignment
+
+### Preserve Proposal and RFC reasoning
+
+Substantive amendments to Proposals and RFCs MUST preserve the earlier problem,
+constraints, alternatives, trade-offs, and reasons for the original direction.
+Do not rewrite the document as though the new understanding had always been
+known. Current prose MAY be revised for clarity, but a dated amendment record
+MUST explain what changed, why, what evidence prompted it, and which sections
+and downstream artifacts are affected. Preserve the earlier rationale in the
+document or link to an exact Git revision/path or durable historical artifact.
+Git history alone, without a discoverable reference and explanation, is not an
+amendment record. Editorial corrections do not require such a record.
+
+For an accepted Proposal or approved RFC, distinguish proposed amendments from
+the approved baseline and record explicit approval provenance before treating
+changed scope or design as approved. Earlier approval does not approve later
+amendments. Retain previous approval records and link successors in both
+directions when superseding an artifact. RFC amendments do not replace the
+required new or superseding ADR for an accepted architecture change.
+
+### Maintain approved contracts and architecture explanations
+
+Every approved change MUST include an impact review of affected Specifications,
+architecture documentation, implementation records, and traceability links.
+Update affected explanations and links in the same change; if a dependent
+Specification amendment still needs review, record that pending work explicitly
+and do not present the existing contract as conforming to the new decision.
+Specification changes MUST pass their existing review and approval gates before
+implementation relies on them. Update the feature manifest when its status or
+relationships change.
+
+Architecture documentation MUST distinguish accepted design from implemented
+behavior. Source-derived descriptions, including module and interface
+references, MUST be updated with relevant source changes and identify their
+source baseline (revision and, when applicable, working-tree changes). A
+historical snapshot MAY remain unchanged when clearly labeled and linked from
+the current explanation with its limitations. Neither a source snapshot nor
+an architecture explanation establishes conformance or replaces an ADR or Spec.
+
+### Track gaps against the source state
+
+When approved architecture, approved Specifications, documentation, and source
+state differ, the change discovering or introducing the gap MUST record it in
+an affected artifact or linked implementation/conformance record. Each gap
+MUST identify:
+
+- the governing ADRs, Specifications, and affected requirements or criteria;
+- the observed source baseline, relevant paths, and available evidence;
+- the expected behavior and observed difference, including unverified aspects;
+- its disposition: pending contract review, planned migration, implementation
+  defect, stale description, or unresolved conflict;
+- the next action, responsible role or linked task, and applicable approval or
+  verification gate.
+
+Affected Specs and architecture explanations MUST link to the gap record and
+make their implementation status clear. Revisit these records with relevant
+contract or source changes; close gaps only with linked resolution evidence,
+preserving the original observation and disposition history. Do not silently
+rewrite a Spec to match code, claim implementation from approval alone, or treat
+a gap record as permission to bypass an existing gate. Nonblocking postponed
+work follows the deferred-work track; current blockers remain visible as such.
+
 ## Approval authority
 
 AI agents may draft, review, propose edits, identify apparent consensus, and

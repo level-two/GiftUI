@@ -297,6 +297,13 @@ backward status edit that erases history.
 
 ## Change routing
 
+Every substantive Proposal or RFC amendment and every change affecting contract
+or source alignment MUST follow
+[Amendments, rationale, and source-state alignment](DOCUMENTATION_RULES.md#amendments-rationale-and-source-state-alignment).
+Preserve earlier reasoning, review downstream impact, and keep approved design,
+actual implementation, and unresolved gaps distinguishable throughout the
+lifecycle.
+
 ### Deferred decision or idea discovered in an active artifact
 
 Do not solve it merely because it was noticed. Determine whether it blocks the
