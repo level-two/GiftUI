@@ -6,7 +6,7 @@ status: accepted
 authors:
   - codex
 created: 2026-10-05
-updated: 2026-11-07
+updated: 2026-11-18
 proposal: []
 related_rfcs:
   - RFC-013
@@ -90,6 +90,9 @@ the [acceptance record](../iterations/iteration-003-review/rfc-014-adr-acceptanc
 preserves that gate. Affected Spec approval remains outstanding. RFC-013's
 independent external-delivery design remains draft.
 
+On 2026-11-18, Eugene accepted the [Host experience clarification](#host-experience--2026-11-18)
+for EI-002–005.
+
 ## Reusable host delivery clarification — 2026-11-07
 
 Eugene explicitly strengthened the external-host outcome in
@@ -102,6 +105,24 @@ bespoke framework wiring must be migrated and retired, with justified applicatio
 adapters retained. [RFC-013](../rfcs/rfc-013-external-application-and-backend-integration.md#reusable-host-delivery-requirement--2026-11-07)
 records the requirement and unresolved design questions. This clarification
 approves delivery scope, not a public API, package topology or ownership contract.
+
+## Host experience — 2026-11-18
+
+An application author chooses a Host for the target platform and supplies the
+application’s views, services, resources and configuration. The Host assembles
+a compatible UI stack and exposes a small interface to start, drive and stop
+it. If the configuration is incompatible, the author can identify what needs
+to change.
+
+The application can let the platform drive the UI or advance it in bounded
+steps from its own event loop or firmware scheduler. In both Static and Dynamic
+builds, the application can stop the UI and continue running. Resources the
+application lends to GiftUI remain usable after shutdown or failed startup.
+
+The external counter and Signal Analyzer should both demonstrate this division
+of responsibility in their entry points. An integrator using the recording
+display adapter should be able to change the display through the same Host
+lifecycle without modifying GiftUI.
 
 ## Summary
 
