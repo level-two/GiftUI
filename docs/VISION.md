@@ -1,38 +1,38 @@
 # GiftUI Vision
 
-GiftUI aims to make embedded UI development predictable: developers should be
-able to create an interface, understand how it will behave and what it will
+GiftUI aims to make embedded UI development predictable: developers should be  
+able to create an interface, understand how it will behave and what it will  
 cost, and carry it across very different hardware with confidence.
 
-We envision a resource-aware UI development platform that brings together
-portable interfaces, faithful simulation, resource analysis, hardware feedback,
-and intelligent tooling. The SwiftUI-inspired Swift DSL is the starting
-experience. Over time, the platform should serve multiple frontends and
+We envision a resource-aware UI development platform that brings together  
+portable interfaces, faithful simulation, resource analysis, hardware feedback,  
+and intelligent tooling. The SwiftUI-inspired Swift DSL is the starting  
+experience. Over time, the platform should serve multiple frontends and  
 languages around a shared understanding of UI behavior and constraints.
 
 ## Develop with the target in view
 
-Developers should be able to prototype on desktop and see how an interface
-behaves on their intended device before hardware is available. Fast previews
-and a high-fidelity digital twin should reflect the target's display,
+Developers should be able to prototype on desktop and see how an interface  
+behaves on their intended device before hardware is available. Fast previews  
+and a high-fidelity digital twin should reflect the target's display,  
 capabilities, input, timing, and resource limits.
 
-Developers should be able to reproduce interactions, compare visual results,
-and catch regressions without repeatedly deploying to a device. Comparing
-simulation with real-device behavior should reveal where predictions can be
+Developers should be able to reproduce interactions, compare visual results,  
+and catch regressions without repeatedly deploying to a device. Comparing  
+simulation with real-device behavior should reveal where predictions can be  
 trusted and where hardware validation is still needed.
 
 ## Make resource costs understandable and actionable
 
-Memory, binary size, rendering work, and responsiveness should be visible parts
-of designing an interface. Developers should understand where resources go,
-which screens or components are expensive, and whether a change fits their
+Memory, binary size, rendering work, and responsiveness should be visible parts  
+of designing an interface. Developers should understand where resources go,  
+which screens or components are expensive, and whether a change fits their  
 target's budget.
 
-GiftUI should connect prediction with measurement. Hardware observations should
-refine models, and models should help explain measurements. Optimization tools
-should offer understandable alternatives and expose their trade-offs, helping
-developers answer questions such as “how can this interface fit into 128 KB of
+GiftUI should connect prediction with measurement. Hardware observations should  
+refine models, and models should help explain measurements. Optimization tools  
+should offer understandable alternatives and expose their trade-offs, helping  
+developers answer questions such as “how can this interface fit into 128 KB of  
 RAM?” while preserving the behavior that matters.
 
 The development experience should form a continuous loop:
@@ -41,61 +41,78 @@ The development experience should form a continuous loop:
 
 ## Carry one UI model across diverse hardware
 
-A common application model should remain useful from rich desktop and Linux
-systems to small, constrained microcontrollers. Developers should be able to
-prototype on desktop and deploy to embedded hardware without abandoning their
+A common application model should remain useful from rich desktop and Linux  
+systems to small, constrained microcontrollers. Developers should be able to  
+prototype on desktop and deploy to embedded hardware without abandoning their  
 UI's structure, state, and interaction model.
 
-Developers should be able to adapt an interface to different displays and
-available features, understand what each target can support, and choose an
-appropriate experience for it. The platform should serve both rich dynamic
+Developers should be able to adapt an interface to different displays and  
+available features, understand what each target can support, and choose an  
+appropriate experience for it. The platform should serve both rich dynamic  
 applications and tightly bounded embedded systems.
 
-Teams should be able to bring their existing displays, hardware services, and
+Teams should be able to bring their existing displays, hardware services, and  
 drivers, and carry their UI forward as those underlying technologies change.
 
 ## Let UI meaning outlive a frontend or implementation
 
-GiftUI's long-term value should be accessible through more than one source
-language or UI syntax. A shared semantic foundation could connect frontends,
-simulation, analysis, optimization, and execution without tying those tools to
+GiftUI's long-term value should be accessible through more than one source  
+language or UI syntax. A shared semantic foundation could connect frontends,  
+simulation, analysis, optimization, and execution without tying those tools to  
 one renderer or core implementation language.
 
-Swift should remain a natural, expressive way to build GiftUI applications.
-Alternative frontends and language-independent boundaries should open the
+Swift should remain a natural, expressive way to build GiftUI applications.  
+Alternative frontends and language-independent boundaries should open the  
 platform to other ecosystems as real needs emerge.
 
 ## Make adoption gradual and informed
 
-Teams should be able to try GiftUI on an existing product, understand the
-benefits and limitations, and migrate incrementally. Developers working with
-LVGL, Qt/QML, Slint, or other frameworks should have a practical path to evaluate
+A developer with a supported board and display should be able to get a first  
+screen running before learning how to integrate new hardware. As an experiment  
+grows into a product, the team should be able to keep that screen and its tests,  
+move to a custom board, and fit UI updates into the product's existing firmware.
+
+Teams should be able to try GiftUI on an existing product, understand the  
+benefits and limitations, and migrate incrementally. Developers working with  
+LVGL, Qt/QML, Slint, or other frameworks should have a practical path to evaluate  
 GiftUI without first committing to a complete rewrite.
 
-Evaluation and migration tools should explain what maps faithfully, what is
-approximate, and what remains unsupported or opaque. They should also show how
-the result fits the chosen hardware. Compatibility layers, importers, and
-coexistence with existing UI and platform code could let teams adopt GiftUI one
+Evaluation and migration tools should explain what maps faithfully, what is  
+approximate, and what remains unsupported or opaque. They should also show how  
+the result fits the chosen hardware. Compatibility layers, importers, and  
+coexistence with existing UI and platform code could let teams adopt GiftUI one  
 screen or component at a time.
+
+## Open hardware support to independent maintainers
+
+Board vendors, community contributors, and product teams should be able to build,  
+test, and maintain their own GiftUI integrations independently of the core team.  
+A team should be able to keep a product-specific integration in-house or share  
+it so that another developer with the same hardware can start from a working  
+screen. Developers choosing an integration should be able to see who maintains  
+it, which hardware has been tested, and what limitations to expect.
 
 ## Make development intelligible to humans and agents
 
-Developers and AI agents should be able to explore an interface's structure and
-behavior, diagnose failures, evaluate costs, and verify changes through an
+Developers and AI agents should be able to explore an interface's structure and  
+behavior, diagnose failures, evaluate costs, and verify changes through an  
 integrated set of visual and programmable tools.
 
-Agents should eventually be able to participate in the complete development
-loop: propose changes, simulate, test, compare budgets, measure on authorized
-hardware, and refine the result. Durable architectural knowledge and traceable
+Agents should eventually be able to participate in the complete development  
+loop: propose changes, simulate, test, compare budgets, measure on authorized  
+hardware, and refine the result. Durable architectural knowledge and traceable  
 decisions should make this work understandable and reviewable.
 
 ## The experience we are working toward
 
-A developer can bring a new idea or an existing interface, choose a target,
-preview its behavior, understand its resource demands, improve it with clear
-feedback, and verify the result on hardware. The same understanding carries
-across tools, frontends, and devices.
+- **Build** a first screen from an idea or bring a screen from an existing product.
+- **Validate** its behavior in simulation, replay the same interactions on the  
+    device, and compare responsiveness and memory use against the target budget.
+- **Deploy** the interface on a development kit and carry its structure, state,  
+    and interactions forward to production hardware.
+- **Extend** GiftUI to a new board or display and make that integration reusable  
+    across products or available to other developers.
 
-That is GiftUI's long-term direction: an embedded UI development environment
-where portability, fidelity, resource accountability, and accessible tooling
+That is GiftUI's long-term direction: an embedded UI development environment  
+where portability, fidelity, resource accountability, and accessible tooling  
 reinforce one another.
