@@ -29,6 +29,13 @@ of designing an interface. Developers should understand where resources go,
 which screens or components are expensive, and whether a change fits their  
 target's budget.
 
+Teams should be able to estimate costs when configuring a target and refine
+those estimates in simulation. The budget should cover the whole UI stack,
+including memory reserved by the display driver. For example, switching to
+double buffering should show how much RAM the second buffer adds and how much
+headroom remains. Tools should distinguish known costs from estimates and flag
+costs that still need to be measured on the device.
+
 GiftUI should connect prediction with measurement. Hardware observations should  
 refine models, and models should help explain measurements. Optimization tools  
 should offer understandable alternatives and expose their trade-offs, helping  
@@ -51,8 +58,17 @@ available features, understand what each target can support, and choose an
 appropriate experience for it. The platform should serve both rich dynamic  
 applications and tightly bounded embedded systems.
 
-Teams should be able to bring their existing displays, hardware services, and  
-drivers, and carry their UI forward as those underlying technologies change.
+## Reuse existing hardware investments
+
+Teams should be able to adopt GiftUI on a board they already ship, using the
+display drivers, input drivers, and board support code they have tested on that
+hardware. An existing driver should be able to satisfy a GiftUI integration
+contract directly or through a thin adapter, including when the driver and the
+UI are written in different languages.
+
+Developers should be able to see which capabilities the assembled stack offers.
+If a team replaces a display or its driver, it should be able to identify which
+screens depend on a capability that changed and carry the rest of the UI forward.
 
 ## Let UI meaning outlive a frontend or implementation
 
