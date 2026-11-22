@@ -69,7 +69,8 @@ hardware. An existing driver should be able to satisfy a GiftUI integration
 contract directly or through a thin adapter, including when the driver and the
 UI are written in different languages.
 
-Developers should be able to see which capabilities the assembled stack offers.
+As part of its integration contract, every GiftUI host should expose the
+capabilities of its configured stack to applications and development tools.
 If a team replaces a display or its driver, it should be able to identify which
 screens depend on a capability that changed and carry the rest of the UI forward.
 
