@@ -22,6 +22,9 @@ and catch regressions without repeatedly deploying to a device. Comparing
 simulation with real-device behavior should reveal where predictions can be  
 trusted and where hardware validation is still needed.
 
+Developers should be able to control input and time in automated tests so they
+can reproduce UI behavior and verify changes before a device is available.
+
 ## Make resource costs understandable and actionable
 
 Memory, binary size, rendering work, and responsiveness should be visible parts  
@@ -70,6 +73,10 @@ Developers should be able to see which capabilities the assembled stack offers.
 If a team replaces a display or its driver, it should be able to identify which
 screens depend on a capability that changed and carry the rest of the UI forward.
 
+Applications should be able to declare the capabilities they require, verify
+that the configured stack provides them, and adapt their behavior to optional
+features.
+
 ## Let UI meaning outlive a frontend or implementation
 
 GiftUI's long-term value should be accessible through more than one source  
@@ -87,6 +94,10 @@ A developer with a supported board and display should be able to get a first
 screen running before learning how to integrate new hardware. As an experiment  
 grows into a product, the team should be able to keep that screen and its tests,  
 move to a custom board, and fit UI updates into the product's existing firmware.
+
+A team starting with a custom board and a working display driver should be able
+to bring up a first screen and grow that integration into one it can test,
+maintain, and ship.
 
 Teams should be able to try GiftUI on an existing product, understand the  
 benefits and limitations, and migrate incrementally. Developers working with  
