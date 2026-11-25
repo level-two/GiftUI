@@ -6,20 +6,38 @@ status: draft
 authors:
   - codex
 created: 2026-10-05
-updated: 2026-11-23
+updated: 2026-11-25
 proposal: []
-related_rfcs: []
-related_adrs: []
-related_specs: []
-related_future_work: []
-related_explorations: []
-related_spikes: []
+related_rfcs:
+  - RFC-013
+related_adrs:
+  - ADR-006
+  - ADR-007
+  - ADR-008
+  - ADR-010
+  - ADR-033
+related_specs:
+  - SPEC-002
+  - SPEC-009
+  - SPEC-012
+  - SPEC-013
+  - SPEC-014
+  - SPEC-015
+related_future_work:
+  - FW-016
+  - FW-030
+related_explorations:
+  - EXP-002
+related_spikes:
+  - SPIKE-014
 supersedes: []
 superseded_by: []
 target_milestone: null
 ---
 
 # PROPOSAL-007: External Application and Backend Integration
+
+**Decision status.** The maintainer accepted EI-001–005 on 5 October 2026. The [scope amendment](proposal-007-external-application-integration-amendment.md) identifies the proposed additions and changes to that baseline.
 
 ## Summary
 
@@ -29,9 +47,11 @@ Adopt the configured Host as the public integration boundary for external applic
 
 Creating an external application requires separating GiftUI framework setup from Signal Analyzer's application-specific code. Copying bootstrap code, source lists or storage offsets makes the consumer responsible for framework internals. Firmware teams also need to determine how UI work fits their scheduler and when existing drivers can safely reuse shared storage and peripherals.
 
+The preparation study found that a separately named consumer could compile portable declarations with both native Swift and the Embedded compiler, yet could not name `DisplayTarget` or `HostPresetBootstrap` through the package boundary. Pi and nRF already shared raster, session and endpoint machinery. The adoption gap was access to supported construction and application-independent inputs. These observations describe the preparation baseline. [Baseline study](../spikes/spike-014-external-consumer-access-baseline.md)
+
 ## Motivation
 
-The counter and Signal Analyzer answer two adoption questions. The counter demonstrates that a new consumer can start from a clean Swift package. Migrating Signal Analyzer exercises the same public integration with state, input, rendering and target-specific resource constraints. Together they provide a concrete stack-validation objective. The source proposal does not identify the corresponding requirement in ITERATION-001.
+The counter and Signal Analyzer answer two adoption questions. The counter demonstrates that a new consumer can start from a clean Swift package. Migrating Signal Analyzer exercises the same public integration with state, input, rendering and target-specific resource constraints. Together they provide a concrete stack-validation objective.
 
 ## Users / Use Cases
 
@@ -66,9 +86,13 @@ Use the role scenarios to design and review the public integration contracts. Ea
 
 ## Non-goals
 
+The reference work reuses the existing raster foundation. New graphics backends, general application lowering, a replacement Static runtime, a language-neutral frontend ABI, and deployment or flashing tools remain outside this investment. A bridge to an existing driver is within scope.
+
 Operating a registry, certifying third-party integrations and establishing separate release pipelines are independent product decisions. The reference delivery can demonstrate these contracts within one repository.
 
 ## Constraints
+
+Acceptance authorizes RFC design. Existing accepted ADRs and implemented specifications govern component ownership, visibility and runtime semantics until amended through their own review. Package names, factory signatures and binary ABI guarantees remain design decisions.
 
 - Support the four target configurations listed under Success Criteria. Static and Dynamic describe runtime behavior independently of library linkage.
 - Keep Static execution finite and zero-heap with explicit storage and build inputs. Identify owned and borrowed storage, declared capacities and unknown driver costs.
@@ -76,6 +100,8 @@ Operating a registry, certifying third-party integrations and establishing separ
 - Preserve borrowed storage until transfer completion or confirmed cancellation. Support drivers that cannot cancel and firmware that continues after UI shutdown.
 
 ## Success Criteria
+
+EI-001–005 carry the accepted outcomes forward. EI-006–008 are proposed additions. Their use as design scenarios can begin during RFC review.
 
 | ID | Observable outcome |
 | --- | --- |
@@ -151,7 +177,7 @@ The maintainer of an integration identifies its owner, supported versions, gener
 
 ## Deferred and Follow-up Work
 
-**Simulator (Vision).** The intended experience is to explore a target configuration away from the board. Workflows, fidelity, hardware modeling and public interfaces require a separate concept. Revisit when the target users and observations to reproduce have been defined. The deterministic Test Host in this proposal supplies a clock, scripted input and recorded output for repeatable software tests.
+**[Simulator (Vision)](../future-work/fw-022-contract-accurate-embedded-target-simulator.md).** The intended experience is to explore a target configuration away from the board. Workflows, fidelity, hardware modeling and public interfaces require a separate concept. Revisit when the target users and observations to reproduce have been defined. The deterministic Test Host in this proposal supplies a clock, scripted input and recorded output for repeatable software tests.
 
 **Resource accountability and optimization.** Once representative workloads, controls and instrumentation exist, investigate whole-stack attribution, RAM and stack peaks, linked flash size, transfer latency and throughput. Establish numerical budgets and performance criteria in that work. Current integration checks cover explicit ownership, declared capacities and finite zero-heap Static execution.
 
@@ -159,4 +185,3 @@ The maintainer of an integration identifies its owner, supported versions, gener
 
 - [GiftUI Vision](../VISION.md)
 - [GiftUI Principles](../PRINCIPLES.md)
-- [GiftUI MVP Scope](../iterations/iteration-001-mvp.md)
