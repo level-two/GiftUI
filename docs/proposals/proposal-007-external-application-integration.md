@@ -2,7 +2,7 @@
 id: PROPOSAL-007
 feature: external-application-integration
 title: External Application and Backend Integration
-status: draft
+status: accepted
 authors:
   - codex
 created: 2026-10-05
@@ -32,7 +32,7 @@ related_spikes:
   - SPIKE-014
 supersedes: []
 superseded_by: []
-target_milestone: null
+target_milestone:
 ---
 
 # PROPOSAL-007: External Application and Backend Integration
