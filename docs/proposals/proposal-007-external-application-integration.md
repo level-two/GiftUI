@@ -2,11 +2,11 @@
 id: PROPOSAL-007
 feature: external-application-integration
 title: External Application and Backend Integration
-status: accepted
+status: draft
 authors:
   - codex
 created: 2026-10-05
-updated: 2026-11-25
+updated: 2026-11-28
 proposal: []
 related_rfcs:
   - RFC-013
@@ -25,6 +25,7 @@ related_specs:
   - SPEC-015
 related_future_work:
   - FW-016
+  - FW-022
   - FW-030
 related_explorations:
   - EXP-002
@@ -32,16 +33,19 @@ related_spikes:
   - SPIKE-014
 supersedes: []
 superseded_by: []
-target_milestone:
+target_milestone: null
 ---
 
 # PROPOSAL-007: External Application and Backend Integration
 
-**Decision status.** The maintainer accepted EI-001–005 on 5 October 2026. The [scope amendment](proposal-007-external-application-integration-amendment.md) identifies the proposed additions and changes to that baseline.
-
 ## Summary
 
-Adopt the configured Host as the public integration boundary for external applications and hardware integrations. An application selects a generic integration, a maintained preset or a custom assembly at its entry point. All three paths must expose the effective capabilities, declared resource reservations and reproducible target profile of the assembled stack. An integration author must be able to replace a component, verify the resulting configuration and release a compatible update through public contracts.
+A product should be able to start a GiftUI session inside its own execution environment and retain control of the surrounding application. We propose the configured Host as the public boundary that coordinates a compatible UI stack, its access to product resources and the lifetime of that session. An application selects a generic integration, a maintained preset or a custom assembly at its entry point. All three paths must expose the effective capabilities, declared resource reservations and reproducible target profile of the assembled stack. An integration author must be able to replace a component, verify the resulting configuration and release a compatible update through public contracts.
+
+
+**Accepted baseline · 5 October 2026.** The maintainer accepted EI-001–005 and the original constraints, including the requirement to set measured flash, RAM and stack ceilings before implementation. That decision remains in force while this revision is under review.
+
+**Decision requested · 28 November 2026.** The scope changes proposed on 25 November are consolidated here with the subsequent Host discovery. The maintainer is asked to approve the configured Host obligations in Scope, review the design against all ten roles, add EI-006–008, and adopt the revised resource policy in Constraints. The additional integration checks under Success Criteria provide evidence for RFC review. Acceptance of this revision would authorize RFC design. RFC, ADR and specification approvals retain their own decision gates.
 
 ## Problem
 
@@ -51,7 +55,7 @@ The preparation study found that a separately named consumer could compile porta
 
 ## Motivation
 
-The counter and Signal Analyzer answer two adoption questions. The counter demonstrates that a new consumer can start from a clean Swift package. Migrating Signal Analyzer exercises the same public integration with state, input, rendering and target-specific resource constraints. Together they provide a concrete stack-validation objective.
+The counter and Signal Analyzer answer two adoption questions. The counter demonstrates that a new consumer can start from a clean Swift package. Migrating Signal Analyzer exercises the same public integration with state, input, rendering and target-specific resource constraints. The MVP stack-validation objective is to run the same Signal Analyzer through the public Host entry point on all four target configurations while preserving its observable behavior.
 
 ## Users / Use Cases
 
@@ -60,6 +64,8 @@ The counter and Signal Analyzer answer two adoption questions. The counter demon
 | Experiment without hardware | A view and a generic integration with a virtual display | Run the first screen locally, then replace presentation with a region-write adapter. Keep the view, state transitions and interaction tests. |
 | Application on known hardware | A maintained Host Preset and the documented display, input or resource overrides | Run with board defaults, inspect the selected components, and identify which combination and board revision have been verified. |
 | Product with existing firmware | A composition of existing drivers, platform services, scheduler and explicit storage or handles | Start and stop the UI inside the product. Replace one component through its public contract while other firmware clients continue using shared peripherals. |
+
+A standalone demo may let a preset own setup and drive the session. A product replacing an existing UI can supply its event loop, drivers and storage at the same boundary. For incremental adoption, verify that an independent client can continue using a shared service after GiftUI stops. A fixture can establish this ownership guarantee. Running two full graphics stacks on one surface also requires a presentation authority and a handover policy. That migration scenario remains Future Work.
 
 Use the role scenarios to design and review the public integration contracts. Each row identifies a question that the corresponding RFC or Spec should answer.
 
@@ -92,7 +98,9 @@ Operating a registry, certifying third-party integrations and establishing separ
 
 ## Constraints
 
-Acceptance authorizes RFC design. Existing accepted ADRs and implemented specifications govern component ownership, visibility and runtime semantics until amended through their own review. Package names, factory signatures and binary ABI guarantees remain design decisions.
+**Proposed change to resource acceptance.** Defer setting numerical consumer ceilings until representative workloads, controls and instrumentation exist. For this integration, require declared reservations, capacities, owners, lifetimes, aliases and unknown costs. Finite zero-heap Static execution and the matched setup comparison in EI-003 remain required.
+
+Existing accepted ADRs and implemented specifications govern component ownership, visibility and runtime semantics until amended through their own review. Package names, factory signatures and binary ABI guarantees remain design decisions.
 
 - Support the four target configurations listed under Success Criteria. Static and Dynamic describe runtime behavior independently of library linkage.
 - Keep Static execution finite and zero-heap with explicit storage and build inputs. Identify owned and borrowed storage, declared capacities and unknown driver costs.
@@ -114,9 +122,11 @@ EI-001–005 carry the accepted outcomes forward. EI-006–008 are proposed addi
 | EI-007 | Run the same device adapter with two transport implementations supplied by the composition. Submit the same test region through each and compare pixel layout, completion and buffer release against the adapter contract. Both runs must use the same adapter and portable application source. Document transport-specific wiring and the bridge’s declared copy and allocation behavior, and the configurations the adapter author can support. |
 | EI-008 | Hand a versioned sample integration, its compatibility evidence and release authority to a second maintainer. Starting from the published instructions, the successor reproduces the checks and releases an update. A separate consumer application selects the new version and passes its integration check. Record the release identifier, tested revisions, known limits, upgrade steps and who now owns support. A release rehearsal may use a local package source. |
 
+Three reference Hosts exercise different integration responsibilities. The **macOS native application Host** participates in a native application lifecycle. The **Linux display Host on Raspberry Pi** binds a session to Linux display and input services. The **Zephyr-based generic embedded Host**, validated on nRF52840, attaches to an RTOS application whose board configuration supplies wiring and devices. The two macOS runtime profiles give four acceptance configurations across the three Hosts.
+
 Evaluate **macOS Dynamic**, **macOS Static**, **Raspberry Pi 1 ARMv6 Dynamic** and **nRF52840-DK Embedded Static** with the appropriate project-local toolchains. Record source, build inputs and configuration for each result. Report host rehearsal, actual target compilation and connected-device observations separately. A blocked baseline needs a reproducible equivalent control before it can support a numerical improvement claim.
 
-Use a deterministic Test Host with an injected clock, scripted input, controlled transfer completion and frame capture. Pause and resume a fixed analyzer trace, then compare state and output at named logical points on the device. Record the first divergence in logical state or output and identify any observations that need a device. Exercise failed startup, rejected submission, delayed completion during shutdown and subsequent use of the borrowed peripheral. A recording adapter establishes software-visible behavior. Hardware verification covers bus timing, DMA completion and actual presentation.
+Use a deterministic Test Host with an injected clock, scripted input, controlled transfer completion and frame capture. Pause and resume a fixed analyzer trace, then compare state and output at named logical points on the device. Record the first divergence in logical state or output and identify any observations that need a device. Exercise failed startup, rejected submission, delayed completion during shutdown and subsequent use of the borrowed peripheral. A recording adapter establishes software-visible behavior. Claims about bus timing, DMA completion and actual presentation require connected evidence. Record submission, storage release and physical presentation separately wherever the target exposes them. An unobservable physical outcome remains unknown.
 
 ### Evidence for each Host obligation
 
@@ -126,9 +136,22 @@ Use a deterministic Test Host with an injected clock, scripted input, controlled
 | Resource declarations | Lend a buffer to the driver and follow both references to one reservation with a declared capacity, owner and lifetime. An opaque driver reports its private storage cost as unknown. |
 | Reproducible target profile | Give a second developer the recorded release inputs. From a clean checkout they reproduce the component versions, board revision, buffering policy and limits. Compare the declared configuration with startup observations and identify claims that still require a hardware probe. Repeat after the single-component update in EI-006. |
 
+### Proposed integration checks for RFC review
+
+| Exercise | Passing observation |
+| --- | --- |
+| Connect a real foreign-language driver | The external consumer runs through the documented bridge. Its integration author can identify handle ownership, copies, allocation and completion context. |
+| Replace a pointer input source | A contact tied to the eligible presented revision can activate the control. A stale or unknown observation produces no activation. Replacing the source preserves sequence and cancellation behavior. |
+| Supply platform storage | A suitable borrowed buffer satisfies the declared reservation. Insufficient capacity or unsuitable placement is diagnosed before dependent work is admitted. |
+| Fail partway through startup | The product receives the primary failure. Completed acquisitions unwind in dependency-safe order. A second client can still use the borrowed service. |
+
+These checks describe evidence to collect. The working paper reports no new device results.
+
 ## Scope
 
-The Host assembles one compatible stack and coordinates its lifetime. Application code supplies views, state, actions, services, resources and configuration.
+The application author selects a preset or supplies documented overrides. The integration author composes compatible subsystems. Each subsystem author decides which internal components warrant independent replacement. For example, a vendor may expose a transport choice inside a raster subsystem while a board preset keeps that choice private. A public extension point needs a concrete consumer and a way to check compatibility.
+
+The common Host coordinates admission and handoff of UI work, progress, failure, resource lifetime and observable presentation. The reference Hosts reuse the current raster path. Pixel formats, strip geometry, buffering and transport belong to that realization. The common boundary should allow a future graphics subsystem to be evaluated against the same semantic obligations.
 
 | Owner | Responsibility |
 | --- | --- |
@@ -136,11 +159,13 @@ The Host assembles one compatible stack and coordinates its lifetime. Applicatio
 | Host | Constructs or attaches components, validates the assembly, coordinates startup, frame processing and shutdown, and exposes the effective configuration to clients and tools. |
 | Runtime and renderer | The runtime preserves identity, state, action and frame semantics. The renderer produces output in the agreed surface format. A buffering policy identifies storage, lifetime and reuse conditions. |
 | Platform services and BSP | Adapt clocks, wakeups and input. The board support package supplies wiring, peripheral handles and arbitration for shared hardware. |
-| Presentation adapter | Accepts the agreed pixel layout and regions, reports submission errors and completion, and declares when the producer may reuse the pixels. A reusable device adapter receives its transport from the composition. |
+| Presentation adapter in the reference raster path | Accepts the agreed pixel layout and regions, reports submission errors and completion, and declares when the producer may reuse the pixels. A reusable device adapter receives its transport from the composition. |
 
 Use direct conformance for an existing driver whose interface fits. When a language or calling convention differs, a thin bridge can translate the handle, region, stride, storage and completion into the driver's existing operations. Specify who initializes and releases the handle, whether submission borrows or copies pixels, where completion runs and how it wakes the scheduler. This lets an existing C driver serve a Swift application while retaining its tested transport and arbitration code. The choice to publish a stable binary ABI requires evidence from independent integrations.
 
 The application may use a platform-driven loop or advance pending UI work in bounded steps from its own scheduler. The scheduler needs to know when more work is ready, when a deadline is due and whether presentation is pending. A failed startup releases Host-owned acquisitions and restores borrowed resources to a usable state. Shutdown settles accepted work before releasing storage or callback state. The UI can then stop while the application continues.
+
+The containing environment retains authority over its event loop and shared services. The composition identifies who may present to the surface and who arbitrates access. Preserve the synchronous one-shot producer and its borrow scope. A backend that retains a permitted, separately owned payload for a later transfer must account for that payload until retirement. Device completion cannot extend the producer’s borrow or authorize replay of admitted work.
 
 Consider a display transfer in progress when firmware requests shutdown. Until completion or confirmed cancellation, the driver can still read the buffer. The Host must preserve that lifetime and prevent late callbacks from reaching destroyed state. The BSP retains authority over the bus throughout. A porter can use this case to verify lifetime and bus ownership with a driver that cannot cancel.
 
@@ -148,11 +173,17 @@ Consider a display transfer in progress when firmware requests shutdown. Until c
 
 **Effective capabilities.** Each relevant component contributes its constraints or support to a shared capability resolver. The Host exposes the result to application code, configuration tools and the Test Host. Type compatibility is checked during construction. A requirement that depends on a hardware probe remains explicitly unresolved until the probe completes. A diagnostic identifies the requirement, the limiting component and the configuration involved.
 
+Validate the provision against the selected component’s requirements before advertising the configuration as usable. A busy bus or failed transfer is an operational result and does not by itself change the effective capability set.
+
 For example, a controller may support hardware scrolling while its selected adapter exposes only region writes. A screen requiring hardware scrolling must receive a diagnostic. An analyzer that permits redraw can choose that fallback and account for its cost. A screen with no scrolling requirement can continue to use the same Host.
 
-**Resource declarations.** Each component identifies known storage reservations, their capacities, regions, owners and lifetimes. A borrowed buffer refers to its original reservation. A driver may have opaque private costs, which remain explicitly unknown. For example, a tightly packed 240 × 320 RGB565 frame declares 150 KiB of pixel storage. This value follows from the configuration and covers that buffer alone.
+**Resource declarations.** Distinguish what a component requires, what the assembly supplies and what has been verified. Identify each reservation’s capacity, region, provider, owner, permitted consumer and release condition. Check alignment and accessibility where the driver requires them. Firmware may lend a suitably placed buffer and delegate bus access to an existing arbiter. Attribute costs to the runtime, integration or external platform as appropriate. Preserve each runtime profile’s existing allocation guarantees through setup, frame processing and teardown. A borrowed buffer refers to its original reservation. A driver may have opaque private costs, which remain explicitly unknown. For example, a tightly packed 240 × 320 RGB565 frame declares 150 KiB of pixel storage. This value follows from the configuration and covers that buffer alone.
 
 **Reproducible target profile.** Record the hardware revision, dependencies and toolchain, runtime profile, selected services, adapter, buffering policy, effective capabilities and limits. Derive the profile from the selected components and their configuration. Mark facts that need hardware confirmation. The profile should let another team reproduce a configuration and identify what needs retesting after changing one component.
+
+**Input and presentation.** A replaceable adapter supplies input observations. Preserve bounded pointer admission and the association between a contact and the physical presentation revision observed at input time. Stale or unknown observations cannot be relabelled against a newer screen. The RFC should determine where normalization and correlation belong.
+
+**Application resources.** The product supplies the asset bindings required by its configured application. Preserve existing resource identity, validity and lifetime guarantees across the session. Packaging, compiling and loading assets belong to a separate resource design.
 
 ### Integration and support
 
@@ -172,6 +203,8 @@ The maintainer of an integration identifies its owner, supported versions, gener
 
 ## Open Questions
 
+- Which existing endpoint, session and execution contracts suffice for all three Hosts? How can existing consumers migrate while raster-specific dependencies move behind the presentation boundary?
+- What minimum public bindings are needed for supplied storage, pointer observations and externally driven progress? Which startup and retirement failures must the product be able to distinguish?
 - Do independent integrations need a stable public binary ABI?
 - Which configurations can each maintainer commit to supporting once conformance evidence is available?
 
@@ -181,7 +214,15 @@ The maintainer of an integration identifies its owner, supported versions, gener
 
 **Resource accountability and optimization.** Once representative workloads, controls and instrumentation exist, investigate whole-stack attribution, RAM and stack peaks, linked flash size, transfer latency and throughput. Establish numerical budgets and performance criteria in that work. Current integration checks cover explicit ownership, declared capacities and finite zero-heap Static execution.
 
+**Simulation and tooling.** Off-board checks should be runnable by an external test runner. IDE integrations, optional tree introspection and accessibility tooling require separate design. Swift Package Traits are a candidate for optional instrumentation. The ordinary application build must retain its runtime-profile guarantees.
+
+**Migration and hardware diversity.** GiftUI Try, compatibility facades and generalized dual-stack presentation are later adoption options. A future Hardware Validation Lab may use e-paper or accelerated displays to challenge assumptions about physical presentation and resource retirement. These candidates carry no reference-port commitment.
+
+**Resource systems.** General allocators, shared-resource arbitration frameworks, asset pipelines, dynamic caches and resource-aware simulation remain separate investments. Existing platform managers can participate through the integration boundary.
+
 ## References
 
+- *GiftUI — Composable Host Infrastructure*, architecture working paper, §§4.7, 13 and 17–24 (design input).
 - [GiftUI Vision](../VISION.md)
 - [GiftUI Principles](../PRINCIPLES.md)
+- [GiftUI MVP Scope](../iterations/iteration-001-mvp.md)

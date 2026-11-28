@@ -69,6 +69,12 @@ hardware. An existing driver should be able to satisfy a GiftUI integration
 contract directly or through a thin adapter, including when the driver and the
 UI are written in different languages.
 
+A product team should be able to combine board support from one supplier with
+display and input components from others, and determine whether they work
+together on its device. A display vendor should be able to reuse the same
+integration across compatible boards. When a team changes one component, it
+should be clear which parts of the configuration need to be checked again.
+
 As part of its integration contract, every GiftUI host should expose the
 capabilities of its configured stack to applications and development tools.
 If a team replaces a display or its driver, it should be able to identify which
@@ -93,8 +99,12 @@ platform to other ecosystems as real needs emerge.
 
 A developer with a supported board and display should be able to get a first  
 screen running before learning how to integrate new hardware. As an experiment  
-grows into a product, the team should be able to keep that screen and its tests,  
-move to a custom board, and fit UI updates into the product's existing firmware.
+grows into a product, the team should be able to keep that screen and its tests
+when moving to a custom board.
+
+An existing product should be able to present a GiftUI screen when needed and
+return control to its current interface afterwards. The application should
+retain control over its lifecycle, product state, and shared device resources.
 
 A team starting with a custom board and a working display driver should be able
 to bring up a first screen and grow that integration into one it can test,
@@ -119,6 +129,12 @@ A team should be able to keep a product-specific integration in-house or share
 it so that another developer with the same hardware can start from a working  
 screen. Developers choosing an integration should be able to see who maintains  
 it, which hardware has been tested, and what limitations to expect.
+
+Teams should be able to reproduce the hardware and software configuration
+behind a shipped release and rerun its checks when GiftUI or a component
+changes. Someone taking over an integration should be able to see which
+combinations were verified, repeat that verification, and decide which
+configurations they can continue to support.
 
 ## Make development intelligible to humans and agents
 
