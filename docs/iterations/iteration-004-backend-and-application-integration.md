@@ -215,8 +215,8 @@ See the [complete entry/adoption rules](iteration-003-review/analyzer-delivery-t
 
 ### Counter-first extraction and evidence handoff
 
-The maintainer's 2026-11-08 instruction is recorded in
-[RFC-013's counter-first migration section](../rfcs/rfc-013-external-application-and-backend-integration.md#counter-first-migration-and-p08-reuse--2026-11-08).
+The counter-first migration under the maintainer's 2026-11-08 instruction
+is summarized in [RFC-013's compatibility section](../rfcs/rfc-013-external-application-and-backend-integration.md#compatibility).
 This clarifies execution of approved revision 9 within I4-03/04 and existing
 acceptance criteria; it adds no scope or architecture approval.
 

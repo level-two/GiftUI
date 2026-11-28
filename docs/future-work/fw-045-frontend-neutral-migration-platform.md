@@ -6,8 +6,9 @@ status: captured
 authors:
   - codex
 created: 2026-11-08
-updated: 2026-11-08
+updated: 2026-11-28
 source:
+  - RFC-013
   - docs/VISION.md
 related_future_work:
   - FW-044
@@ -101,3 +102,10 @@ A successful mapping would not establish general framework compatibility.
 
 - [GiftUI Vision](../VISION.md): long-term context for the original direction map.
 - [Future Work index](README.md#vision-related-opportunities): capture navigation.
+
+## RFC-013 review boundary — 2026-11-28
+
+[RFC-013](../rfcs/rfc-013-external-application-and-backend-integration.md#deferred-and-follow-up-work)
+reuses this capture for independent follow-up. Its current composition, lifetime,
+capability and declared-resource obligations remain in that RFC. This link
+adds no delivery commitment or approval and preserves the revisit triggers above.

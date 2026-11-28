@@ -50,7 +50,7 @@ features:
     # Current P08 independent controller readiness PASS: Tests/ContractFixtures/SPEC015/Evidence/rfc-014-p08/scoped-storage/current-callee-readiness1-preparation/controller-independent-review.md; sole bootstrap collection cleared with external final pins, collection0/1 max94swiftc zero repairs/retries; no production/test/runtime/decoder launch; P08/R07/T8.1 open.
     # Current P08 retained macOS Static counter426 requalification PASS and independent result review: Tests/ContractFixtures/SPEC015/Evidence/rfc-014-p08/scoped-storage/current-callee-p02-prerequisite-candidate2/validation-result/retained-evidence-counter426-requalification1-result/README.md; 426/426 raw checks qualified from retained evidence, no new compiler/counter/schema-4 launch. Historical wrapper STOP and consumed initial allowance remain; P08/R07/T8.1 open.
     # Historical P08 counter384 successor1 compiler-free preparation/result: Tests/ContractFixtures/SPEC015/Evidence/rfc-014-p08/scoped-storage/current-callee-p02-prerequisite-candidate2/validation-result/retained-evidence-counter384-successor1-result/README.md; raw driver 426/426, wrapper STOP on total-label predicate, counter initial1/1 repairs0/0 retries0/0. Prior interrupted continuation remains STOP.
-    # Host composition and lifecycle candidate: docs/rfcs/rfc-013-external-application-and-backend-integration.md#host-composition-and-lifecycle-candidate--2026-11-18
+    # Host composition and lifecycle candidate: docs/rfcs/rfc-013-external-application-and-backend-integration.md#common-coordination-and-raster-specific-composition
     # PROPOSAL-007 accepted; RFC-013 draft; RFC-014 approved 2026-10-10 under conditional finalization.
     # RFC-015 approved 2026-10-13 under conditional human instruction after fresh readiness review.
     # Approval: docs/iterations/iteration-003-review/rfc-015-readiness-and-approval.md; B1–B4 are downstream obligations.
@@ -131,6 +131,7 @@ features:
     # SPIKE-072 completed: contextual module integration; application source coverage and ownership gates remain.
     # Design comparison: docs/iterations/iteration-003-review/rfc-014-source-design-options.md.
     # Ownership audit: docs/iterations/iteration-003-review/rfc-014-ownership-audit.md; peak R unproved.
+    # RFC-013 review preparation: docs/reviews/rfc-013/README.md; candidate owner amendments and Q01–Q07 remain visible, status unchanged.
     # PROPOSAL-007 revision accepted 2026-11-28: Host obligations, EI-006–008 and revised resource policy.
     # Acceptance provenance: docs/iterations/iteration-003-review/proposal-007-acceptance.md.
     status: decision

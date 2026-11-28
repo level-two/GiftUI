@@ -6,8 +6,9 @@ status: captured
 authors:
   - codex
 created: 2026-09-11
-updated: 2026-11-08
+updated: 2026-11-28
 source:
+  - RFC-013
   - docs/VISION.md
   - SPEC-015
 related_future_work:
@@ -373,3 +374,10 @@ questions; no latency target or fidelity guarantee is selected here.
 to compare and attribute resource evidence. This simulator capture concerns
 execution and fidelity; it does not require the general reporting or optimization
 product to be built first. The additional workflows do not change its triggers.
+
+## RFC-013 review boundary — 2026-11-28
+
+[RFC-013](../rfcs/rfc-013-external-application-and-backend-integration.md#deferred-and-follow-up-work)
+reuses this capture for independent follow-up. Its current composition, lifetime,
+capability and declared-resource obligations remain in that RFC. This link
+adds no delivery commitment or approval and preserves the revisit triggers above.
