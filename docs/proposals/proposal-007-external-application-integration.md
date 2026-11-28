@@ -63,18 +63,18 @@ The counter and Signal Analyzer answer two adoption questions. The counter demon
 
 Use the role scenarios to design and review the public integration contracts. Each row identifies a question that the corresponding RFC or Spec should answer.
 
-| Role | Design question | Observable result |
-| --- | --- | --- |
-| GiftUI Maintainer | How can Core evolve independently of hardware while keeping support commitments bounded? | Add an external adapter through public contracts and rerun checks for the named reference configurations. |
-| Hobbyist / Experimenter | What does it take to go from a first desktop screen to a custom display? | Start with the generic integration, replace presentation, and keep the same view and state. |
-| Indie Developer — Known Hardware | Which board defaults and overrides have been verified? | Start from a preset, configure input and rerun screen tests off-board. |
-| Commercial Application Developer | Can a team reproduce a release, diagnose an incompatibility and plan an upgrade? | Rebuild from pinned inputs and identify the limiting component, declared constraints and support owner. |
-| Hardware Integrator / Platform Porter | How can existing drivers, a scheduler and borrowed peripherals participate? | Replace one component, exercise normal operation and failed startup, then verify safe release after an outstanding transfer. |
-| Display / Component Vendor | Can one device adapter serve multiple boards? | Demonstrate the same adapter with two injected transports and publish the verified combinations. |
-| Board / Devkit Vendor | How does a BSP or preset express wiring, defaults and optimized variants? | Identify the revisions and dependencies verified for each variant. |
-| Community Maintainer | Can someone else reproduce the checks and take over a package? | Transfer release authority and have a separate consumer adopt the successor’s release. |
-| QA / Test Infrastructure Author | Which dependencies and observations make a UI interaction repeatable? | Control time, input and completion. Compare recorded state and frames with device observations at the same logical points. |
-| Product / Solution Integrator | What changes when a product updates a component from another supplier? | Verify arbitration of a shared peripheral, compare profiles and rerun affected compatibility checks. |
+| Role                                  | Design question                                                                          | Observable result                                                                                                            |
+| ------------------------------------- | ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| GiftUI Maintainer                     | How can Core evolve independently of hardware while keeping support commitments bounded? | Add an external adapter through public contracts and rerun checks for the named reference configurations.                    |
+| Hobbyist / Experimenter               | What does it take to go from a first desktop screen to a custom display?                 | Start with the generic integration, replace presentation, and keep the same view and state.                                  |
+| Indie Developer — Known Hardware      | Which board defaults and overrides have been verified?                                   | Start from a preset, configure input and rerun screen tests off-board.                                                       |
+| Commercial Application Developer      | Can a team reproduce a release, diagnose an incompatibility and plan an upgrade?         | Rebuild from pinned inputs and identify the limiting component, declared constraints and support owner.                      |
+| Hardware Integrator / Platform Porter | How can existing drivers, a scheduler and borrowed peripherals participate?              | Replace one component, exercise normal operation and failed startup, then verify safe release after an outstanding transfer. |
+| Display / Component Vendor            | Can one device adapter serve multiple boards?                                            | Demonstrate the same adapter with two injected transports and publish the verified combinations.                             |
+| Board / Devkit Vendor                 | How does a BSP or preset express wiring, defaults and optimized variants?                | Identify the revisions and dependencies verified for each variant.                                                           |
+| Community Maintainer                  | Can someone else reproduce the checks and take over a package?                           | Transfer release authority and have a separate consumer adopt the successor’s release.                                       |
+| QA / Test Infrastructure Author       | Which dependencies and observations make a UI interaction repeatable?                    | Control time, input and completion. Compare recorded state and frames with device observations at the same logical points.   |
+| Product / Solution Integrator         | What changes when a product updates a component from another supplier?                   | Verify arbitration of a shared peripheral, compare profiles and rerun affected compatibility checks.                         |
 
 ## Goals
 
