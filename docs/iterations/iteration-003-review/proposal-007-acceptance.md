@@ -59,3 +59,18 @@ contract amendment merely to record investment acceptance.
 1,759 edges, 7 features and 68 lifecycle artifacts. All 220 local Markdown
 links in changed/new documents resolve, and `git diff --check` passed.
 This documentation update does not recapture compiler or hardware evidence.
+
+## Revision Acceptance — 2026-11-28
+
+Eugene explicitly accepted the current Proposal revision:
+
+> please mark proposal 007 as accepted and commit
+
+This accepts the configured Host obligations, review against all ten roles,
+EI-006–008 and the revised resource policy. Numerical consumer ceilings are
+deferred until representative workloads, controls and instrumentation exist;
+declared reservations and finite zero-heap Static execution remain required.
+The Proposal records the accepted revision and preserves the original baseline
+above. RFC design is authorized; RFC, ADR and Specification gates remain separate.
+The feature manifest retains its existing decision stage and ITERATION-004
+delivery assignment.

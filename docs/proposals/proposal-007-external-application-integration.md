@@ -2,7 +2,7 @@
 id: PROPOSAL-007
 feature: external-application-integration
 title: External Application and Backend Integration
-status: draft
+status: accepted
 authors:
   - codex
 created: 2026-10-05
@@ -43,9 +43,9 @@ target_milestone: null
 A product should be able to start a GiftUI session inside its own execution environment and retain control of the surrounding application. We propose the configured Host as the public boundary that coordinates a compatible UI stack, its access to product resources and the lifetime of that session. An application selects a generic integration, a maintained preset or a custom assembly at its entry point. All three paths must expose the effective capabilities, declared resource reservations and reproducible target profile of the assembled stack. An integration author must be able to replace a component, verify the resulting configuration and release a compatible update through public contracts.
 
 
-**Accepted baseline · 5 October 2026.** The maintainer accepted EI-001–005 and the original constraints, including the requirement to set measured flash, RAM and stack ceilings before implementation. That decision remains in force while this revision is under review.
+**Accepted baseline · 5 October 2026.** The maintainer accepted EI-001–005 and the original constraints, including the requirement to set measured flash, RAM and stack ceilings before implementation. The accepted revision below retains EI-001–005 and replaces the original numerical-ceiling requirement with the revised resource policy in Constraints.
 
-**Decision requested · 28 November 2026.** The scope changes proposed on 25 November are consolidated here with the subsequent Host discovery. The maintainer is asked to approve the configured Host obligations in Scope, review the design against all ten roles, add EI-006–008, and adopt the revised resource policy in Constraints. The additional integration checks under Success Criteria provide evidence for RFC review. Acceptance of this revision would authorize RFC design. RFC, ADR and specification approvals retain their own decision gates.
+**Revision accepted · 28 November 2026.** The maintainer explicitly accepted this revision with the instruction “please mark proposal 007 as accepted and commit”. Acceptance covers the configured Host obligations in Scope, design review against all ten roles, EI-006–008, and the revised resource policy in Constraints. The additional integration checks under Success Criteria provide evidence for RFC review. This acceptance authorizes RFC design. RFC, ADR and specification approvals retain their own decision gates.
 
 ## Problem
 
@@ -98,7 +98,7 @@ Operating a registry, certifying third-party integrations and establishing separ
 
 ## Constraints
 
-**Proposed change to resource acceptance.** Defer setting numerical consumer ceilings until representative workloads, controls and instrumentation exist. For this integration, require declared reservations, capacities, owners, lifetimes, aliases and unknown costs. Finite zero-heap Static execution and the matched setup comparison in EI-003 remain required.
+**Accepted resource policy · 28 November 2026.** Defer setting numerical consumer ceilings until representative workloads, controls and instrumentation exist. For this integration, require declared reservations, capacities, owners, lifetimes, aliases and unknown costs. Finite zero-heap Static execution and the matched setup comparison in EI-003 remain required.
 
 Existing accepted ADRs and implemented specifications govern component ownership, visibility and runtime semantics until amended through their own review. Package names, factory signatures and binary ABI guarantees remain design decisions.
 
@@ -109,7 +109,7 @@ Existing accepted ADRs and implemented specifications govern component ownership
 
 ## Success Criteria
 
-EI-001–005 carry the accepted outcomes forward. EI-006–008 are proposed additions. Their use as design scenarios can begin during RFC review.
+EI-001–005 carry the accepted outcomes forward. EI-006–008 were accepted on 28 November 2026. Their use as design scenarios can begin during RFC review.
 
 | ID | Observable outcome |
 | --- | --- |
@@ -136,7 +136,7 @@ Use a deterministic Test Host with an injected clock, scripted input, controlled
 | Resource declarations | Lend a buffer to the driver and follow both references to one reservation with a declared capacity, owner and lifetime. An opaque driver reports its private storage cost as unknown. |
 | Reproducible target profile | Give a second developer the recorded release inputs. From a clean checkout they reproduce the component versions, board revision, buffering policy and limits. Compare the declared configuration with startup observations and identify claims that still require a hardware probe. Repeat after the single-component update in EI-006. |
 
-### Proposed integration checks for RFC review
+### Integration checks for RFC review
 
 | Exercise | Passing observation |
 | --- | --- |

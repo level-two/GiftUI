@@ -131,6 +131,7 @@ features:
     # SPIKE-072 completed: contextual module integration; application source coverage and ownership gates remain.
     # Design comparison: docs/iterations/iteration-003-review/rfc-014-source-design-options.md.
     # Ownership audit: docs/iterations/iteration-003-review/rfc-014-ownership-audit.md; peak R unproved.
+    # PROPOSAL-007 revision accepted 2026-11-28: Host obligations, EI-006–008 and revised resource policy.
     # Acceptance provenance: docs/iterations/iteration-003-review/proposal-007-acceptance.md.
     status: decision
     proposal:
