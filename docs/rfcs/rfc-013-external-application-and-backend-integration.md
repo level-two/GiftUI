@@ -78,7 +78,7 @@ This revision uses clean `iteration-004-host` commit
 `572614e99eecba3e270ec415fa1f4e53d86a7a7e`. The
 [28 November acceptance record](../iterations/iteration-003-review/proposal-007-acceptance.md#revision-acceptance--2026-11-28)
 explicitly accepts EI-001–008, all ten role reviews and the revised resource
-policy. It supersedes the work plan's earlier warning that EI-006–008 and the
+policy. It supersedes the [work plan](../reviews/rfc-013/work-plan.md)'s earlier warning that EI-006–008 and the
 ceiling amendment were still proposed. The local pre-RFC Host Composition and
 Lifecycle sketch is non-authoritative; the repository Proposal is the later
 verified accepted revision. This is post-MVP design assigned to ITERATION-004,

@@ -4,7 +4,7 @@
 
 Prepared 28 November 2026 on `iteration-004-host`, starting commit
 `572614e99eecba3e270ec415fa1f4e53d86a7a7e`; no pre-existing local edits.
-Work plan: `/Users/eugene/Temp/RFC-013-work-plan.md` (user-requested workflow,
+Work plan: [RFC-013 preparation work plan](work-plan.md) (user-requested workflow,
 not architecture authority). Discovery: [working paper](../../discovery/giftui-host-architecture-working-paper.md),
 whose original baseline is `fca67ce0f8b39ff5f485755bd975dec33d1d773d`.
 The local `/Users/eugene/Temp/GiftUI-Host-Composition-and-Lifecycle-Proposal.md`
