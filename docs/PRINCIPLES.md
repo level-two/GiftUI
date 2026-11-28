@@ -18,6 +18,8 @@ features, languages, and hardware.
   Developers should be able to understand what an environment supports and
   where behavior differs. Adaptation and graceful degradation should be
   deliberate and predictable, with meaningful differences visible.
+  Describe capabilities in terms of what the application can use in its selected
+  configuration. Make the conditions and limits of each capability visible.
 
 - **Make cost visible and proportionate to use.**
   Resource consumption and complexity are part of design quality. Developers
@@ -29,6 +31,9 @@ features, languages, and hardware.
   Development tools should reflect the behavior of the systems they represent.
   Distinguish what is known from what is estimated, make uncertainty clear, and
   refine assumptions through observation.
+  Scope compatibility claims to the configurations and conditions that were
+  verified. Make the checks repeatable so another maintainer can reassess those
+  claims after a component changes.
 
 - **Make behavior reproducible and explainable.**
   The same relevant conditions should produce the same results. Sources of
@@ -55,6 +60,15 @@ features, languages, and hardware.
   Integration should require a small, understandable boundary and preserve
   useful existing investments. Teams should be able to evaluate and adopt
   GiftUI incrementally, with an honest account of compatibility and differences.
+  The containing application should retain control of its lifecycle and shared
+  resources. GiftUI should take responsibility for either only when the
+  application delegates it.
+
+- **Let independently maintained parts evolve through public contracts.**
+  When components have different maintainers or need to change independently,
+  define the behavior each can rely on through a public contract. An integration
+  author should be able to replace one component and verify the resulting
+  configuration without changing unrelated components or GiftUI Core.
 
 - **Serve humans and automated tools equally.**
   Behavior, costs, and failures should be accessible to both human understanding
