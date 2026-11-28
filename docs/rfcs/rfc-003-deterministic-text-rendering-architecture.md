@@ -2,14 +2,16 @@
 id: RFC-003
 feature: giftui-mvp-architecture
 title: Deterministic Text Rendering Architecture
-status: approved
+status: draft
 authors:
   - Yauheni Lychkouski
 created: 2026-08-15
-updated: 2026-08-29
+updated: 2026-11-28
 proposal:
+  - PROPOSAL-007
   - PROPOSAL-003
 related_rfcs:
+  - RFC-013
   - RFC-001
   - RFC-002
   - RFC-004
@@ -37,6 +39,52 @@ target_milestone: MVP
 ---
 
 # RFC-003: Deterministic Text Rendering Architecture
+
+## RFC-013 companion amendment — 2026-11-28
+
+**Draft amendment, reopened by explicit maintainer instruction:** “you can
+proceed with updating other related RFCs - putting them into draft state.”
+The maintainer separately directed that related ADRs remain unchanged until
+RFC acceptance. Prior approved text is preserved below; its approved revision
+is recoverable with `git show 87490c93f792170891a21fad8446c8e93639bb33:docs/rfcs/rfc-003-deterministic-text-rendering-architecture.md`.
+The new draft does not revoke accepted ADRs or change approved Specs. Those
+remain the implementation authority. This amendment is post-MVP under accepted
+PROPOSAL-007, not an expansion of the historical MVP milestone below.
+
+### External exact-resource binding
+
+Recommend a focused product-side binding of the exact resource package and
+selected raster realization at Host assembly, using the same contract as a
+preset. Preserve ADR-023 identity: layout metrics and backend raster data must
+join the same validated resource set. Host validation rejects mismatched or
+unavailable resources before dependent owners activate. The selected immutable
+package remains live until its last runtime/layout/render/raster/backend
+consumer retires, including failed-start cleanup.
+
+This is a proposed public access route for SPEC-005, whose present package-only
+SPI and no-standalone-product rule remain authoritative until amended. Do not
+re-export resource internals through GiftUI or put resource IDs in portable
+views. A focused validated binding is preferable to exporting every resource
+view; preset-only binding would fail independent integration. Concrete surface
+and product names are Spec work. No asset compiler, loader, catalogue, dynamic
+font registration, ambient lookup or new font support is added.
+
+Acceptance evidence: an independent consumer binds the reference exact package;
+same-size mismatched metrics/raster identities fail before activation; successful
+and partially failed sessions retain package backing through last use. Capacity
+and pointer equality do not establish semantic identity. Both profiles preserve
+current allocation and lifetime requirements. Public boundary feasibility stays
+open under RFC-013 Q03/Q06.
+
+This RFC owns resource identity/access rationale; RFC-002 owns import direction;
+RFC-013 owns external composition and lifetime coordination. Existing ADR-021–023
+and SPEC-005/007/008/014/015 remain unchanged. A later decision must identify
+whether ADR-023 needs amendment or the access route needs a separate ADR.
+
+[Maintainer answers and amendment routing](../reviews/rfc-013/answers-and-companion-amendments.md)
+record the current review scope. The retained sections below describe the
+prior design; where this amendment proposes a difference, it remains a candidate
+until RFC review, ADR acceptance and the affected Spec gates.
 
 ## Summary
 
@@ -454,6 +502,10 @@ Before a text Specification can be approved, evidence must identify a licensed
 reference resource and demonstrate bounded static storage and raster viability.
 
 ## Decision Summary
+
+The RFC-013 companion amendment above adds a candidate decision for later
+extraction/amendment; existing ADRs are unchanged. Its open review points remain
+explicit above and in RFC-013, independently of the retained baseline below.
 
 This approved RFC is recorded by accepted ADRs for:
 

@@ -10,6 +10,8 @@ updated: 2026-11-28
 proposal:
   - PROPOSAL-007
 related_rfcs:
+  - RFC-003
+  - RFC-005
   - RFC-014
   - RFC-002
   - RFC-008
@@ -112,7 +114,7 @@ The Host consumes frame semantics from the runtime, scheduling services from the
 | EI-007 | Run the same device adapter and portable source on two injected transports. Verify pixel layout, completion and buffer release. |
 | EI-008 | Transfer a versioned integration and release authority. A successor reproduces checks and a separate consumer adopts the update. |
 
-Under the accepted Proposal, every configured Host must expose effective capabilities, a reproducible target profile and the ownership and reservation facts available from its components, including unknown costs. The application can outlive the UI. The recommended synchronous teardown and failed-start return occur only after every access to affected Host resources is quiescent; they return no pending Host cleanup. Independently owned platform work has its own completion observation and may continue only without any path into retired Host state (Q02).
+Under the accepted Proposal, every configured Host must expose effective capabilities, a reproducible target profile and the ownership and reservation facts available from its components, including unknown costs. The application can outlive the UI. The recommended synchronous teardown and failed-start return occur only after every access to affected Host resources is quiescent, including direct/transitive access to caller-loaned buffers and callback contexts; they return no pending Host cleanup. Independently owned platform work has its own completion observation and may continue only without any path into retired Host state (Q02).
 
 ## Constraints
 
@@ -181,8 +183,8 @@ ownership and failure conversion. No stable binary ABI is promised (Q03).
 
 ### Drive and retire a session
 
-**Pending maintainer review.** Following the maintainer's review direction in
-this preparation, RFC-013 recommends retaining SPEC-015's synchronous,
+**Direction supplied by the maintainer; RFC acceptance pending.** Following
+the attached answers, RFC-013 recommends retaining SPEC-015's synchronous,
 idempotent ordered teardown. An adapter may integrate an uncancellable operation
 if, before releasing affected Host resources, it establishes that every access
 to them has completed. Work may continue after teardown only under independent
@@ -197,15 +199,15 @@ amendment (Q02); they are not admitted by the recommended baseline.
 | Active / request work | Binding requests the authorized execution context through existing wake semantics | Callback records bounded signals; it never recursively runs update or mutates models |
 | Active / update | One serialized non-reentrant opportunity invokes existing runtime sequencing | Coalescible wakes differ from admitted facts; no accepted action is silently dropped; scheduler observes pending/deadline/failure |
 | Submit | Raster owner obeys selected SPEC-014 lifetime/handoff | Refusal before transfer retains producer ownership; acceptance, backing release and visible presentation are distinct |
-| Teardown / quiescing | Refuse new delivery; stop source observation; cancel pointer sequences and pending Host callbacks; finalize active cycle and retire routing/model registration | Keep needed completion servicing available; wait for all Host-owned access or synchronously sever every path into Host state before proceeding |
-| Quiescent | Release session owners, reset profile storage only after quiescence, invalidate runtime report | Return establishes no future access to retired Host storage/state; borrowed product services remain initialized |
+| Teardown / quiescing | Refuse new delivery; stop source observation; cancel pointer sequences and pending Host callbacks; finalize active cycle and retire routing/model registration | Keep needed completion servicing available; wait for all direct/transitive accesses to Host-owned and Host-borrowed backing/context, or prove independently owned work retains no such access before proceeding |
+| Quiescent | Release session owners, reset profile storage only after quiescence, invalidate runtime report | Return establishes no future access to retired Host state or reclaimable caller loans; borrowed product services remain initialized |
 | Subsequent start | Construct a fresh complete Host with new valid identities | Reuse of Host backing follows completed teardown; same-instance restart remains excluded |
 
 | Uncancellable operation | Admission requirement under synchronous teardown |
 | --- | --- |
-| DMA still reads a Host-owned buffer | Wait for final access before releasing it. Prove completion can progress while teardown waits in its calling context, including locks, interrupt and executor constraints |
-| Independent platform service owns both buffer and callback context from operation start | May complete after teardown returns only if Host callback delivery is synchronously detached and in-progress callbacks can no longer access Host state. Platform backing/context remains valid until its own final access |
-| Completion needs the same blocked event loop and still holds Host-owned memory | Incompatible with the current contract. Reject this integration shape or propose two-phase shutdown as a separate owner amendment; never timeout-and-free |
+| DMA still reads a Host-owned or Host-borrowed buffer | Wait for final access before releasing it. Prove completion can progress while teardown waits in its calling context, including locks, interrupt and executor constraints |
+| Independent platform service owns both buffer and callback context from operation start | May complete after teardown returns only if Host callback delivery is synchronously detached and in-progress callbacks can no longer access Host state. Platform backing/context remains valid until its own final access; it cannot be a caller loan reclaimable when Host teardown returns |
+| Completion needs the same blocked event loop and still holds Host-owned or Host-borrowed memory | Incompatible with the current contract. Reject this integration shape or propose two-phase shutdown as a separate owner amendment; never timeout-and-free |
 
 For shared SPI, the product/BSP owns arbitration. Teardown releases only session
 leases/registrations and does not reset a borrowed bus. Independent platform
@@ -230,14 +232,16 @@ some registrations/acquisitions succeed. A failing foreign registration may
 itself have installed or invoked a callback: admit it only if failure guarantees
 no surviving effects, or if partial effects are observable and provisional
 ownership is recorded before the call so they can be synchronously revoked
-and drained. A success-only ledger is insufficient. The partially constructed Host/start
+and drained. A success-only ledger is insufficient. Cleanup covers direct and transitive
+accesses to caller-loaned buffers and callback contexts as well as Host-owned
+state; disconnecting a callback does not retire DMA reading a borrowed buffer. The partially constructed Host/start
 owner retains the acquisition record and all required backing while it performs
 mandatory containment and synchronous cleanup. It returns the original finite
 failure through existing total policy to the product only after no pending or
 in-progress callback can access released Host state. A driver registration that
 cannot be synchronously detached or drained in the calling context is inadmissible
 for this path. Independently owned platform work may continue only under the
-same no-Host-access proof as normal teardown; borrowed service usability and
+same no-access-to-Host-or-session-loans proof as normal teardown; borrowed service usability and
 presentation authority are checked separately.
 
 The alternative two-phase extension would need to return the primary failure
@@ -257,6 +261,50 @@ all apply to extraction: F-01/02 classify/normalize at framework owners; F-03
 separates mandatory effects from product choices; F-04 keeps business representation
 client-owned; F-05 preserves exact partial-mutation outcomes; F-06 scopes public
 lifecycle policy on both profiles. Q01 owns the unsettled public mapping.
+
+### Failure-case disposition for public review
+
+The maintainer answers request this F-01–06 map. These are representative
+phase-specific cases within the [FW-041 findings](../future-work/fw-041-framework-client-failure-boundary.md),
+not a six-case replacement error enum. The table remains open for owner review
+(Q01). Public outcomes preserve activation/cycle stage, actual mutation,
+publication, accepted handoff, containment and valid next actions. Exact causes
+may also be diagnostic; correctness-relevant rejection and execution context
+remain authoritative bounded outcomes under the current contracts.
+
+| Finding / case | Owning contract | Mutation already performed | Publication | Handoff | Permitted next action |
+| --- | --- | --- | --- | --- | --- |
+| F-01a initial root/candidate failure | Detecting owner, SPEC-013 pipeline, SPEC-015 Activation | Preserve actual progress, no assumed rollback | No prior complete root; discard partial candidate | None for failed initial candidate | Failed activation, synchronous cleanup, return original finite failure; next attempt constructs fresh Host |
+| F-01b active candidate failure with owner-permitted containment | SPEC-010/013 owner, SPEC-015 containedCandidateFailure | Applied effects remain applied/dirty as required | Discard candidate; preserve prior complete publication | None for candidate | Allowed continueOperation or quiesceAffectedScope; current preset selects continue. Invariant/identity exhaustion is not automatically containable |
+| F-02a semantic/layout/drawing failure before publication | Focused owner/adapter, SPEC-009/013 finalization | Preserve already-dirty state; actual new mutation may add dirty intent | No new publication; release candidate/workspace once | None | Preserve exact failure/context and complete mandatory finalization; no automatic action replay; no-root routes to activation failure |
+| F-02b render/offer failure after semantic publication, before acceptance | SPEC-008/009/013 and endpoint | Never undo or replay admitted effects | Published semantic revision remains; routing disposition follows SPEC-009 | Not accepted | Abort candidate, retain prior committed routing, clear failed presentation intent and request no automatic retry for renderProduction/frameOffer failure; route exact failure through layered disposition |
+| F-03 mandatory effects versus product policy | ADR-015, SPEC-003/009/015 | Preserve original effects | Determined by originating phase, not caller preference | Preserve actual acceptance | Framework completes containment/health/input/transaction effects first; caller chooses only remaining allowed product actions |
+| F-04a ordinary business failure applied through the application boundary | SPEC-001 mutation/application contract | Ordinary acquisitionState.failed(message) or a thrown Start action may mutate failure UI | May publish failure UI through normal derivation; not implicitly unchanged | Later rendering may be offered normally | Client owns business recovery within prescribed mutation/admission; no recursive model mutation from repository callbacks |
+| F-04b admission capacity failure during observation start or active delivery | SPEC-001 source/admission mapping, SPEC-009 admission | Rejected ordinary fact not applied; separately attempted reserved failure fact may later apply | No publication from rejected fact; admitted failure fact can later update UI | None from rejected fact | Attempt reserved normalized failure fact; detach both sinks at start, or stop further acquisition after active callback; quiesce affected scope as current policy selects |
+| F-04c runtime unavailable, sequence exhaustion or reserved failure slot unavailable | SPEC-001 Error Handling, SPEC-009 admission | Reject without wrap/alias; prior effects not undone | Preserve last complete revision | No new normal offer | Prevent further normal cycles and require fresh runtime/object graph; allowed quiesce/fatal-hook, current target selects quiesce. |
+| F-04d capture-revision exhaustion in transition processing or Clear | SPEC-001 Error Handling, repository/source owner | Reject without mutation or wrap; retain failed repository state | Rejected transition publishes no new capture; reserved failure fact is attempted separately and may expose failed state if admitted | No handoff attributable to rejected transition | Stop source delivery, attempt reserved normalized failure fact, detach all observation, quiesce analyzer component and require fresh complete analyzer graph. No residual policy call/fatal-hook choice for this case; failure of reserved delivery routes separately to F-04c |
+| F-05a application rejection before mutation | SPEC-013 Shared pipeline failure and mutation seam, SPEC-009/015 | mutationApplied false | No new publication | None | Return exact configured rejection/context; no dirty wake solely for failure; mandatory cleanup and owner policy still apply |
+| F-05b application rejection after partial mutation | Same owners | mutationApplied true; effects remain | Stop later fallible stages; candidate unpublished; retain previous publication if present | None | Mark dirty and retain paced rederivation bookkeeping; no rollback/replay; dirty intent cannot override quiescence or safety containment |
+| F-06a backpressure / below-limit retryable refusal | SPEC-009 recovery, SPEC-015 residual table | Prior admitted effects remain | Semantic publication not rolled back; candidate routing discarded as prescribed | None | Retain latest intent; allowed paced retry or quiescence, current preset selects pacing. Backpressure does not consume refusal budget; below-limit refusal uses retained count. Third refusal is terminal F-06b; never resubmit original action |
+| F-06b terminal refusal / required presentation loss | SPEC-009/015 | Preserve existing semantics | Clear pending intent; retain semantic publication and prior committed routing; abort candidate if allocated | None for refusal; required facility loss may occur before any offer/candidate | Quiesce affected presentation/input; required-facility loss makes no endpoint call. Third retryable refusal/nonretryable refusal is terminal; no success reinterpretation or retry past limit |
+| F-06c post-acceptance device fault | SPEC-014 health, SPEC-009 handoff, SPEC-015 backendOperationalFailure | Effects remain | Committed logical state not rolled back | Accepted despite later fault | Complete one-shot drain/health update and prescribed quiescence; no late refusal or duplicate work. Physical completion and buffer retirement remain separate |
+
+Dirty state can predate an opportunity. If a partially applied/rejected action
+leaves the model dirty, a later recovery opportunity with no new mutation may
+still fail during layout. It preserves that existing dirty state and permitted
+paced rederivation; `mutationApplied == false` does not erase it. The F-05a
+mutation-stage rule says no **new** dirty wake solely for that rejection, not
+that prior dirty intent is cleared (SPEC-009 finalization; SPEC-013 Error Handling).
+
+Evidence: [SPEC-013](../specs/spec-013-runtime-profiles.md), *Shared pipeline
+failure and mutation seam*, *Error Handling* (baseline lines 739–818,
+965–1004, 1093–1116); [SPEC-015](../specs/spec-015-host-configuration.md),
+*Activation* and *Error Handling* (1288–1311, 1497–1547);
+[SPEC-009](../specs/spec-009-execution-cycle-and-frame-handoff.md),
+*Behavior* and finalization. Inspection establishes required semantics, not
+normalizer equivalence. [RFC-005 companion amendment](rfc-005-failure-diagnostics-propagation.md#rfc-013-companion-amendment--2026-11-28)
+owns public failure projection review. No existing carrier or policy table
+is changed by this draft.
 
 ### Replaceable input and application resource bindings
 
@@ -333,6 +381,25 @@ These are logical responsibilities. Product boundaries and public type names rem
 | GiftUICapabilities | Resolve contributions and requirements | Hosts and tools consume a shared vocabulary and resolution behavior. |
 | Presets and Test Host | Supply production defaults or deterministic substitutes | Assemble lower-level modules through the public integration path. |
 
+## Support Claims and Responsibilities
+
+The RFC establishes claim rules, not a declaration that a particular variant
+is supported. Each claim names preset/revision, runtime profile, relevant
+component and hardware revisions, workload, performed checks, limitations and
+responsible owners. Distinguish configuration identity from unit/session probe
+observations. An override carries forward only evidence whose assumptions still
+hold; rerun affected checks before extending the claim.
+
+The **configuration owner** maintains reproducibility, reruns affected checks
+and investigates regressions. The **release owner** decides whether to publish
+the claim. One person may hold both roles, but neither a component's local
+conformance nor a passing desktop test establishes whole-stack device support.
+Named people, supported variants and actual publication remain downstream
+release decisions requiring evidence, not RFC architectural approval blockers.
+Three reference Hosts/four configurations remain the design-validation boundary;
+a lab experiment adds no supported port. I4 delivery expansion requires an
+explicit scope decision. Q05 records this separation.
+
 ## Public API Impact
 
 Expose a supported construction path for a preset and public extension contracts for custom components. The author selects the Host at the entry point and supplies views, services, resources and explicit overrides. Candidate operations are equivalent to start, request work, bounded update and stop; Q01–Q03 govern their owner amendments and public shape. A caller must be able to observe finished shutdown. A preset documents its actual assembly and available overrides.
@@ -374,6 +441,13 @@ accepted Proposal. Screen admission reads the same immutable snapshot; it does
 not rerun resolution or change the graph. Q04 must specify this distinction
 from the existing required raster family startup gate. A screen outside the
 prevalidated envelope needs a new composition, not a hidden capacity increase.
+
+Check the first-screen case as well: rejection of screen A's requirements occurs
+before its workload is admitted and is not an attempted initial-root derivation.
+B can still be selected for the same configured Host, with activation performed
+once after valid selection. If an admitted initial root actually fails during
+activation, SPEC-015's failed-activation cleanup/fresh-Host rule applies instead;
+never call activate again on that failed instance.
 
 For each result expose the requirement, effective supported behavior, limiting
 component and configuration identity. Separate declared configuration,
@@ -529,15 +603,17 @@ qualification. Unrelated design work can proceed; Q06 tracks adoption.
 This is the canonical register. “Approval blocker” concerns this RFC's design,
 not permission to run implementation. Evidence gates may remain after RFC
 approval only when the selected architecture does not depend on their answer.
-No open item is closed by a recommendation or simulated outcome.
+The [maintainer answers](../reviews/rfc-013/answers-and-companion-amendments.md)
+resolve direction separately from owner review, implementation evidence and
+formal RFC approval. Simulated outcomes do not close evidence gates.
 
 | ID and exact question | Why / affected outcome | Options and current evidence | Missing evidence or deciding authority | Next discriminating action | Disposition |
 | --- | --- | --- | --- | --- | --- |
-| Q01 — What execution and failure contract bounds an opportunity and retires callback registrations? | EI-004/005, session decision | Recommend serialized non-reentrant opportunities and bounded completion signals; existing SPEC-009 wake and SPEC-015 ordered teardown remain owners. FW-041 separates client business errors from containment. | Maintainer and execution/failure owners must choose failure recipient, overflow and cleanup-failure representation | Review F-01–06 mapping and trace with reentrant wake, queue overflow, failed activation returning original failure after synchronous cleanup, and inadmissible same-executor cleanup | **Approval blocker — maintainer choice**; do not promise bounded wall-clock driver progress |
-| Q02 — Which uncancellable operations satisfy synchronous teardown, and is two-phase shutdown required separately? | EI-004/006/007, lifetime decision | **Recommend retaining synchronous idempotent teardown** per maintainer review direction. Wait for Host-owned accesses with proved independent completion progress; permit later platform-owned work only with no Host callback/state access. Same-executor live Host backing is incompatible. Two-phase shutdown is an explicit alternative amendment. | Maintainer and owner review of admission rules; SPEC-015 amendment only if asynchronous Host quiescence is required; SPEC-014 amendment only if changing payload rules | Immediately reuse Host memory after teardown, then deliver old DMA/callback; prove both buffer and callback context valid through final access and no access into new Host. Include failed partial registration and second-client presentation | **Pending maintainer review — approval blocker**; recommendation is not approval. Fresh Host restart baseline retained |
-| Q03 — Which public construction/products and foreign binding satisfy a real independent consumer? | EI-001/002/003/007, composition decision | Recommend focused public construction/extension surface, typed Static assembly, preset conveniences and source bridge; stable ABI requires separate evidence. Current DisplayTarget/HostPresetBootstrap/endpoint and SPEC-005 resource SPI are package-only; input provenance and asset binding are part of the minimal surface. | Maintainer must approve access boundary and retain ADR-038 exact construction origins, or route changed graph to amendment | Specify minimum exported owner surface; clean named counter + external adapter build with native and Embedded toolchains; inventory graph edges | **Approval blocker — boundary**; exact signatures/product names may follow in Spec after direction is coherent |
-| Q04 — How are application capabilities and probe facts published without changing the active snapshot or bypassing pure validation? | EI-006 plus Host publication, capability decision | Recommend bounded typed façade plus separate minimal required-scroll/explicit-redraw resolver amendment; settle requirement/fallback before workload activation and freeze it for workload lifetime, preserving same-Host independent screens; alternative integration-only publication cannot alone satisfy portable screen queries. Existing vocabulary is closed rasterPresentation. | Capability/Host owners and maintainer: RFC-006/ADR-018–020/SPEC-004, SPEC-015 public/access and startup order | Map required-scroll/region-only adapter and optional redraw; compare preflight-owned facts versus explicit startup amendment, including rollback | **Approval blocker — maintainer choice and owner dependency** |
-| Q05 — Which reference variants and update evidence will named maintainers support? | EI-005/006/008 | Exact configuration identity plus distinct target/session observation lineage, separate component/stack/connected claims; local release rehearsal allowed. No universal certification or runtime hot-swap | Maintainer selects supported overrides, release owner and evidence applicability policy; I4 delivery allocation separate | Review one preset override and successor release checklist; decide whether EI-006–008 delivery needs I4 amendment | **Approval blocker for support commitment**; release demonstration is downstream evidence |
+| Q01 — What execution and failure contract bounds an opportunity and retires callbacks? | EI-004/005 | Maintainer direction: one non-reentrant wake; bounded public outcomes preserving owner admission/rejection/containment/publication/handoff. F-01–06 case table now supplied above | Failure/Host owner review of exact public projection and F-04/F-05 client boundary, not a new generic retry policy | Review each table case, including no initial root, prior publication, partial mutation and accepted transfer; differential normalizer evidence later | **Direction answered; case-by-case mapping remains open for review** under RFC-005 amendment |
+| Q02 — Which uncancellable operations satisfy synchronous teardown? | EI-004/006/007 | Maintainer direction: synchronous idempotent teardown; finish every Host-owned/borrowed access with progress possible while waiting, or retain fully independent platform ownership and sever all Host callback paths | Adapter-specific retirement proof; two-phase amendment only if a required route cannot satisfy either condition | Reuse Host backing then deliver old DMA/callback; include partial/failing registration and presentation authority | **Direction answered; adapter qualification open** in Q06. No two-phase API selected |
+| Q03 — What public assembly/bindings serve independent consumers? | EI-001/002/003/007 | Focused typed public assembly shared by preset and external integrator; source bridge, input/wake, exact SPEC-005 resource binding; names/signatures follow Spec | RFC-002/003 draft amendments; ADR-038 edge inventory and minimal export closure remain review work | Separate consumer builds preset, substitutes input, reaches same screen action via standard wake, binds exact resources; review every changed construction edge | **Direction answered; companion boundary/graph review open**; no ADR or Spec change |
+| Q04 — How are stack capabilities and screen requirements kept separate? | EI-006 and Host publication | Bounded typed façade; single GiftUICapabilities resolver; facts acquired outside pure validation; immutable Host snapshot; owner-defined requirement/fallback evaluation independently before each screen workload starts | RFC-006 and RFC-002 placement amendment review; exact minimal scrolling vocabulary/representation remains open | Same region-only Host rejects required-scroll A, admits explicit-redraw B and independent C within validated capacities; test probe cleanup | **Direction answered; companion owner review open**. No global scrollMode or module re-export |
+| Q05 — What rules govern support claims, and who makes actual commitments? | EI-005/006/008 | Named reproducible configurations/verified overrides and scoped evidence; configuration owner maintains checks, release owner publishes claim, possibly same person | Named assignments, supported variants and evidence remain release decisions; explicit I4 scope approval for expansion | Review override evidence applicability and successor release rehearsal | **Architecture direction answered**; individual support commitments are downstream, not RFC approval blockers |
 | Q06 — What evidence qualifies each borrowed/foreign route and strict Static resource guarantee? | EI-004/007, resource and lifetime decisions | Explicit reservation ledger and unknowns; P08 S1–S3 restrictions remain; replace or resolve actual adopted path | Actual-path ownership, allocation/stack and target evidence plus independent safety review | RP-01/03/04/08/09 checks scoped to selected routes; no restart of stopped P08 campaigns | **Implementation/adoption blocker**; becomes RFC blocker if no feasible selected route is evidenced |
 | Q07 — What executable matched control demonstrates setup reduction on each configuration? | EI-003 | Existing SPIKE-014 proves access gaps, not setup reduction. Compare existing reference assembly and candidate with same behavior/toolchain | Reproducible controls, action and maintained-file counts; generated inputs/prerequisites inventory | Reproduce controls on all four configurations before reporting improvement | **Downstream acceptance evidence gate**; no current improvement claim |
 | Q08 — Is later Proposal acceptance verified? | EI-001–008 and resources | Accepted repository revision and explicit 28 November record supersede older local sketch and work-plan warning | No missing authority for this Proposal revision | Preserve accepted component ceilings separately from deferred new consumer ceilings | **Closed**, [acceptance record](../iterations/iteration-003-review/proposal-007-acceptance.md#revision-acceptance--2026-11-28) |
@@ -589,7 +665,7 @@ Capabilities and resource/support metadata can change independently, so the
 third original extraction cluster is provisionally split. No new subsystem
 owner replaces an existing semantic owner. RFC approval permits extraction;
 human ADR acceptance precedes detailed Spec amendments and implementation.
-See the [owner disposition](../reviews/rfc-013/README.md#owner-disposition)
+See the [current companion disposition](../reviews/rfc-013/answers-and-companion-amendments.md#companion-scope)
 for consumed guarantees and explicit amendment routes.
 
 ## References

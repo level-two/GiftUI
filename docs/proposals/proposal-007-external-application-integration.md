@@ -10,6 +10,10 @@ updated: 2026-11-28
 proposal: []
 related_rfcs:
   - RFC-013
+  - RFC-002
+  - RFC-003
+  - RFC-005
+  - RFC-006
 related_adrs:
   - ADR-006
   - ADR-007

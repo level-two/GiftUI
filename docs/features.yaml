@@ -27,6 +27,9 @@ iterations:
   # FW-042 assessment transferred to ITERATION-005 I5-01/I5-AC-001; adoption separately gated.
   # CC-01–04 contract cleanup: FW-037/FW-038, after ITERATION-003 delivery/closure; I4-06 assessment and I4-01–04 consolidation, existing criteria/gates.
 features:
+  # 2026-11-28 maintainer-authorized RFC-013 companions: RFC-002/003/005/006 reopened draft.
+  # Prior approved baseline 87490c93 retained in each RFC; accepted ADRs/Specs unchanged.
+  # Current answers/review: docs/reviews/rfc-013/answers-and-companion-amendments.md.
   external-application-integration:
     # FW-041: docs/future-work/fw-041-framework-client-failure-boundary.md; ITERATION-004 revision 5 I4-08 / I4-AC-009 boundary review and migration proposal, no architecture approval.
     title: External Application and Backend Integration

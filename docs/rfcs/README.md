@@ -17,3 +17,10 @@ capture it under [Future Work](../future-work/README.md) or
 Keep any decision required for RFC coherence as an open approval blocker.
 
 [RFC-013](rfc-013-external-application-and-backend-integration.md) remains a draft design-reconsideration record; original candidate designs are archived.
+
+## RFC-013 companion review — 2026-11-28
+
+RFC-002, RFC-003, RFC-005 and RFC-006 are reopened as `draft` at explicit
+maintainer direction for narrowly scoped RFC-013 companion amendments. Their
+prior approved text/provenance is preserved; accepted ADRs and approved Specs
+remain unchanged. See the [amendment record](../reviews/rfc-013/answers-and-companion-amendments.md).

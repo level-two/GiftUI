@@ -2,14 +2,16 @@
 id: RFC-006
 feature: capability-system
 title: GiftUI Capability System Architecture
-status: approved
+status: draft
 authors:
   - Yauheni Lychkouski
 created: 2026-08-15
-updated: 2026-08-29
+updated: 2026-11-28
 proposal:
+  - PROPOSAL-007
   - PROPOSAL-004
 related_rfcs:
+  - RFC-013
   - RFC-002
   - RFC-004
   - RFC-005
@@ -43,6 +45,64 @@ target_milestone: MVP
 ---
 
 # RFC-006: GiftUI Capability System Architecture
+
+## RFC-013 companion amendment — 2026-11-28
+
+**Draft amendment, reopened by explicit maintainer instruction:** “you can
+proceed with updating other related RFCs - putting them into draft state.”
+The maintainer separately directed that related ADRs remain unchanged until
+RFC acceptance. Prior approved text is preserved below; its approved revision
+is recoverable with `git show 87490c93f792170891a21fad8446c8e93639bb33:docs/rfcs/rfc-006-capability-system-architecture.md`.
+The new draft does not revoke accepted ADRs or change approved Specs. Those
+remain the implementation authority. This amendment is post-MVP under accepted
+PROPOSAL-007, not an expansion of the historical MVP milestone below.
+
+### Immutable stack capabilities and independent screen requirements
+
+Recommend a bounded typed application façade and the smallest fixture-driven
+extension for required hardware scrolling and explicitly permitted redraw.
+`GiftUICapabilities` remains the sole owner of capability resolution and the
+rules applying screen requirements/fallback policy. GiftUI does not re-export
+that module. The façade projects typed requests/results without creating a
+second resolver or leaking component identity into portable feature flags.
+Concrete façade placement/types require coordinated SPEC-002/004/015 review.
+
+Acquire needed platform facts outside pure Host validation. The product/platform
+binding owns side effects and synchronous cleanup; pass owned immutable facts
+to the existing ordered validator. Resolve the assembled stack once before Host
+activation. Unresolved required facts prevent activation; operational health and
+busy status do not mutate the frozen snapshot. Record configured inputs separately
+from physical unit/probe/session observations. No live re-resolution is introduced.
+
+Before activating a screen workload, apply its declared requirements and fallback
+policy to that same snapshot, using capability-owner rules. Freeze the choice for
+that active workload. On a region-write-only adapter behind a scroll-capable
+controller, hardware scroll resolves unavailable. Screen A requiring it is rejected
+before its workload starts. Screen B explicitly permitting redraw activates on
+**the same Host** if its prevalidated resource envelope permits it; an independent
+screen likewise remains usable. There is no Host-wide `scrollMode` that binds all
+screens to A's or B's policy. Applying requirements is not a second resolution of
+the stack. A new component graph or larger capacity requires fresh assembly.
+
+Alternatives: controller Boolean union overclaims support; Host-wide fallback
+couples independent screens; mutable snapshot violates existing lifetime rules.
+The recommended separation retains the single pure owner and finite Static
+values/workspace. Verify A/B/independent screens on one Host, probe failure and
+rollback, application/tool result agreement, unsuitable redraw capacity and
+component replacement. These are proposed checks, not demonstrated outcomes.
+
+The original one-family MVP catalogue below is retained as historical rationale;
+this post-MVP amendment proposes a narrowly scoped extension. ADR-017–020 and
+SPEC-004 remain authoritative until the later acceptance/amendment steps.
+RFC-006 owns vocabulary/resolution; RFC-013 owns Host admission/publication;
+RFC-002 owns import placement. Each evaluates its boundary without treating a
+sibling draft as authority. Review the exact minimal vocabulary and façade
+placement under Q04 before declaring the amendment approved.
+
+[Maintainer answers and amendment routing](../reviews/rfc-013/answers-and-companion-amendments.md)
+record the current review scope. The retained sections below describe the
+prior design; where this amendment proposes a difference, it remains a candidate
+until RFC review, ADR acceptance and the affected Spec gates.
 
 ## Summary
 
@@ -746,6 +806,10 @@ catalogue and resolution need are established.
   are not placeholder MVP catalogue entries.
 
 ## Decision Summary
+
+The RFC-013 companion amendment above adds a candidate decision for later
+extraction/amendment; existing ADRs are unchanged. Its open review points remain
+explicit above and in RFC-013, independently of the retained baseline below.
 
 With its fixture evidence complete, this approved RFC is recorded by accepted
 ADRs for:

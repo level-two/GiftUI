@@ -2,14 +2,16 @@
 id: RFC-002
 feature: giftui-mvp-architecture
 title: GiftUI MVP Layered Architecture
-status: approved
+status: draft
 authors:
   - Yauheni Lychkouski
 created: 2026-08-14
-updated: 2026-08-29
+updated: 2026-11-28
 proposal:
+  - PROPOSAL-007
   - PROPOSAL-003
 related_rfcs:
+  - RFC-013
   - RFC-001
   - RFC-003
   - RFC-004
@@ -64,6 +66,66 @@ target_milestone: MVP
 ---
 
 # RFC-002: GiftUI MVP Layered Architecture
+
+## RFC-013 companion amendment — 2026-11-28
+
+**Draft amendment, reopened by explicit maintainer instruction:** “you can
+proceed with updating other related RFCs - putting them into draft state.”
+The maintainer separately directed that related ADRs remain unchanged until
+RFC acceptance. Prior approved text is preserved below; its approved revision
+is recoverable with `git show 87490c93f792170891a21fad8446c8e93639bb33:docs/rfcs/rfc-002-giftui-mvp-layered-architecture.md`.
+The new draft does not revoke accepted ADRs or change approved Specs. Those
+remain the implementation authority. This amendment is post-MVP under accepted
+PROPOSAL-007, not an expansion of the historical MVP milestone below.
+
+### Public assembly and integration boundary
+
+Recommend focused typed public assembly and extension contracts shared by presets
+and independent consumers. Portable presentation continues to import only
+`GiftUI`. Public integration covers source bridges, normalized input and its
+standard wake binding, and exact application resource binding. Concrete public
+names/signatures and product selection follow Specification review; neither a
+stable foreign binary ABI nor one package per board/profile combination is
+selected.
+
+For each proposed construction edge, record its supplier, consumer, supplied
+backing/configuration origin and lifetime against ADR-038. Existing lower
+consumer-owned import direction remains. A callback, pointer or adapter cannot
+hide an edge; any graph change requires explicit review. Operational wake and
+input calls are distinguished from required constructor inputs. RFC-013 owns
+the composition proposal and graph inventory; this owner preserves the import
+and access boundary. No new graph edge is approved here.
+
+The proposed boundary inventory below is a review map, not a certified 18-role
+mask. SPEC-015's *HostComponentGraph* rules require exact selected symbols and
+inputs before implementation. No new role or upward edge is approved.
+
+| Proposed public binding | Supplier → consumer | ADR-038 treatment / outstanding check |
+| --- | --- | --- |
+| Exact text package | product-selected package → validator and endpoint/resource consumers | Preserve textResourcePackage origin in derived endpoint configuration; prove last-consumer lifetime; public access change, not a new semantic owner |
+| Runtime backing | product/preset storage → selected runtime factory | Record actual runtimeProfile origin and every borrowed backing; wrapper must not erase origins |
+| Normalized input | external adapter → standard admission operation | Call-time submit is operational if arguments supplied only at call time; required bound callback/backing remains a constructor input and needs explicit edge review |
+| Wake integration | platform binding → wakeRequester, runtime admission notification | Keep one typed binding; distinguish installation/construction from operational notifications, exact identity/lifetime through quiescence |
+| Source bridge/display | product-owned handle/transport → selected adapter/endpoint factory | Trace all required handle, callback, staging and configuration origins; external resource not representable in existing role model is an amendment question, not an omitted edge |
+| Capability façade | immutable effective result → approved read-only application projection | Review module placement and retained snapshot lifetime; no concrete driver import into resolver, no second graph registry |
+
+Acceptance evidence: a separately built consumer first assembles a preset,
+then substitutes an input source through public APIs, keeps the same screen,
+and reaches its intended action through the one non-reentrant wake binding.
+It also binds compatible exact metrics/raster resources. An in-repository
+package-access fixture is insufficient. Static assembly remains bounded,
+allocator-independent under its inherited guarantees; no registry is required.
+
+Alternatives: retain package-only integration (fails independent consumer);
+export all internals (unbounded compatibility surface); recommend focused
+owner contracts. Review remains open for exact edges and minimal export closure.
+Affected owners: ADR-007/008/038 and SPEC-002/005/009/015; unchanged until their
+respective acceptance gates.
+
+[Maintainer answers and amendment routing](../reviews/rfc-013/answers-and-companion-amendments.md)
+record the current review scope. The retained sections below describe the
+prior design; where this amendment proposes a difference, it remains a candidate
+until RFC review, ADR acceptance and the affected Spec gates.
 
 ## Summary
 
@@ -1302,6 +1364,10 @@ contracts.
   is not an input to the target architecture.
 
 ## Decision Summary
+
+The RFC-013 companion amendment above adds a candidate decision for later
+extraction/amendment; existing ADRs are unchanged. Its open review points remain
+explicit above and in RFC-013, independently of the retained baseline below.
 
 This approved RFC requires the following architecturally significant choices
 to be extracted into separate ADRs:

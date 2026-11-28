@@ -2,14 +2,16 @@
 id: RFC-005
 feature: giftui-mvp-architecture
 title: Failure and Diagnostics Propagation Architecture
-status: approved
+status: draft
 authors:
   - Yauheni Lychkouski
 created: 2026-08-15
-updated: 2026-08-29
+updated: 2026-11-28
 proposal:
+  - PROPOSAL-007
   - PROPOSAL-003
 related_rfcs:
+  - RFC-013
   - RFC-002
   - RFC-003
   - RFC-004
@@ -42,6 +44,56 @@ target_milestone: MVP
 ---
 
 # RFC-005: Failure and Diagnostics Propagation Architecture
+
+## RFC-013 companion amendment — 2026-11-28
+
+**Draft amendment, reopened by explicit maintainer instruction:** “you can
+proceed with updating other related RFCs - putting them into draft state.”
+The maintainer separately directed that related ADRs remain unchanged until
+RFC acceptance. Prior approved text is preserved below; its approved revision
+is recoverable with `git show 87490c93f792170891a21fad8446c8e93639bb33:docs/rfcs/rfc-005-failure-diagnostics-propagation.md`.
+The new draft does not revoke accepted ADRs or change approved Specs. Those
+remain the implementation authority. This amendment is post-MVP under accepted
+PROPOSAL-007, not an expansion of the historical MVP milestone below.
+
+### Bounded public execution and failure outcomes
+
+Recommend bounded public outcomes that preserve the caller's valid next actions
+without requiring application code to reproduce internal framework catalogues.
+One non-reentrant wake binding requests a later serialized opportunity. Existing
+owners retain admission, exact rejection/context, containment, publication and
+handoff authority; mandatory effects precede residual product policy and optional
+diagnostics. Correctness-relevant rejection/context cannot become diagnostic-only.
+
+The [F-01–06 case table](rfc-013-external-application-and-backend-integration.md#failure-case-disposition-for-public-review)
+is the proposed Host projection review input, not a replacement error catalogue.
+Review activation versus active cycle, actual mutation, semantic publication,
+accepted handoff and permitted recovery separately. Initial root failure is
+failed activation: synchronous cleanup then a fresh Host. With a prior complete
+root, owner-permitted containment may discard a candidate and retain publication;
+applied mutation is not rolled back. After backend acceptance, never convert a
+fault to late refusal or replay application effects/one-shot production.
+
+F-01/02 require owner-specific classification/normalization; F-03 keeps mandatory
+mechanics separate from product choice; F-04 keeps ordinary business recovery
+client-owned without hiding admission failures; F-05 retains exact rejection
+and partial mutation semantics; F-06 preserves pacing, terminal unavailability
+and post-handoff health. Public projection names and finite representation remain
+Spec work. The table and F-04/F-05 boundary remain open for owner review; no blanket
+removal of application rejection from the existing carrier is justified.
+
+Alternatives: generic failed/retry loses publication/handoff information; exporting
+all internal cases couples consumers to implementation; focused bounded outcomes
+retain necessary distinctions. Validate pre-mutation rejection, partial mutation,
+initial root failure, retained previous root, preacceptance refusal and accepted
+transfer fault across profiles. Normalizer consolidation needs differential
+implementation evidence, not merely matching names. ADR-014/015/016 and exact
+SPEC-001/003/009/013/015 mappings stay authoritative pending later amendments.
+
+[Maintainer answers and amendment routing](../reviews/rfc-013/answers-and-companion-amendments.md)
+record the current review scope. The retained sections below describe the
+prior design; where this amendment proposes a difference, it remains a candidate
+until RFC review, ADR acceptance and the affected Spec gates.
 
 ## Summary
 
@@ -658,6 +710,10 @@ Revisit only when concrete evidence shows that the conservative rule prevents
 an accepted behavior or availability requirement.
 
 ## Decision Summary
+
+The RFC-013 companion amendment above adds a candidate decision for later
+extraction/amendment; existing ADRs are unchanged. Its open review points remain
+explicit above and in RFC-013, independently of the retained baseline below.
 
 This approved RFC is recorded by accepted ADRs for:
 

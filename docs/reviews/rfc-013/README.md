@@ -18,17 +18,20 @@ is [RFC-013 Open Questions](../../rfcs/rfc-013-external-application-and-backend-
 
 ## Current handoff
 
-**Preparation complete; RFC approval is blocked by Q01–Q05.** The recommendations are intentionally
-unapproved. The later maintainer steering at the end of this record supersedes
-the initial cooperative-retirement recommendation; the current RFC is canonical.
+**Current update:** the [maintainer answers and companion amendment record](answers-and-companion-amendments.md)
+supersedes the prior unanswered-choice handoff. Q01–Q05 directions are supplied;
+Q01 case mapping and Q03/Q04 owner amendments remain under review. Q02 driver
+qualification and Q05 named support commitments remain evidence/release work.
+The earlier recommendation table is retained below, including the user's
+formatting edits, as preparation history; it is not the current question status.
 
-| Maintainer choice | Recommendation and alternatives | Consequence / required decision |
-| --- | --- | --- |
-| Q01 public execution/failure boundary | Preserve singular wake and exact owner containment/rejection; expose focused product outcomes instead of copied analyzer catalogues | Review F-01–06 mapping, bounded outcomes and failed-start policy; do not lose partial-mutation/publication/handoff semantics |
-| Q02 teardown/driver admission | Retain synchronous teardown; drain Host-owned access with independent progress or detach independently owned platform work with no Host access | Confirm adapter admission rules. Same-loop live Host backing is incompatible; choose a separate SPEC-015 two-phase amendment only if required |
-| Q03 public composition/bindings | Focused public typed assembly, presets and source bridge including input and exact resource binding, versus minimal wrapper | Approve boundary/ADR-038 graph treatment and SPEC-005 access route; exact names/signatures follow Spec, actual independent build remains required |
-| Q04 capability façade and owner extension | Bounded typed façade plus minimal required-scroll/explicit-redraw resolver amendment, versus integration-only exposure | Confirm one resolver, no re-export, pre-workload choice and immutable result; preserve independent screens on same Host; reconcile probe order with pure validation |
-| Q05 supported configurations and evidence | Named variants/overrides with exact configuration plus unit/session observation lineage, versus wider unsupported claims | Name support/release owners and accepted evidence envelope; any I4 delivery expansion needs separate scope disposition |
+| Maintainer choice                         | Recommendation and alternatives                                                                                                                | Consequence / required decision                                                                                                                                     |
+| ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Q01 public execution/failure boundary     | Preserve singular wake and exact owner containment/rejection; expose focused product outcomes instead of copied analyzer catalogues            | Review F-01–06 mapping, bounded outcomes and failed-start policy; do not lose partial-mutation/publication/handoff semantics                                        |
+| Q02 teardown/driver admission             | Retain synchronous teardown; drain Host-owned access with independent progress or detach independently owned platform work with no Host access | Confirm adapter admission rules. Same-loop live Host backing is incompatible; choose a separate SPEC-015 two-phase amendment only if required                       |
+| Q03 public composition/bindings           | Focused public typed assembly, presets and source bridge including input and exact resource binding, versus minimal wrapper                    | Approve boundary/ADR-038 graph treatment and SPEC-005 access route; exact names/signatures follow Spec, actual independent build remains required                   |
+| Q04 capability façade and owner extension | Bounded typed façade plus minimal required-scroll/explicit-redraw resolver amendment, versus integration-only exposure                         | Confirm one resolver, no re-export, pre-workload choice and immutable result; preserve independent screens on same Host; reconcile probe order with pure validation |
+| Q05 supported configurations and evidence | Named variants/overrides with exact configuration plus unit/session observation lineage, versus wider unsupported claims                       | Name support/release owners and accepted evidence envelope; any I4 delivery expansion needs separate scope disposition                                              |
 
 Q06 is an explicit adoption/feasibility gate for actual foreign/P08 and strict
 Static routes; infeasibility reopens architecture. Q07 requires matched controls
@@ -315,3 +318,9 @@ runs, physical input/DMA tests, resource measurements or matched setup experimen
 were executed. Those are explicitly proposed checks/Q06–Q07, not passed evidence.
 No stopped P08 experiment was resumed, no global toolchain selection changed,
 and no deployment, flashing, publication, commit or approval action was taken.
+
+## Follow-up checkpoint
+
+[Answers and companion amendments](answers-and-companion-amendments.md) record
+the later user instructions, reopened owner RFCs and current gates. All earlier
+review/validation outcomes above apply to their recorded revision.
