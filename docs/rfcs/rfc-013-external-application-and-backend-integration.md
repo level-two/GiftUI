@@ -150,22 +150,167 @@ Three reference Hosts cover four configurations: macOS Native Application Host (
 
 ### Design from the role requirements
 
-Read each row as a review case. The 1.1–10.4 identifiers are discovery-paper review locators, not additional accepted acceptance criteria. The accepted Proposal supplies ten role scenarios and EI-001–008; downstream contracts should trace to those outcomes.
+The following scenarios explain what each person needs to accomplish and what
+the proposed public contracts must make possible. They draw on the discovery
+paper's [role requirements and cross-role scenarios](../discovery/giftui-host-architecture-working-paper.md#111-role-driven-design-and-traceability-matrix)
+and [application integration scenarios](../discovery/giftui-host-architecture-working-paper.md#182-integration-scenarios-and-coverage).
+The R01–R10 identifiers refer to that paper's review questions; EI-001–008 and
+the accepted Proposal remain the outcome and scope references.
 
-| Role and requirements | Architectural choice to review | Observable scenario |
-| --- | --- | --- |
-| GiftUI Maintainer · 1.1–1.4 | Keep board dependencies outside Core. Publish extension contracts and attach support claims to maintained configurations. | Add a third-party adapter, change Core, and rerun compatibility checks for the configurations GiftUI owns. |
-| Hobbyist / Experimenter · 2.1–2.4 | Provide a generic first-screen composition with a desktop display and a small presentation seam. | Run a client application without a board, then attach a region writer and list the platform glue required to keep the same screen. |
-| Indie Developer — Known Hardware · 3.1–3.4 | A preset owns board defaults, exposes peripheral overrides and identifies tested combinations. Portable screen tests can run off-board. | Start with the defaults, change input configuration, find the applicable verification record and rerun the interaction test. |
-| Commercial Application Developer · 4.1–4.4 | Pin release inputs. Expose declared limits, unresolved costs, diagnostic context and support ownership. | Rebuild a release, trace a failed capability requirement to its adapter, and identify what needs revalidation for an upgrade. |
-| Hardware Integrator / Platform Porter · 5.1–5.4 | Provide public substitution, scheduling, driver bridging and explicit resource lifetime contracts. | Install an existing driver, run the UI from firmware, exercise failed startup and pending-transfer teardown, and package the integration with its checks. |
-| Display / Component Vendor · 6.1–6.4 | Inject transport and keep board wiring outside the reusable device adapter. | Submit the same region on two transports, compare release behavior, and publish the tested configurations and demonstration. |
-| Board / Devkit Vendor · 7.1–7.4 | Package a BSP or preset with wiring defaults, board revisions, and separately identified generic and optimized variants. | Exercise both variants and identify the driver and board revisions to which each result applies. |
-| Community Maintainer · 8.1–8.4 | Allow independent composition and release. Record maintainer, release authority and reproducible checks. | A successor rebuilds a package using an existing adapter and releases an update that a separate client application adopts. |
-| QA / Test Infrastructure Author · 9.1–9.4 | A deterministic Test Host accepts scripted input, a clock and a recording adapter. Define comparable logical observations on hardware. | Replay pause/resume, capture a frame at a chosen point and locate the first differing observation in a device trace. The broader fidelity question in 9.4 is future work. |
-| Product / Solution Integrator · 10.1–10.4 | One composition combines suppliers, records shared resource ownership and exposes compatibility before and after an update. | Combine board, display and input packages on shared SPI. Change one dependency and inspect the affected capabilities, reservations and checks. |
+These are design checks, not claims that the workflows have been implemented.
+Use applications whose features and resource needs fit the selected supported
+configuration. Component changes happen through documented assembly inputs and
+fresh validated sessions where required; no runtime hot-swap is implied.
 
-Start detailed design with the common first-screen and substitution paths. Use the porter and product scenarios to settle ownership, the indie and commercial scenarios to settle profile and diagnostic contracts, and the vendor, QA and maintainer scenarios to settle verification and release responsibilities. Carry each affected role ID into the relevant Spec and its observable checks.
+#### GiftUI Maintainer — R01.1–R01.4
+
+An independent developer wants to add support for a display. The GiftUI
+maintainer needs that developer to implement the integration outside Core,
+while keeping GiftUI's own support obligations limited to named configurations.
+Later, the maintainer changes a Core implementation and needs to check whether
+existing integrations still satisfy their public contracts.
+
+**Design check:** build and exercise the external adapter without changing Core
+or using package-private access. After the Core change, rerun the relevant
+contract and reference-configuration checks. Distinguish compatibility evidence
+from a commitment by GiftUI to maintain that third-party integration.
+
+#### Hobbyist / Experimenter — R02.1–R02.4
+
+A developer wants to try a UI before obtaining a target board. They start with
+a ready-to-use macOS setup, write the application's views and behavior, and run
+it locally. They then build and run the same portable application on a supported
+device, using an existing preset or documented integration contracts.
+
+**Design check:** keep portable presentation and behavior code unchanged while
+selecting the device Host, display, input and required resources at the application
+entry point. Document the target-specific build/setup steps and check feature
+and resource compatibility. The developer should not need to copy framework
+bootstrap code. A successful macOS run is not proof of device timing or fit.
+
+#### Indie Developer — Known Hardware — R03.1–R03.4
+
+A developer already has a board and display with a maintained preset. They want
+to run their application with the preset's defaults, then change a documented
+setting such as touch calibration or a supported display configuration without
+assembling the framework's internal pipeline themselves.
+
+**Design check:** the preset identifies its board revision, wiring, selected
+components and allowed overrides. Apply one override, validate the resulting
+configuration and rerun the application's interaction tests on macOS without
+the board. Identify which checks still apply and which require a new device
+run; a supported override must not silently inherit verification of the defaults.
+
+#### Commercial Application Developer — R04.1–R04.4
+
+A team needs to reproduce a shipped application's integration, diagnose a failed
+startup and assess a dependency upgrade. It must know which component versions
+and build inputs produced the release, what resources the stack requires, and
+who supports each supplied integration.
+
+**Design check:** rebuild from recorded inputs. For an incompatible configuration,
+report the failed requirement and limiting component, rather than only a generic
+startup error. Show declared capacities and unknown costs separately. Upgrade
+one dependency and identify the affected compatibility/resource checks before
+claiming the new release is verified; unchanged application behavior alone is
+not evidence of unchanged memory use or timing.
+
+#### Hardware Integrator / Platform Porter — R05.1–R05.4
+
+A product already has firmware, an event loop and a working display driver,
+possibly written in C. Its developer wants to run a GiftUI session using those
+facilities while the firmware retains control of product state, scheduling and
+shared hardware. The developer supplies an adapter or language bridge rather
+than replacing the product's infrastructure.
+
+**Design check:** connect the driver, input, wake mechanism and supplied storage
+through public contracts. Start the UI, process work from the existing scheduler,
+and stop it while the rest of the firmware continues. Inject partial-startup
+failure and stop during an uncancellable transfer. Verify the Q02 synchronous
+retirement rules, valid buffer/callback lifetimes and continued use of borrowed
+services. Reject bindings whose completion cannot progress safely during teardown.
+
+#### Display / Component Vendor — R06.1–R06.4
+
+A vendor wants to provide a reusable adapter for its display controller. Customers
+use different boards and transport implementations; the vendor should not need
+to supply a complete Host or duplicate the controller logic for each customer.
+
+**Design check:** supply two compatible transport implementations to the same
+device adapter and submit the same test region. Verify encoding, submission
+errors, completion and when storage becomes safe to reuse. Keep board wiring
+in the board integration. Publish the demonstrated combinations and limitations;
+a controller feature is not available to an application unless the selected
+adapter and assembled stack actually expose it. This exercise concerns the
+reference raster adapter contract, not a universal pixel interface for future backends.
+
+#### Board / Devkit Vendor — R07.1–R07.4
+
+A board vendor wants customers to run an application using the board's existing
+SDK, startup code and drivers. The vendor supplies a preset with known wiring
+and peripheral defaults. If it offers both a generic implementation and a
+board-optimized variant, customers need to know which one they selected and
+which board revisions it has been tested on.
+
+**Design check:** a separately built client application runs with the documented
+defaults and supported overrides. Where both variants are offered, select each
+without changing portable application code and record its dependencies and
+verification results separately. The preset must not initialize or reset
+product-owned hardware unless that authority was granted. Revalidate affected
+configurations when the vendor updates a driver or board revision.
+
+#### Community Maintainer — R08.1–R08.4
+
+A contributor combines an existing device adapter with board support and shares
+the integration as a versioned package. Other applications must be able to use
+it without patches to GiftUI Core. Later, another contributor takes over the
+package and needs more than the previous maintainer's local build environment.
+
+**Design check:** an independent client builds and runs through the published
+instructions and public contracts. Give a successor the dependency pins, checks,
+known limitations and actual release authority. The successor reproduces the
+checks and publishes an update that a separate client application selects and
+verifies. Record the new support owner; changing a maintainer name alone does
+not demonstrate a successful handoff. A local release rehearsal is sufficient.
+
+#### QA / Test Infrastructure Author — R09.1–R09.4
+
+A tester wants to reproduce a UI failure without repeatedly operating the board.
+They run the application with a controlled clock, scripted input and an adapter
+whose completion behavior can be delayed or failed deliberately. They inspect
+state and rendered output at named points in the interaction.
+
+**Design check:** repeat the script and compare the same logical observations,
+including failure and shutdown behavior. Run the corresponding scenario on the
+device and locate the first differing state, output or completion observation.
+Preserve input's observed presentation revision when testing delayed events.
+A logical replay does not establish physical display timing, DMA correctness or
+simulator fidelity; those require separate evidence. Full simulation remains
+[FW-022](../future-work/fw-022-contract-accurate-embedded-target-simulator.md).
+
+#### Product / Solution Integrator — R10.1–R10.4
+
+A product team combines a board preset from one supplier, a display adapter from
+another and an input driver maintained separately. The display and another
+peripheral share a bus managed by the product. The team needs to determine
+whether the complete combination works, then reassess it when one supplier's
+component changes.
+
+**Design check:** validate the assembled capabilities and resource requirements,
+identify who owns each shared resource and how access is arbitrated, and diagnose
+incompatible combinations. After the GiftUI session stops or fails to start,
+verify that the other client can still use the borrowed service. A released bus
+lock alone does not prove that an old display transfer can no longer affect a
+new screen. After a dependency update, compare configurations and rerun affected
+checks before carrying forward support claims. Full multi-framework presentation
+orchestration remains [FW-045](../future-work/fw-045-frontend-neutral-migration-platform.md).
+
+Review these scenarios together: ease of setup for an application author must
+not hide an integration author's ownership obligations, and a component vendor's
+successful test must not become an unsupported claim about the entire product.
+Use the Requirements table to select validation evidence and the Open Questions
+register for unresolved contract choices. Preserve the distinction between
+predicted outcomes, executed software checks and connected-device observations.
 
 ### Assemble once at the application boundary
 
