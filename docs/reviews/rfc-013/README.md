@@ -324,3 +324,42 @@ and no deployment, flashing, publication, commit or approval action was taken.
 [Answers and companion amendments](answers-and-companion-amendments.md) record
 the later user instructions, reopened owner RFCs and current gates. All earlier
 review/validation outcomes above apply to their recorded revision.
+
+
+## Editorial checkpoint — 29 November 2026
+
+Generalized RFC-013's architectural obligations to client applications and
+integration authors within supported contracts. Its Requirements table now
+separates each obligation from the accepted Proposal's named validation evidence.
+Clarified external client terminology and labelled the counter-first sequence
+as reference-application migration. Updated the work plan to preserve this
+distinction in later passes. Reviewed the companion amendments: their client
+contracts are already general; named resource/scrolling cases remain focused
+validation. Historical source observations, accepted Proposal criteria and
+application-specific failure behavior retain their concrete names.
+
+This is an editorial clarification, not an extension of support or a change to
+EI-001–008, lifecycle states, open decisions or required evidence. Existing user
+formatting and the later maintainer-answer amendments are preserved. Next action
+remains the current owner review described in the canonical Open Questions.
+
+Editorial validation: all 89 local links in the three edited documents resolve;
+`git diff --check` passes. `scripts/validate-governance.rb` still reports the
+31 source-RFC status errors already recorded in
+[the companion-amendment validation](answers-and-companion-amendments.md):
+accepted ADRs reference the reopened draft owner RFCs. This wording change
+introduces no lifecycle-status change and does not resolve that existing gate.
+
+
+## Application-substitution checkpoint — 29 November 2026
+
+Following the clarified user direction, the current RFC and work plan define
+validation by substituting one client application for another within existing
+feature support and resource limits. This supersedes the preceding editorial
+pass's use of named applications as the test definition. Pin infrastructure;
+change only application-owned code and documented assembly inputs; check each
+application's expected behavior plus shared lifecycle/resource guarantees.
+The check targets application coupling, public API completeness and reuse.
+EI-003's matched setup control remains a distinct comparison. Historical named
+source evidence and accepted owner contracts are preserved; no new feature,
+hot-swap guarantee or approval is introduced. No substitution test was run.

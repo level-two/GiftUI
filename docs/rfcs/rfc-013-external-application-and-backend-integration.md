@@ -6,7 +6,7 @@ status: draft
 authors:
   - codex
 created: 2026-10-05
-updated: 2026-11-28
+updated: 2026-11-29
 proposal:
   - PROPOSAL-007
 related_rfcs:
@@ -103,16 +103,27 @@ The Host consumes frame semantics from the runtime, scheduling services from the
 
 ## Requirements
 
-| Proposal outcome | Architectural obligation |
-| --- | --- |
-| EI-001 | A clean external counter/status and Canvas consumer uses public products and imports only `GiftUI` in portable presentation. |
-| EI-002 | An external recording adapter can replace presentation and reuse the existing raster/session path. |
-| EI-003 | On each target, reduce both manual actions and maintained infrastructure files against a reproduced control. Count generated inputs and prerequisites. |
-| EI-004 | Both applications use the Host on all four configurations, preserving state, actions, layout, operation order, abort, publication, handoff, failures and resource guarantees. |
-| EI-005 | Application and adapter guides enable another developer to reproduce setup, customization, diagnostics, migration and support checks. |
-| EI-006 | Compose a vendor preset and independent adapter, override a peripheral, replay off-board and revalidate after a dependency update. |
-| EI-007 | Run the same device adapter and portable source on two injected transports. Verify pixel layout, completion and buffer release. |
-| EI-008 | Transfer a versioned integration and release authority. A successor reproduces checks and a separate consumer adopts the update. |
+These obligations apply to client applications and integrations within the
+supported contracts, profiles and validated resource limits. Host and integration
+infrastructure must be reusable when the client application changes. Validation
+therefore tests application substitution rather than requiring a particular
+named example. EI identifiers retain traceability to the accepted Proposal;
+its historical named cases remain source evidence, not the definition of this
+substitution check.
+Here, an **external client application** is built in a separately named package
+using public products, without privileged package access, copied framework
+sources or a dependency on reference-application bootstrap code.
+
+| Proposal outcome | Architectural obligation | Required validation evidence |
+| --- | --- | --- |
+| EI-001 | Client applications build against public products without privileged package access or copied framework sources. Portable presentation imports only `GiftUI`; platform-specific assembly may import integration products. | Replace one client application with another using currently supported features and fitting the configured resource limits. Change only application-owned presentation, state, behavior and documented assembly inputs; build and run through public contracts without modifying Core, Host internals or reusable adapters. |
+| EI-002 | Independently developed presentation adapters can replace presentation through the public Host lifecycle and reuse the supplied raster/session machinery. | An external recording adapter captures submitted regions and buffer-return events. |
+| EI-003 | The supported integration path reduces client-maintained framework assembly and makes setup steps, generated inputs and prerequisites explicit. | On each reference configuration, demonstrate fewer manual actions and fewer maintained infrastructure files against a reproduced equivalent control; inventory generated inputs and prerequisites. |
+| EI-004 | Client applications use the Host while preserving identity, state/action meaning, layout, operation order, abort, publication, handoff, typed failures and resource guarantees. | Exercise the original and replacement applications on all four reference configurations. Verify each against its own expected behavior and the same lifecycle/resource contracts; reusable framework assembly remains unchanged while application-owned bindings may differ. |
+| EI-005 | Application and adapter guides enable independent developers to reproduce setup, customization, diagnostics, migration and support checks. | Another developer follows each guide and records outcomes, limitations and dispositions. |
+| EI-006 | Client applications can combine a vendor preset with an independent adapter, apply documented overrides, replay off-board and revalidate after dependency changes. | A client application exercises the preset/adapter combination, peripheral override, replay and dependency update; compare profiles, capabilities, resource limits and applicable support evidence. |
+| EI-007 | Device adapters accept compatible transports supplied by composition without changing the adapter or portable application source. | Run the same adapter and source on two injected transports; compare pixel layout, completion and buffer release, and document wiring and bridge copy/allocation behavior. |
+| EI-008 | Independently maintained integrations support reproducible versioned releases, transfer of release authority and adoption by client applications. | A successor reproduces checks and releases a versioned sample integration; a separately built client application adopts the update and passes its integration check. |
 
 Under the accepted Proposal, every configured Host must expose effective capabilities, a reproducible target profile and the ownership and reservation facts available from its components, including unknown costs. The application can outlive the UI. The recommended synchronous teardown and failed-start return occur only after every access to affected Host resources is quiescent, including direct/transitive access to caller-loaned buffers and callback contexts; they return no pending Host cleanup. Independently owned platform work has its own completion observation and may continue only without any path into retired Host state (Q02).
 
@@ -129,13 +140,13 @@ Read each row as a review case. The 1.1–10.4 identifiers are discovery-paper r
 | Role and requirements | Architectural choice to review | Observable scenario |
 | --- | --- | --- |
 | GiftUI Maintainer · 1.1–1.4 | Keep board dependencies outside Core. Publish extension contracts and attach support claims to maintained configurations. | Add a third-party adapter, change Core, and rerun compatibility checks for the configurations GiftUI owns. |
-| Hobbyist / Experimenter · 2.1–2.4 | Provide a generic first-screen composition with a desktop display and a small presentation seam. | Run the counter without a board, then attach a region writer and list the platform glue required to keep the same screen. |
+| Hobbyist / Experimenter · 2.1–2.4 | Provide a generic first-screen composition with a desktop display and a small presentation seam. | Run a client application without a board, then attach a region writer and list the platform glue required to keep the same screen. |
 | Indie Developer — Known Hardware · 3.1–3.4 | A preset owns board defaults, exposes peripheral overrides and identifies tested combinations. Portable screen tests can run off-board. | Start with the defaults, change input configuration, find the applicable verification record and rerun the interaction test. |
 | Commercial Application Developer · 4.1–4.4 | Pin release inputs. Expose declared limits, unresolved costs, diagnostic context and support ownership. | Rebuild a release, trace a failed capability requirement to its adapter, and identify what needs revalidation for an upgrade. |
 | Hardware Integrator / Platform Porter · 5.1–5.4 | Provide public substitution, scheduling, driver bridging and explicit resource lifetime contracts. | Install an existing driver, run the UI from firmware, exercise failed startup and pending-transfer teardown, and package the integration with its checks. |
 | Display / Component Vendor · 6.1–6.4 | Inject transport and keep board wiring outside the reusable device adapter. | Submit the same region on two transports, compare release behavior, and publish the tested configurations and demonstration. |
 | Board / Devkit Vendor · 7.1–7.4 | Package a BSP or preset with wiring defaults, board revisions, and separately identified generic and optimized variants. | Exercise both variants and identify the driver and board revisions to which each result applies. |
-| Community Maintainer · 8.1–8.4 | Allow independent composition and release. Record maintainer, release authority and reproducible checks. | A successor rebuilds a package using an existing adapter and releases an update that a separate consumer adopts. |
+| Community Maintainer · 8.1–8.4 | Allow independent composition and release. Record maintainer, release authority and reproducible checks. | A successor rebuilds a package using an existing adapter and releases an update that a separate client application adopts. |
 | QA / Test Infrastructure Author · 9.1–9.4 | A deterministic Test Host accepts scripted input, a clock and a recording adapter. Define comparable logical observations on hardware. | Replay pause/resume, capture a frame at a chosen point and locate the first differing observation in a device trace. The broader fidelity question in 9.4 is future work. |
 | Product / Solution Integrator · 10.1–10.4 | One composition combines suppliers, records shared resource ownership and exposes compatibility before and after an update. | Combine board, display and input packages on shared SPI. Change one dependency and inspect the affected capabilities, reservations and checks. |
 
@@ -358,7 +369,7 @@ cannot undo pixels already transferred or release data still read by DMA.
 controls only an external package; the maintainer controls exports. Even if
 both follow current instructions, package-only constructors prevent live
 assembly: declaration compilation alone fails the first-screen criterion.
-Q03 therefore requires an actual independent live consumer, not a renamed
+Q03 therefore requires an actual independently built running client application, not a renamed
 in-repository fixture. A product integrator controls stop but a porter controls
 an uncancellable driver: freeing on stop request would race its valid pending
 transfer and reset the second client's bus. The recommended synchronous contract admits this case only if all Host
@@ -506,7 +517,7 @@ behavior cannot establish strict Static zero-heap or target fit (Q06).
 
 | Choice                                             | Why consider it                                                                                                                           | Trade-off and discriminator                                                                                                                     |
 | -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| Preset factories or explicit typed assembly        | Factories simplify known boards. Explicit assembly fits product-owned firmware.                                                           | Compare both with the same counter and adapter. Prefer shared lifecycle machinery if it keeps setup smaller and supports component replacement. |
+| Preset factories or explicit typed assembly        | Factories simplify known boards. Explicit assembly fits product-owned firmware.                                                           | Compare both using the same application-substitution scenario and adapter. Prefer shared lifecycle machinery if it keeps setup smaller and supports component replacement. |
 | Host runner or application-driven update           | A runner simplifies desktop integration. Firmware needs to retain scheduler authority.                                                    | Prototype a runner over bounded update. Verify responsiveness while transfers are pending.                                                      |
 | Drain or confirmed cancellation                    | Draining supports existing drivers. Cancellation can shorten shutdown when hardware guarantees quiescence.                                | Test both with delayed callbacks and a borrowed bus, including a driver without cancellation.                                                   |
 | Direct conformance, source bridge or versioned ABI | Direct conformance minimizes glue. A bridge accommodates an existing driver. A binary contract may help independently shipped components. | Exercise two integrations and record ownership, copies, allocation and deployment needs.                                                        |
@@ -515,7 +526,7 @@ Additional common-boundary alternatives:
 
 | Candidate | Benefit | Cost and recommendation |
 | --- | --- | --- |
-| Minimal public wrapper over existing reference Hosts | Small extraction, less new design | Preserves analyzer-specific assembly and cannot by itself establish independent replacement; retain it as the first control for EI-003 |
+| Minimal public wrapper over existing reference Hosts | Small extraction, less new design | May preserve application-specific assembly and cannot by itself establish independent replacement; retain it as the first control for EI-003 |
 | Fixed universal raster pipeline | Simple reference implementation and predictable slots | Makes pixel storage mandatory even for a conforming non-raster endpoint; keep raster structure inside its subsystem |
 | Arbitrary graph / runtime plugin registry | Broad runtime variability | Requires unbounded discovery, compatibility and lifetime machinery unnecessary for accepted cases; prefer bounded typed assembly plus presets |
 | Semantic coordination with focused raster extension seams | Reuses owner algorithms while separating product authority | Requires explicit graph/access and retirement decisions; recommended candidate, subject to Q01–Q04 |
@@ -528,19 +539,53 @@ The prior candidate assessment recorded a no-go for its specific operation-major
 
 Preserve portable imports and observable runtime behavior across profiles. Keep existing data, state and action interpretations and one-shot handoff behavior. Public API and binary stability guarantees for new integration interfaces remain open. A target profile records versions and the scope of its verification.
 
-Extract the counter first. Classify each fixture responsibility as framework assembly, application behavior or instrumentation. Map each previous result to reuse with justification, refresh or unmet. For restricted P08 ownership paths, resolve or replace the affected mechanism and qualify the public counter before dependent analyzer adoption. Then migrate Signal Analyzer through the same Host, retain domain adapters and retire superseded production wiring after equivalent validation. Independently verify analyzer-scale behavior and declared storage constraints.
+### Application migration and substitution
+
+Classify existing integration code as reusable framework assembly,
+application-owned behavior/bindings or instrumentation. Replace the client
+application through the public boundary while keeping Core, Host internals and
+reusable adapters unchanged. Document permitted assembly inputs; changing them
+must not require handwritten framework storage offsets or copied bootstrap code.
+
+Map prior evidence to reuse with justification, refresh or unmet. Resolve or
+replace any restricted P08 route and qualify the actual public integration
+before dependent adoption. Application substitution does not by itself establish
+safety of that route. Historical migration records retain their named applications
+and sequencing; they do not define the general substitution test.
 
 ## Testing Strategy
 
 | Workload | Checks and evidence |
 | --- | --- |
-| Clean external counter and recording adapter (EI-001–003) | Build from a clean package on all four target configurations. Scan imports and dependencies. Exercise the Canvas variant. Capture regions and compare against independent expected state and pixels. Count manual actions, maintained files, generated inputs and prerequisites for both candidate and control. |
-| Lifecycle and analyzer migration (EI-004) | Inject startup failure after partial acquisition, submission refusal, delayed completion, frame abort and stop during DMA. Check storage release, callback quiescence and subsequent use of the shared bus. Exercise external and platform-driven execution. Qualify both application entry points. |
+| Application substitution and external adapter integration (EI-001–003) | Build and run two independently named client applications through the same public integration on all four target configurations. The replacement changes presentation and behavior using existing supported features and configured resource limits. Audit the diff for application-only changes and documented assembly inputs. A recording adapter checks each application against its own expected state and pixels. Count setup actions/files against a matched control. |
+| Lifecycle preservation across application substitution (EI-004) | Inject startup failure after partial acquisition, submission refusal, delayed completion, frame abort and stop during DMA. Check storage release, callback quiescence and subsequent use of the shared bus. Exercise external and platform-driven execution. Qualify both application entry points. |
 | Usability and release reconstruction (EI-005–006) | Have another developer follow each guide, replay pause/resume with scripted input and test clock, capture at fixed logical times and locate the first device divergence. Apply a peripheral override and update one dependency. Compare profiles, capabilities, cost and support claims. |
-| Transport reuse and handover (EI-007–008) | Send the same region via two transports using unchanged adapter and view sources. Record wiring, declared copy behavior and completion. Give an independent maintainer the package, release authority and checks. Have a separate consumer adopt the resulting version. A local release rehearsal is sufficient. |
+| Transport reuse and handover (EI-007–008) | Send the same region via two transports using unchanged adapter and view sources. Record wiring, declared copy behavior and completion. Give an independent maintainer the package, release authority and checks. Have a separately built client application adopt the resulting version. A local release rehearsal is sufficient. |
 | Configured Host obligations | Run the two-adapter capability fixture before and after probe; reject the required-scroll screen, admit optional redraw and continue an independent screen on the same Host. Test external pointer revision races/cancellation and mismatched application resource identities. Check a declared buffer size, a borrowed alias and an unknown driver reservation. Reproduce component versions and board revision from a clean checkout. |
 
 Label results by source revision, compiler, flags and configuration. Record host rehearsal, target compilation and connected-device observations separately. Capture logical ordering under deterministic replay and label physical observations with their device configuration. These are planned checks. No qualifying runs for this revision are supplied.
+
+### What the substitution check proves
+
+Pin the GiftUI revision, Host implementation, reusable adapters, toolchain,
+profile and resource limits. Build and run the original application, then a
+replacement with different application-owned presentation/state/behavior using
+only already supported features. Use fresh sessions and each application's
+documented assembly inputs; this is not runtime hot-swapping.
+
+Record every changed source/build input. Passing requires no Core, Host-internal
+or reusable-adapter modifications, no privileged package access, no copied
+framework code and no dependency on the original application's bootstrap.
+Portable presentation still imports only `GiftUI`. Verify each application's
+own expected output/actions and the shared startup, failure, shutdown and resource
+contracts; different applications need not produce identical pixels or actions.
+
+The test targets application coupling, public API completeness and infrastructure
+reuse. Record which existing features and boundaries the replacement exercises.
+Success does not establish support for new features, arbitrary applications or
+unexamined configurations. Keep EI-003's equivalent candidate/control setup
+comparison separate: different applications are not a matched performance or
+setup-improvement control.
 
 ### Evidence matrix and discriminating checks
 
@@ -548,7 +593,7 @@ All checks below are **proposed validation**, not results of this editing pass.
 The [evidence ledger](../reviews/rfc-013/README.md#evidence-ledger) records the
 actual source/document inspection and historical result limitations.
 
-| Host / configuration | Counter and Analyzer evidence required | What current preparation does not prove |
+| Host / configuration | Application-substitution evidence required | What current preparation does not prove |
 | --- | --- | --- |
 | macOS Native Application / Dynamic | Clean package plus native application lifecycle, input, wake, first frame, failed start and stop | Current executable enters HardwareFreePresetRunner; that does not prove native window integration |
 | macOS Native Application / Static | Same behavior and native lifecycle with qualified finite zero-heap path | Native Static fixture is not Embedded compiler or complete resource evidence |
@@ -561,7 +606,7 @@ manual actions and user-maintained infrastructure files separately. Inventory
 generated artifacts, generation steps and prerequisites. A blocked control
 cannot support a numerical improvement claim. For EI-008, a local versioned
 package release rehearsal must include an actual successor performing checks
-and a separate consumer selecting that release; metadata alone is insufficient.
+and a separately built client application selecting that release; metadata alone is insufficient.
 
 The smallest lifecycle checks are RP-03/04 from discovery §24.17: fail after
 each session acquisition/registration, preserve the primary error, retire only
@@ -611,7 +656,7 @@ formal RFC approval. Simulated outcomes do not close evidence gates.
 | --- | --- | --- | --- | --- | --- |
 | Q01 — What execution and failure contract bounds an opportunity and retires callbacks? | EI-004/005 | Maintainer direction: one non-reentrant wake; bounded public outcomes preserving owner admission/rejection/containment/publication/handoff. F-01–06 case table now supplied above | Failure/Host owner review of exact public projection and F-04/F-05 client boundary, not a new generic retry policy | Review each table case, including no initial root, prior publication, partial mutation and accepted transfer; differential normalizer evidence later | **Direction answered; case-by-case mapping remains open for review** under RFC-005 amendment |
 | Q02 — Which uncancellable operations satisfy synchronous teardown? | EI-004/006/007 | Maintainer direction: synchronous idempotent teardown; finish every Host-owned/borrowed access with progress possible while waiting, or retain fully independent platform ownership and sever all Host callback paths | Adapter-specific retirement proof; two-phase amendment only if a required route cannot satisfy either condition | Reuse Host backing then deliver old DMA/callback; include partial/failing registration and presentation authority | **Direction answered; adapter qualification open** in Q06. No two-phase API selected |
-| Q03 — What public assembly/bindings serve independent consumers? | EI-001/002/003/007 | Focused typed public assembly shared by preset and external integrator; source bridge, input/wake, exact SPEC-005 resource binding; names/signatures follow Spec | RFC-002/003 draft amendments; ADR-038 edge inventory and minimal export closure remain review work | Separate consumer builds preset, substitutes input, reaches same screen action via standard wake, binds exact resources; review every changed construction edge | **Direction answered; companion boundary/graph review open**; no ADR or Spec change |
+| Q03 — What public assembly/bindings serve independent client applications and integration authors? | EI-001/002/003/007 | Focused typed public assembly shared by preset and external integrator; source bridge, input/wake, exact SPEC-005 resource binding; names/signatures follow Spec | RFC-002/003 draft amendments; ADR-038 edge inventory and minimal export closure remain review work | Separately built client application uses a preset, substitutes input, reaches the same screen action via standard wake and binds exact resources; review every changed construction edge | **Direction answered; companion boundary/graph review open**; no ADR or Spec change |
 | Q04 — How are stack capabilities and screen requirements kept separate? | EI-006 and Host publication | Bounded typed façade; single GiftUICapabilities resolver; facts acquired outside pure validation; immutable Host snapshot; owner-defined requirement/fallback evaluation independently before each screen workload starts | RFC-006 and RFC-002 placement amendment review; exact minimal scrolling vocabulary/representation remains open | Same region-only Host rejects required-scroll A, admits explicit-redraw B and independent C within validated capacities; test probe cleanup | **Direction answered; companion owner review open**. No global scrollMode or module re-export |
 | Q05 — What rules govern support claims, and who makes actual commitments? | EI-005/006/008 | Named reproducible configurations/verified overrides and scoped evidence; configuration owner maintains checks, release owner publishes claim, possibly same person | Named assignments, supported variants and evidence remain release decisions; explicit I4 scope approval for expansion | Review override evidence applicability and successor release rehearsal | **Architecture direction answered**; individual support commitments are downstream, not RFC approval blockers |
 | Q06 — What evidence qualifies each borrowed/foreign route and strict Static resource guarantee? | EI-004/007, resource and lifetime decisions | Explicit reservation ledger and unknowns; P08 S1–S3 restrictions remain; replace or resolve actual adopted path | Actual-path ownership, allocation/stack and target evidence plus independent safety review | RP-01/03/04/08/09 checks scoped to selected routes; no restart of stopped P08 campaigns | **Implementation/adoption blocker**; becomes RFC blocker if no feasible selected route is evidenced |
