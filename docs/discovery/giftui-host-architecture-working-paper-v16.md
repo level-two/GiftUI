@@ -14,6 +14,8 @@ The objective is to enable independently developed components to be assembled in
 
 ### Architectural direction for the next design cycle
 
+Section 25 develops the Frontend, Backend and Host boundary and allocates graphics composition decisions to a proposed Backend RFC. §§25.4–25.10 incorporate the supplementary Backend AS-IS review, responsibility matrix, consumer surfaces, gap routing and parallel-workstream coordination.
+
 The preferred direction emerging from the three sensitivity reviews is a **Host as coordinator of a compatible UI stack**, not a controller of a prescribed pixel-production pipeline. The Host coordinates stable semantic obligations across subsystems; the subsystems own their realization and may themselves be composed from specialized components. This is the working direction selected for further design, not an accepted ADR or a change to established specifications. Sections 4.7 and 15.7 consolidate the rationale, alternatives and evidence needed to turn this direction into reviewable decisions. Section 17 tests the direction against the audited foundation, near-term targets, migration risks and role coverage. Section 18 extends that assessment to client adoption scenarios, containing environments and UI-session boundaries. Section 19 reviews the input subsystem, its existing contracts, platform integration and future design pressures. Section 20 evaluates future Simulator Developer design pressures without expanding the supported role or delivery scope. Section 21 extends that review to external development, simulation and testing infrastructure, including IDE-independent execution and automation boundaries. Section 22 evaluates Swift Package Traits as a candidate mechanism for optional build-time observability. Section 23 reviews application and graphics resource integration solely for Host architectural sensitivity; the general resource subsystem remains Future Work. Section 24 extends the review to runtime and platform resource provisioning, allocation, ownership and lifecycle; generalized resource management remains Future Work. 
 
 The objective is controlled composability: expand the set of viable implementations while reducing what the common Host must know. Do not equate architectural extensibility with universal interchangeability, arbitrary runtime assembly or an obligation to support every combination.
@@ -38,6 +40,8 @@ These hosts are vehicles for validating the architectural model, rather than an 
 The specifications README identifies SPEC-003/004/005/008/009/014 as implemented. SPEC-001/002/006/007/010/011/012/013/015 are approved with coordinated RFC-014 amendments; their previous implemented baseline is preserved at `53740a73`. Prior evidence does not establish conformance to amended contracts. Individual amendments and exceptions must be read in their respective documents.
 
 Except for the supplementary input review (§19) and specification-level resource review (§23), this paper is based on the specification review performed at the original source baseline, not a fresh source-code audit. The input review uses a later `main` tree and selective source inspection; it does not update the status or conformance claims for the rest of the paper. It does not establish actual algorithm sharing, platform performance, hardware conformance or the implementation status of every amended requirement. Proposed names and classifications are conceptual unless explicitly identified as existing contract names. Section 21 consolidates discussion-derived external ecosystem observations and architectural hypotheses; it is not a fresh documentation or repository audit. Section 24 begins with a discussion-derived sensitivity review and adds a selective specification and external-documentation follow-up (§§24.11–24.18); no fresh implementation audit or hardware experiment is claimed.
+
+The supplementary Backend AS-IS review (§§25.4–25.10) uses the branch `iteration-004-host` as reviewed on 2026-11-29. No immutable commit pin or implementation audit is established for that review; it does not change the original baseline or its status claims.
 
 ## 2. Design goals and principles
 
@@ -1261,6 +1265,8 @@ Start with the existing owner and dependency audit, map the preferred boundary t
 
 The feasibility review in §17 provides candidate migration dispositions, blockers B1–B5 and qualitative gates AG-01–AG-08 for these same decision clusters.
 
+For the separately scoped Backend architecture workstream, apply the ownership and decision routing in §§25.7–25.9 to the existing H/T registers and clusters A–G. Shared contract changes require coordinated review; local graphics design should not become a common Host responsibility.
+
 ## 16. Source references
 
 The first group of links refers to the original pinned specification baseline used in this paper. A supplementary group records the later input review baseline.
@@ -2475,3 +2481,184 @@ The discussion's R-01–R-20 are consolidated into the existing register rather 
 | T-93 | R-14, R-15, R-19, R-20 | Existing platform resource management, language bridges and orthogonal Hardware Validation Lab pressures. |
 
 RFC preparation should preserve external provisioning, explicit authority, scoped lifecycle, partial-failure containment, delegated arbitration and existing profile/evidence obligations. Investigate public supplied-storage seams and resource-aware validation where they resolve reference blockers. Review SPEC-002 and SPEC-003 for public integration and failure boundaries, SPEC-004/009/013/014 for focused contracts, and SPEC-015 for composition; do not treat this routing as authorization to amend them. No new mandatory resource layer, allocator interface, registry, package or role is selected. Future Work remains as in §24.10, including generalized budgeting, allocation, monitoring, simulation and dual-stack orchestration. The unresolved work is a source-level audit of actual allocation paths, bridge behavior and storage signatures, full LVGL/Slint comparative verification, and execution of boundary probes. The working Host model is the coordination boundary between a compatible UI stack and the product's resources, authority, lifecycle and constraints, not the owner of the entire platform.
+
+## 25. Frontend, Backend and Host — proposed architectural boundary
+
+Treat the Graphics and Presentation Subsystem described in §§4–5 as the **Backend** of a GiftUI session. Give it an explicit identity so a provider can supply a complete graphics implementation and a product can select it through the composition root. A backend may use full-surface rasterization, tiles, a native display facility or a different conforming endpoint. Pixel representation, payload encoding, storage, transfer and display update policy can vary together behind its boundary.
+
+### 25.1 Responsibilities and consumers
+
+| Area | Responsibility | Contract used by its consumers |
+| --- | --- | --- |
+| Frontend | Interpret the application’s declarative UI, manage UI state and actions, and produce ordered frame work. This proposal groups semantic UI Runtime execution with the Frontend. Existing execution and interaction contracts retain their owners. | The platform execution binding supplies a serialized opportunity. The runtime determines what that step means and offers work directly to the Backend. |
+| Backend | Accept or refuse frame work under the handoff contract, realize accepted output for the selected target and account for consumers of associated resources. | The Frontend relies on handoff semantics. The Host relies on requirements, lifecycle outcomes and safe retirement. Presentation-coupled input relies on the target’s evidence of an eligible displayed revision. |
+| Host | Admit and run a compatible session within the authority granted by the product. Coordinate startup, execution opportunities, failure containment and teardown. | The product supplies a composition or preset. The Host uses participant guarantees to expose effective capabilities and report session outcomes. |
+
+A Backend can meet these obligations through several narrow contracts. Start with the SPEC-009 `SynchronousFrameEndpoint` for the Frontend’s one-shot offer and the SPEC-014 `RasterBackendEndpoint` as the existing raster realization (§17.2). Preserve ordering, borrow lifetimes and the distinction between refusal before handoff and failure after acceptance. Specify lifecycle or target-progress access separately where a consumer needs it. Acceptance, release of a particular buffer and physical presentation establish different facts. Where physical presentation is unknown, input that requires a known displayed revision remains ineligible (§19.2).
+
+### 25.2 Allocation between the proposed RFCs
+
+The **Host RFC** derives session obligations from roles and use cases. For example, attaching an already initialized display requires explicit access rights, containment of failed startup and a safe end to access. The Host RFC owns the session’s admission decision and synchronous teardown requirement. The **Backend RFC** should explain which configurations satisfy those obligations, how an integrator assembles them, and how conformance can be demonstrated.
+
+| Design question | Proposed owner and scope |
+| --- | --- |
+| What does the product choose? | The Product Composition Root selects the Frontend profile, Backend, execution and input bindings, provisioned resources and applicable policy. The Host admits that selection. |
+| What does a generic graphics configuration provide? | The Backend RFC should evaluate a generic raster configuration using existing render, raster, surface and display contracts (§5). Specify the minimum target contract, defaults, full-surface and tiled options, storage requirements, supported overrides and rejection conditions. Determine which reusable assembly steps can move out of client applications by auditing actual imports, signatures and construction sites. |
+| Who owns resources and capabilities? | Each owner grants access to its resource. The Backend declares its requirements and contributions. The applicable capability resolver computes the effective result, including Host policy where prescribed. The Host exposes the result and enforces session authority. SPEC-004’s current vocabulary is scoped to raster presentation. |
+| Where does knowledge of the board belong? | The Host RFC defines the BSP integration boundary (§6). A board definition supplies hardware facts and provisioning. A preset selects components and defaults. A reference configuration identifies the exact verified instance. The Backend RFC defines what a display target or transport must guarantee. A board package is an optional way to distribute definitions, bindings and presets. |
+| How do we change a shared contract? | Identify the consumer, the scenario it cannot support, the current specification owner and the smallest amendment needed. The two RFCs can proceed in parallel once their common boundary is explicit. |
+
+### 25.3 Evidence for the split
+
+1. **External integrator.** Assemble the generic raster configuration with a supplied display target using public contracts. Record which wiring the product still supplies and whether the client duplicates reusable endpoint behavior.
+2. **Platform porter.** Replace Linux framebuffer presentation with an SPI/DMA backend. Build both with the same common Host coordinators. Delay transfer completion during shutdown and verify that storage remains valid through the last access. The backend must establish safe release under the synchronous teardown contract.
+3. **Maintainer.** Build a recording endpoint without a framebuffer. Inspect public signatures and transitive imports for required raster storage, transport types or fabricated capability contributions. This probe exercises architectural independence. Hardware evidence is still needed for physical presentation and timing.
+
+This section proposes an RFC boundary and review criteria. The placement of semantic UI Runtime within the Frontend, the reusable generic raster assembly and its public integration surface remain design questions. No new package layout or conformance result is established here.
+
+### 25.4 Supplementary Backend AS-IS review and evidence baseline
+
+**Status:** specification-level discovery, based on the preceding Backend review of `iteration-004-host` (2026-11-29). This is a supplementary branch-level baseline, not an immutable commit pin, a new implementation audit or a rebaseline of §§3 and 17. The approved contract owners and existing amendments remain authoritative. The findings distinguish documented contracts from architectural interpretations and proposed allocations.
+
+The existing Backend is neither an unstructured collection of drivers nor an independently composable subsystem in the full sense proposed here. SPEC-014 already establishes a cohesive raster execution integration (`GiftUIBackendIntegration`, `RasterBackendEndpoint`) with strong component contracts. SPEC-009 establishes the runtime-to-endpoint boundary. What is not separately established is a Backend-wide composition authority, integration API, provisioning model and lifecycle distinct from the target Host. SPEC-015 assigns the executable target a composition root outside portable Presentation; SPEC-001 describes the reference Target Host. Thus the current coupling is primarily in target-specific application bootstrap, not portable client views or application semantics. This is a normative architecture observation; actual construction sites and dependency closure still require inspection.
+
+| Concern | Existing contract owner / state | Implication for Host design |
+| --- | --- | --- |
+| Ordered operation meaning and sink | `GiftUIRenderCore`, SPEC-008/012 | Shared boundary vocabulary; do not make Host interpret operations or assign the module to a subsystem merely for packaging. |
+| One-shot frame offer and disposition | `GiftUIExecution`, SPEC-009 | Runtime-to-Backend contract candidate; Host need not relay operations. |
+| Rasterization and canonical encoding | `GiftUIRasterCore`, SPEC-014 | Specialized Backend-family responsibility, not a common Host feature. |
+| Writable storage, descriptor, encoded pixel | `GiftUISurfaceCore`, SPEC-014 | Raster-family contracts; not universal session configuration. |
+| Reservations, payload writer, transfer and health | `GiftUIDisplayCore`, SPEC-014 | Preserve authoritative target facts; Host consumes only relevant projections. |
+| Frame execution integration | `GiftUIBackendIntegration`, SPEC-014 | Reuse existing endpoint; do not confuse frame execution with subsystem assembly or lifecycle. |
+| Capabilities | `GiftUICapabilities`, SPEC-004 | Pure resolution remains with existing owner; current four contributors and effective result are binding. |
+| Exact text package and consumer views | `GiftUITextResources`, SPEC-005 | Shared dependency: metrics and raster data must refer to the exact compatible selection through last consumer. |
+| Runtime profiles | SPEC-013 | Static/Dynamic selection is not a raster strategy; retain applicable storage and evidence guarantees. |
+| Session assembly, validation and retirement | SPEC-015 | Currently includes raster-specific contributions, endpoint configuration and reference workload. Candidate redistribution requires explicit review. |
+| Input and actions | SPEC-002/009/011/015 | Sibling integration path; retain presentation eligibility and runtime-only semantic dispatch. |
+| Failure semantics | SPEC-003/009/014/015 | Preserve correlation, acceptance, authoritative health, mandatory containment and residual policy. |
+
+The existing 18-role Host graph contains separate raster-backend and surface/display contributions, Host resource policy, render-producer contribution and raster endpoint, rather than a single Backend subsystem role. This is evidence of flat composition at this boundary, not proof that a new graph node or a wrapper object is required. The Backend endpoint validates a selected immutable `EffectiveRasterPresentation`; it does not independently negotiate it. Full-surface and operation-major tiled paths are established alternatives inside the existing raster family (§3.6), not evidence of support for arbitrary alternative graphics architectures.
+
+### 25.5 Responsibility and authority matrix (candidate allocation)
+
+Separate the actor selecting a composition, the actor validating a contract, the owner executing work and the actor coordinating the session. The following is a review hypothesis; it does not supersede current SPEC-004/005/009/014/015 ownership or ordering.
+
+| Responsibility | Product composition root / external owner | Common Host | Backend subsystem / family | Frontend or shared semantic owner |
+| --- | --- | --- | --- | --- |
+| Select concrete stack | Select preset or compatible providers; grant authority | Admit and coordinate selected stack | Offer realizable configuration and supported overrides | Declare producer needs and runtime profile |
+| Internal graphics composition | Supply selected configuration or dependencies where needed | No mandatory knowledge of raster stages | Select and bind raster, storage, target and transport as applicable; validate their local agreement | No dependency on concrete graphics implementation |
+| Cross-subsystem validation | Supply actual facts, product constraints and resource policy | Coordinate prescribed gates and reconcile guarantees | Provide truthful requirements, local validation and effective-configuration agreement | Resolver and producer retain semantic validation authority |
+| Frame work | Supply application bindings | Coordinate opportunities, not frame operation dispatch | Reserve, consume once, realize output and own applicable presentation responsibility | Runtime owns derivation, offer, publication and action semantics |
+| Resources | Own/provision or grant managed access; set product policy | Reconcile session obligations and lifetime across participants | Own private workspace and derived payloads; declare external needs and retirement conditions | Own profile storage and shared asset contracts as applicable |
+| Capabilities | Select applicable policy and application requirements | Arrange resolution once and expose effective result | Supply applicable realization facts; no independent renegotiation | `GiftUICapabilities` owns resolution; producer supplies its contribution |
+| Activation and partial failure | Retain unrelated product startup and resources | Coordinate ordering and containment | Establish readiness and clean up only acquired effects | Each owner validates and activates its own scope |
+| Progress and shutdown | Provide externally granted execution and device progress | Stop session admission, coordinate synchronous retirement | Drain or safely detach lower work within permitted authority; prove no remaining access to retired backing | Runtime retires its identities and borrows; execution binding provides agreed progress |
+| Presentation and input | Grant output and input routing authority | Coordinate eligibility and session routing | Provide authoritative presentation facts; report unknown when not established | Input gate and runtime preserve observed provenance and action authority |
+| Health and diagnostics | Decide product-level escalation where applicable | Coordinate mandatory containment and session residual outcomes | Preserve target-local health and map frame failures | Existing failure/execution owners retain outcome semantics |
+| Evidence and support | Choose and pin providers; own product verification | Check cross-subsystem assembly and reference integration | Establish family-specific conformance and supported combinations | Maintain shared semantic and profile fixtures |
+
+No row transfers external resource ownership automatically. In particular, selecting an endpoint does not grant reset authority over a borrowed display, and logical acceptance does not prove buffer retirement or physical visibility. A subsystem-owned lifecycle is a candidate decomposition of existing obligations, not a requirement for a separate task, state machine, allocator or asynchronous teardown API.
+
+### 25.6 Three consumer surfaces and contract dependencies
+
+The Backend has at least three conceptually different consumers. The existing frame endpoint addresses only the first directly.
+
+| Consumer | Information or operation needed | Not inherently needed |
+| --- | --- | --- |
+| Frontend / Runtime | Normalized one-shot work offer, reservation/disposition, applicable resource borrow semantics | Driver selection, pixel encoding or transport configuration |
+| Host / session integrator | Admissibility and compatibility facts, activation outcomes, authority, progress, health/presentation projections and retirement obligations | Raster algorithm, region writer or internal storage types |
+| Backend integrator / provider | Family-specific composition, permitted component replacement, exact resource/encoding constraints and conformance fixtures | Application action handlers, model storage or reference analyzer bootstrap |
+
+The product composition root may also consume provider-specific configuration to construct a Backend. This does not imply that the reusable Host coordinator must expose the same configuration. The Backend RFC should distinguish a complete provider-supplied realization from an integrator assembling the existing raster family. These are different consumers, not a requirement for three packages or a universal `Backend` protocol. Audit `package` visibility, actual exported products and signatures before choosing public APIs. Preserve exact borrow and failure guarantees even if the public integration contract is narrower than today's package SPI.
+
+```mermaid
+flowchart TD
+    P[Product composition root / preset] --> H[Host session coordination]
+    P --> B[Selected Backend composition]
+    H --> F[Frontend / Runtime obligations]
+    H --> B
+    F -->|One-shot normalized frame offer| B
+    B --> R[Existing raster family internals]
+    R --> D[Display / platform binding]
+    B -->|Presentation facts| G[Input eligibility coordination]
+    G --> F
+    C[Shared capability and resource owners] --> H
+    C --> F
+    C --> B
+```
+
+This is a proposed responsibility view, not a normative call sequence or import graph. The shared owners are not a new umbrella subsystem; each retains its existing authority.
+
+### 25.7 Backend gap register and decision routing
+
+The B-D identifiers below belong to the supplementary Backend AS-IS review. They are discovery findings, not new Host requirements or confirmed implementation defects. Cross-reference existing H/T/AG identifiers rather than duplicate the Host backlog.
+
+| ID | AS-IS finding | Host-side question / routing | Separate Backend discovery |
+| --- | --- | --- | --- |
+| B-D01 | No independently defined subsystem composition identity | H-01, T-35, AG-03: select common boundary | Define subsystem scope and provider obligations |
+| B-D02 | Target executable assembles raster components | H-02, T-15, AG-04: distinguish product selection and local assembly | Audit construction sites; design reusable family assembly |
+| B-D03 | Frame endpoint is not a complete subsystem integration contract | H-01, H-07–09, §17.2: identify missing session obligations | Define narrow provider-facing and integrator-facing contracts |
+| B-D04 | Host graph exposes specialized raster roles | H-01–03, B4: remove unnecessary common coupling only | Encapsulate local composition without losing validation |
+| B-D05 | Configuration distributed across descriptors, limits and effective results | H-02, H-09, H-11: retain cross-stack checks | Family-specific configuration, defaults and supported overrides |
+| B-D06 | Host and frame lifecycles exist; subsystem-wide lifecycle not separately defined | H-08, T-90: preserve synchronous teardown and ordered containment | Local acquisition, readiness, progress, cleanup and retirement |
+| B-D07 | Four-way raster capability resolution exposes internal contributors | H-09, H-15, T-34, T-92: preserve resolver authority | Study contribution projection and local compatibility; no duplicate resolver |
+| B-D08 | Provisioning and cost facts distributed across owners | H-10, T-87–93: preserve scoped requirements and resource facts | Backend-local requirements, allocation and resource evidence; general resource management deferred |
+| B-D09 | Component substitutability stronger than pipeline structural variability | H-04–06, T-35, AG-07: no obligatory raster stages | Compare realizations and family-local extensibility |
+| B-D10 | Closed canonical RGBA8888/RGB565 BE vocabulary | H-04, H-15, T-02: avoid universalizing format | Investigate new encoding/storage semantics only when authorized |
+| B-D11 | Package-level integration interfaces constrain external consumers | H-03, B3, AG-04: qualify public subsystem consumption | Select minimal family extension interfaces and independent build evidence |
+| B-D12 | Validation distributed among component, endpoint and Host fixtures | H-12, AG-01–03: separate common integration evidence | Independent Backend composition/conformance suite |
+| B-D13 | Driver, transport and HAL beneath display boundary | H-06–08, T-23: authority and delegated services | Define justified device/transport seams; no universal HAL |
+| B-D14 | Shared text resources and capability dependencies | H-09–10, T-81–86: exact binding and cross-owner lifetime | Internal consumer access and compatibility obligations |
+| B-D15 | Input is a sibling path with presentation dependency | H-07–08, T-57–60: preserve eligibility and routing | Expose authoritative presentation facts; input semantics remain separate |
+
+For RFC preparation, H-04 and H-05 are primarily Backend-local design investigations except for their effects on Host guarantees; H-06 spans both device/transport contracts and externally granted platform access. H-03, H-08–10, H-12 and H-15 require coordinated treatment at the boundary. The original H identifiers, role requirements and evidence gates remain intact; this routing refines their ownership rather than deleting them.
+
+### 25.8 Cross-check against existing roles and integration scenarios
+
+| Existing role / scenario | Host must establish | Backend discovery should establish |
+| --- | --- | --- |
+| Maintainer / Community (R01/R08) | Common coordination remains independent of conforming graphics provider | External composition and family evolution without unrelated Core changes |
+| Hobbyist / Indie (R02/R03, I1/I2) | Ready preset hides unnecessary assembly; supported overrides revalidate | Reusable defaults and focused display substitution without copying raster wiring |
+| Commercial / Product integrator (R04/R10, I3–I5) | Reproducible assembly, external authority, session containment and retirement | Local requirements, known limits, health and safe handling of outstanding consumers |
+| Hardware integrator / vendors (R05–R07) | Consume independently supplied subsystem and platform bindings | Support complete Backend or narrower family component providers; qualify actual foreign-driver use |
+| QA (R09, I7) | Controlled opportunities, input and session observations | Family-specific golden, reservation, payload, failure and retirement evidence |
+| GiftUI Try / future Simulator (I6/I8) | Ordinary caller and composition boundaries; truthful target facts | Investigate alternative producers/representations separately; no compatibility or simulator delivery commitment |
+
+The three reference Host families already use one raster family with different realizations, profiles and presentation bindings. macOS uses full-surface RGBA8888 (Dynamic and Static); Raspberry Pi uses tiled RGB565 BE (Dynamic); nRF52840 uses bounded tiled RGB565 BE (Static). The existing 7,680-byte Pi and 2,560-byte nRF raster regions are separate from payload, in-flight and driver storage (§3.6, §3.10); do not interpret them as total Backend cost. These are reference constraints, not new connected-hardware evidence.
+
+For dual-stack coexistence, the Host coordinates session access and input/presentation authority with the product; the Backend proves retirement of its own outstanding consumers and reports relevant output state. An external arbiter retains shared bus/device authority. For Hardware Validation Lab probes (E-Ink, heterogeneous memory, accelerators or command-only endpoint), the Host must not require artificial raster stages; the Backend investigation owns feasibility, encoding, internal synchronization, resource and update policy. Neither class expands current support scope.
+
+### 25.9 Parallel discovery and RFC coordination
+
+The two workstreams can progress independently on local decisions while sharing explicit boundary questions. Backend discovery is a separately scoped architecture activity, not an implied commitment to implement new graphics features. It should investigate roles and use cases, internal composability, realization models, resource provisioning, capabilities, lifecycle, public integration, reuse and independent conformance. The Host paper consumes only outcomes necessary for cross-subsystem coordination.
+
+| Review boundary | Host workstream output | Backend workstream output | Shared review condition |
+| --- | --- | --- | --- |
+| Identity and assembly | Session participant obligations, selection and validation authority | Reusable configuration/assembly boundary and family-local extension model | No mandatory internal raster types in common Host unless justified; preserve all applicable checks |
+| Work and presentation | Execution opportunities, input eligibility and session outcome handling | Endpoint guarantees, local reservation and authoritative presentation facts | Preserve SPEC-009/014 one-shot, no borrowed retention, no replay, pre-/post-transfer distinctions |
+| Lifecycle | Session activation, failure containment and synchronous teardown | Local activation, progress, cleanup and retirement guarantees | No same-context deadlock or live access to retired backing; independent lower work only with proven independent ownership and no Host access |
+| Resources/capabilities | Cross-stack policy, exact shared bindings, effective exposure and aggregate evidence | Local compatibility, requirements and resource/health facts | Existing resolver, exact text identity, ordered validation and Static guarantees remain authoritative |
+| Public integration and evidence | Independent external application and common reference tests | Independent provider/adapter compilation and family conformance | Preserve bounded support, actual build evidence and distinct hardware evidence |
+
+A proposed common-boundary amendment must identify the blocked scenario, existing owner, affected consumer and smallest change; review shared semantics once with both workstreams. Do not invent speculative common APIs merely to unblock parallel drafting. If an interface is unresolved, mark the affected design pending and use a bounded fixture or the existing reference raster path as the regression control. Existing SPEC-015 synchronous teardown remains binding unless a separate amendment is approved; an uncancellable driver is admissible only when the existing safe-retirement obligations can be met, not by assertion or timeout alone.
+
+### 25.10 Evidence plan and scope control
+
+Reuse AG-01–08, B1–B5, §14.1 and §25.3. Candidate focused checks: (a) inspect actual imports, visibility, `Package.swift` and construction sites to distinguish local graphics assembly from session wiring; (b) assemble a generic existing raster endpoint outside reference application bootstrap, preserving exact validation and golden output; (c) inspect a recording endpoint composition for obligatory raster parameters or fabricated contributions; (d) exercise incompatible local versus cross-stack configuration and preserve diagnostic precedence; (e) inject partial startup and delayed completion to establish correct ownership and synchronous retirement. No such probe was executed in this supplementary review.
+
+The current Host delivery retains the three reference families, existing raster semantics and approved guarantees. New encodings, accelerators, stateful update strategies, alternate producers, general resource management, Simulator, GiftUI Try and broad dual-stack composition remain separately scoped Future Work unless explicitly authorized. No new API, package split, numerical threshold, hardware support, accepted ADR or implementation conformance follows from the AS-IS review.
+
+**Supplementary branch references:**
+
+- [SPEC-001](https://github.com/level-two/GiftUI/blob/iteration-004-host/docs/specs/spec-001-signal-analyzer-reference-application.md)
+- [SPEC-002](https://github.com/level-two/GiftUI/blob/iteration-004-host/docs/specs/spec-002-portable-foundation.md)
+- [SPEC-003](https://github.com/level-two/GiftUI/blob/iteration-004-host/docs/specs/spec-003-failure-outcomes-and-containment.md)
+- [SPEC-004](https://github.com/level-two/GiftUI/blob/iteration-004-host/docs/specs/spec-004-capability-contribution-and-resolution.md)
+- [SPEC-005](https://github.com/level-two/GiftUI/blob/iteration-004-host/docs/specs/spec-005-text-resources.md)
+- [SPEC-008](https://github.com/level-two/GiftUI/blob/iteration-004-host/docs/specs/spec-008-rendering.md)
+- [SPEC-009](https://github.com/level-two/GiftUI/blob/iteration-004-host/docs/specs/spec-009-execution-cycle-and-frame-handoff.md)
+- [SPEC-011](https://github.com/level-two/GiftUI/blob/iteration-004-host/docs/specs/spec-011-interaction.md)
+- [SPEC-012](https://github.com/level-two/GiftUI/blob/iteration-004-host/docs/specs/spec-012-canvas-path-stroke-drawing.md)
+- [SPEC-013](https://github.com/level-two/GiftUI/blob/iteration-004-host/docs/specs/spec-013-runtime-profiles.md)
+- [SPEC-014](https://github.com/level-two/GiftUI/blob/iteration-004-host/docs/specs/spec-014-backend-integration.md)
+- [SPEC-015](https://github.com/level-two/GiftUI/blob/iteration-004-host/docs/specs/spec-015-host-configuration.md)
