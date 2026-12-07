@@ -16,6 +16,8 @@ The objective is to enable independently developed components to be assembled in
 
 Section 25 develops the Frontend, Backend and Host boundary and allocates graphics composition decisions to a proposed Backend RFC. §§25.4–25.10 incorporate the supplementary Backend AS-IS review, responsibility matrix, consumer surfaces, gap routing and parallel-workstream coordination.
 
+Section 25.1 applies the input review in §19 to this boundary and identifies the presentation evidence an external pointer source needs.
+
 The preferred direction emerging from the three sensitivity reviews is a **Host as coordinator of a compatible UI stack**, not a controller of a prescribed pixel-production pipeline. The Host coordinates stable semantic obligations across subsystems; the subsystems own their realization and may themselves be composed from specialized components. This is the working direction selected for further design, not an accepted ADR or a change to established specifications. Sections 4.7 and 15.7 consolidate the rationale, alternatives and evidence needed to turn this direction into reviewable decisions. Section 17 tests the direction against the audited foundation, near-term targets, migration risks and role coverage. Section 18 extends that assessment to client adoption scenarios, containing environments and UI-session boundaries. Section 19 reviews the input subsystem, its existing contracts, platform integration and future design pressures. Section 20 evaluates future Simulator Developer design pressures without expanding the supported role or delivery scope. Section 21 extends that review to external development, simulation and testing infrastructure, including IDE-independent execution and automation boundaries. Section 22 evaluates Swift Package Traits as a candidate mechanism for optional build-time observability. Section 23 reviews application and graphics resource integration solely for Host architectural sensitivity; the general resource subsystem remains Future Work. Section 24 extends the review to runtime and platform resource provisioning, allocation, ownership and lifecycle; generalized resource management remains Future Work. 
 
 The objective is controlled composability: expand the set of viable implementations while reducing what the common Host must know. Do not equate architectural extensibility with universal interchangeability, arbitrary runtime assembly or an obligation to support every combination.
@@ -1143,15 +1145,15 @@ Recommended RFC preparation sequence: first audit implementation and contract vi
 
 The following are candidate decision clusters, not a mandated one-RFC-per-row split. Start with a coherent Host integration RFC that can explain the complete architecture across all roles; extract separately reviewable decisions where their contracts and evidence can stand alone. Avoid circular draft dependencies. Existing contract owners retain semantic authority until amendments are approved.
 
-| Cluster | Decisions | Candidate specification outputs | Review evidence |
-| --- | --- | --- | --- |
-| A — Assembly and public extension | H-01–04, H-06, H-17 | Component responsibilities, external products/contracts, composition paths, bridge obligations | S1–S4; actual external build on supported toolchains |
-| B — Execution and resource ownership | H-05, H-07–08 | Lifecycle states, serialization, admission/wake, activation rollback, frame handoff and completion | S3, S7; preserve SPEC-009/014/015 semantics |
-| C — Compatibility and capabilities | H-09, H-15 | Validation ordering, contributions, effective snapshot, optional absence, diagnostics | S5; positive and negative configurations |
-| D — Resource visibility | H-10 | Ownership and capacity facts, unknown reporting; later accounting contract | S6; no new numeric approval threshold |
-| E — Reference compositions and migration | H-11, H-13–14 | Named host compositions, preset overrides, clean consumer setup, reference-app migration | S1–S3, S7; actual target builds and scoped hardware checks |
-| F — Testability and conformance | H-12 | Controllable service bindings, fixture contracts, observation points and evidence scope | S3–S7; deterministic off-board checks, separate connected checks |
-| G — Independent maintenance | H-16 | Configuration identity, compatibility evidence, release ownership and upgrade expectations | S8; independent consumer and reproducible checks |
+| Cluster                                  | Decisions           | Candidate specification outputs                                                                    | Review evidence                                                  |
+| ---------------------------------------- | ------------------- | -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| A — Assembly and public extension        | H-01–04, H-06, H-17 | Component responsibilities, external products/contracts, composition paths, bridge obligations     | S1–S4; actual external build on supported toolchains             |
+| B — Execution and resource ownership     | H-05, H-07–08       | Lifecycle states, serialization, admission/wake, activation rollback, frame handoff and completion | S3, S7; preserve SPEC-009/014/015 semantics                      |
+| C — Compatibility and capabilities       | H-09, H-15          | Validation ordering, contributions, effective snapshot, optional absence, diagnostics              | S5; positive and negative configurations                         |
+| D — Resource visibility                  | H-10                | Ownership and capacity facts, unknown reporting; later accounting contract                         | S6; no new numeric approval threshold                            |
+| E — Reference compositions and migration | H-11, H-13–14       | Named host compositions, preset overrides, clean consumer setup, reference-app migration           | S1–S3, S7; actual target builds and scoped hardware checks       |
+| F — Testability and conformance          | H-12                | Controllable service bindings, fixture contracts, observation points and evidence scope            | S3–S7; deterministic off-board checks, separate connected checks |
+| G — Independent maintenance              | H-16                | Configuration identity, compatibility evidence, release ownership and upgrade expectations         | S8; independent consumer and reproducible checks                 |
 
 The resource integration findings in §23.9 refine existing clusters A–G without introducing a resource-subsystem RFC or mandatory resource tooling. H-18 is future work, not a required decision cluster for the initial RFC. The external tooling findings in §21.9 refine existing clusters, especially A, B, E and F, without adding a mandatory tooling deliverable. C and D must be considered early enough that composition does not hide capabilities or resource ownership; full cost-model tooling may be designed independently. F informs A/B from the start rather than being added after implementation. E tests the architecture against all named targets instead of letting desktop convenience define the embedded contract.
 
@@ -1167,51 +1169,51 @@ Open blockers include the actual minimum Static application binding/storage API,
 
 The following trace supplements H-01–H-18 without multiplying RFCs or changing the role requirement identifiers. Priority refers to resolving or explicitly bounding the architectural question, not implementing new functionality.
 
-| ID | Finding / question | Existing decisions | Priority | Proposed disposition |
-| --- | --- | --- | --- | --- |
-| T-01 | General Host independence from concrete raster pipeline | H-01–04 | High | Inspect dependency boundary; retain existing endpoint where sufficient |
-| T-02 | Logical color, encoding, storage and payload are distinct | H-04, H-06 | High | Scope current byte-oriented representations; future encoding changes separate |
-| T-03 | Raster realization, storage, transfer and physical presentation are distinct | H-04–06 | High | Review coupling; retain reference realizations |
-| T-04 | Acceptance, release, transfer, physical completion and readiness are distinct | H-05, H-07–08 | High | Map existing facts and lifetime guarantees; clarify only required gaps |
-| T-05 | Application progress and presentation pacing | H-07–08, H-15 | High | Review admission, coalescing, backpressure and retry rules |
-| T-06 | Stateful presentation and recovery | H-05–06, H-10 | Medium | Identify owner and extension limits; new strategies future work |
-| T-07 | Logical damage versus processing/transfer/update regions | H-04, H-06, H-15 | Medium | Preserve clipping and unchanged content; alternative strategies future work |
-| T-08 | Capability, constraint, policy and operational health | H-09, H-15 | High | Retain resolver authority; distinguish categories |
-| T-09 | Resource capacity, suitability, placement and access | H-08–10 | High | Identify essential facts and ownership now; detailed accounting later |
-| T-10 | Scope and phase of resource guarantees | H-08, H-10, H-13 | High | Review existing Static contract; no implicit waiver |
-| T-11 | Execution binding independent of threading/OS model | H-07–08 | High | Specify semantic guarantees and supported contexts |
-| T-12 | Distribution, compilation/linking and firmware integration | H-03, H-13, H-17 | High | Verify actual reference build paths |
-| T-13 | Layered observation and evidence boundaries | H-12 | Medium | Extend existing fixtures as needed; simulator remains future work |
-| T-14 | Configuration identity includes target and build inputs | H-11, H-13, H-16 | Medium | Record reproducible compatibility evidence |
-| T-15 | Host versus external product composition root | H-01–03, H-17 | High | Clarify assembly authority and session boundary |
-| T-16 | Construction, provisioning, initialization and attachment | H-02, H-08 | High | Map pre-existing dependencies and rollback obligations |
-| T-17 | Resource ownership versus lifecycle authority | H-08 | High | Define permitted effects and retirement |
-| T-18 | No necessary ownership of entire product UI | H-01, H-07–08 | High | Bound the subsystem contract; mixed UI future work |
-| T-19 | Resource access, presentation authority and input routing | H-06–08 | High | Clarify coordination and pending work at session boundary |
-| T-20 | Reusable presentation infrastructure and runtime independence | H-01, H-03–04, H-17 | High | Audit dependency boundary; conditional rework only with demonstrated need |
-| T-21 | Alternative producers versus one-shot contract | H-04–06, H-17 | Medium | Preserve current semantics; alternative models future work |
-| T-22 | External execution contexts, locks and callback progress | H-07–08, H-17 | High | Specify supported blocking and progress obligations |
-| T-23 | Reuse at different existing integration boundaries | H-03, H-06–07, H-17 | High | Prefer compatible existing abstractions and services |
-| T-24 | Original, adapted and effective capabilities | H-09, H-15 | High | Resolve only supported contributions |
-| T-25 | Compatibility coverage versus capabilities | H-09, H-14–15 | Medium | Keep migration coverage separate; tooling future work |
-| T-26 | Integration, coexistence and whole-product resource scope | H-08, H-10 | Medium | Record attribution boundaries; measurements deferred |
-| T-27 | External composition/build root and final executable | H-02–03, H-13, H-17 | High | Qualify supported dependency build route |
-| T-28 | Matched comparison of original and replacement | H-12, H-14 | Medium | Bound evidence; automated differential tooling future work |
-| T-29 | Explicit replacement boundary and support scope | H-11, H-14, H-16–17 | Medium | Describe retained/adapted/replaced responsibilities |
-| T-30 | Continuous resource consumption beyond frame completion | H-05–06, H-08, H-10 | High | Clarify retirement and access lifetime; continuous realization itself not required |
-| T-31 | Producer-driven versus consumer-driven progress | H-04, H-06–08 | High | Investigate demand boundary; preserve one-shot semantics; new realization deferred |
-| T-32 | Heterogeneous execution and visibility/order | H-04–05, H-08, H-15 | Medium | Scope current synchronous raster implementation; alternative execution separate |
-| T-33 | Explicit fallback admissibility | H-04, H-09–10, H-15 | Medium | Preserve semantic and resource compatibility; no implicit fallback |
-| T-34 | Application capabilities versus executor features | H-09, H-15 | High | Keep effective behavior, executor selection and health distinct |
-| T-35 | Backend-specific realization contracts | H-01, H-03–06, H-17 | High | Audit common dependency boundary; no universal pixel path |
-| T-36 | Backend-owned derived representation lifetime | H-04–06, H-08 | Medium | Investigate existing permission and lifetime limits; no borrowed IR retention/replay |
-| T-37 | Device-resident resources and validity | H-06, H-08–10 | High | Avoid mandatory CPU-addressable storage; residency management deferred |
-| T-38 | Backend-specific work admission and capacity | H-04–06, H-09–10 | Medium | Examine reservation facts; keep existing failure semantics |
-| T-39 | Independent device servicing obligations | H-07–08, H-10 | High | Identify owner and progress conditions; no mandatory Host task |
-| T-40 | Independent power/presentation lifecycles | H-07–08, H-10 | Medium | Preserve distinct states; full power management deferred |
-| T-41 | Shared execution capacity and contention | H-08–10 | Medium | Clarify access versus service guarantees; scheduling/modeling deferred |
-| T-42 | Minimal conforming composition | H-01–03, H-09–10, H-13 | High | Check optional dependency and runtime machinery boundaries; retain Static guarantees |
-| T-43 | Semantic delegation boundary | H-01, H-04, H-17 | High | Preserve semantic authority; distributed UI semantics separate |
+| ID   | Finding / question                                                            | Existing decisions     | Priority | Proposed disposition                                                                 |
+| ---- | ----------------------------------------------------------------------------- | ---------------------- | -------- | ------------------------------------------------------------------------------------ |
+| T-01 | General Host independence from concrete raster pipeline                       | H-01–04                | High     | Inspect dependency boundary; retain existing endpoint where sufficient               |
+| T-02 | Logical color, encoding, storage and payload are distinct                     | H-04, H-06             | High     | Scope current byte-oriented representations; future encoding changes separate        |
+| T-03 | Raster realization, storage, transfer and physical presentation are distinct  | H-04–06                | High     | Review coupling; retain reference realizations                                       |
+| T-04 | Acceptance, release, transfer, physical completion and readiness are distinct | H-05, H-07–08          | High     | Map existing facts and lifetime guarantees; clarify only required gaps               |
+| T-05 | Application progress and presentation pacing                                  | H-07–08, H-15          | High     | Review admission, coalescing, backpressure and retry rules                           |
+| T-06 | Stateful presentation and recovery                                            | H-05–06, H-10          | Medium   | Identify owner and extension limits; new strategies future work                      |
+| T-07 | Logical damage versus processing/transfer/update regions                      | H-04, H-06, H-15       | Medium   | Preserve clipping and unchanged content; alternative strategies future work          |
+| T-08 | Capability, constraint, policy and operational health                         | H-09, H-15             | High     | Retain resolver authority; distinguish categories                                    |
+| T-09 | Resource capacity, suitability, placement and access                          | H-08–10                | High     | Identify essential facts and ownership now; detailed accounting later                |
+| T-10 | Scope and phase of resource guarantees                                        | H-08, H-10, H-13       | High     | Review existing Static contract; no implicit waiver                                  |
+| T-11 | Execution binding independent of threading/OS model                           | H-07–08                | High     | Specify semantic guarantees and supported contexts                                   |
+| T-12 | Distribution, compilation/linking and firmware integration                    | H-03, H-13, H-17       | High     | Verify actual reference build paths                                                  |
+| T-13 | Layered observation and evidence boundaries                                   | H-12                   | Medium   | Extend existing fixtures as needed; simulator remains future work                    |
+| T-14 | Configuration identity includes target and build inputs                       | H-11, H-13, H-16       | Medium   | Record reproducible compatibility evidence                                           |
+| T-15 | Host versus external product composition root                                 | H-01–03, H-17          | High     | Clarify assembly authority and session boundary                                      |
+| T-16 | Construction, provisioning, initialization and attachment                     | H-02, H-08             | High     | Map pre-existing dependencies and rollback obligations                               |
+| T-17 | Resource ownership versus lifecycle authority                                 | H-08                   | High     | Define permitted effects and retirement                                              |
+| T-18 | No necessary ownership of entire product UI                                   | H-01, H-07–08          | High     | Bound the subsystem contract; mixed UI future work                                   |
+| T-19 | Resource access, presentation authority and input routing                     | H-06–08                | High     | Clarify coordination and pending work at session boundary                            |
+| T-20 | Reusable presentation infrastructure and runtime independence                 | H-01, H-03–04, H-17    | High     | Audit dependency boundary; conditional rework only with demonstrated need            |
+| T-21 | Alternative producers versus one-shot contract                                | H-04–06, H-17          | Medium   | Preserve current semantics; alternative models future work                           |
+| T-22 | External execution contexts, locks and callback progress                      | H-07–08, H-17          | High     | Specify supported blocking and progress obligations                                  |
+| T-23 | Reuse at different existing integration boundaries                            | H-03, H-06–07, H-17    | High     | Prefer compatible existing abstractions and services                                 |
+| T-24 | Original, adapted and effective capabilities                                  | H-09, H-15             | High     | Resolve only supported contributions                                                 |
+| T-25 | Compatibility coverage versus capabilities                                    | H-09, H-14–15          | Medium   | Keep migration coverage separate; tooling future work                                |
+| T-26 | Integration, coexistence and whole-product resource scope                     | H-08, H-10             | Medium   | Record attribution boundaries; measurements deferred                                 |
+| T-27 | External composition/build root and final executable                          | H-02–03, H-13, H-17    | High     | Qualify supported dependency build route                                             |
+| T-28 | Matched comparison of original and replacement                                | H-12, H-14             | Medium   | Bound evidence; automated differential tooling future work                           |
+| T-29 | Explicit replacement boundary and support scope                               | H-11, H-14, H-16–17    | Medium   | Describe retained/adapted/replaced responsibilities                                  |
+| T-30 | Continuous resource consumption beyond frame completion                       | H-05–06, H-08, H-10    | High     | Clarify retirement and access lifetime; continuous realization itself not required   |
+| T-31 | Producer-driven versus consumer-driven progress                               | H-04, H-06–08          | High     | Investigate demand boundary; preserve one-shot semantics; new realization deferred   |
+| T-32 | Heterogeneous execution and visibility/order                                  | H-04–05, H-08, H-15    | Medium   | Scope current synchronous raster implementation; alternative execution separate      |
+| T-33 | Explicit fallback admissibility                                               | H-04, H-09–10, H-15    | Medium   | Preserve semantic and resource compatibility; no implicit fallback                   |
+| T-34 | Application capabilities versus executor features                             | H-09, H-15             | High     | Keep effective behavior, executor selection and health distinct                      |
+| T-35 | Backend-specific realization contracts                                        | H-01, H-03–06, H-17    | High     | Audit common dependency boundary; no universal pixel path                            |
+| T-36 | Backend-owned derived representation lifetime                                 | H-04–06, H-08          | Medium   | Investigate existing permission and lifetime limits; no borrowed IR retention/replay |
+| T-37 | Device-resident resources and validity                                        | H-06, H-08–10          | High     | Avoid mandatory CPU-addressable storage; residency management deferred               |
+| T-38 | Backend-specific work admission and capacity                                  | H-04–06, H-09–10       | Medium   | Examine reservation facts; keep existing failure semantics                           |
+| T-39 | Independent device servicing obligations                                      | H-07–08, H-10          | High     | Identify owner and progress conditions; no mandatory Host task                       |
+| T-40 | Independent power/presentation lifecycles                                     | H-07–08, H-10          | Medium   | Preserve distinct states; full power management deferred                             |
+| T-41 | Shared execution capacity and contention                                      | H-08–10                | Medium   | Clarify access versus service guarantees; scheduling/modeling deferred               |
+| T-42 | Minimal conforming composition                                                | H-01–03, H-09–10, H-13 | High     | Check optional dependency and runtime machinery boundaries; retain Static guarantees |
+| T-43 | Semantic delegation boundary                                                  | H-01, H-04, H-17       | High     | Preserve semantic authority; distributed UI semantics separate                       |
 
 **Review classification:** retain the Host/preset/ownership/portable-operation model; clarify execution, resource, capability, build and observation contracts; investigate conditional rework of representation and presentation contracts only when a concrete future integration cannot meet them. For initial delivery, a blocker is a demonstrated inability to meet an accepted requirement or a common-boundary decision that would unnecessarily prevent extension, not the absence of a hypothetical device implementation. No new supported hardware, numeric budget, simulator commitment, accepted ADR or implementation evidence follows from this review.
 
@@ -2492,9 +2494,18 @@ Treat the Graphics and Presentation Subsystem described in §§4–5 as the **Ba
 | --- | --- | --- |
 | Frontend | Interpret the application’s declarative UI, manage UI state and actions, and produce ordered frame work. This proposal groups semantic UI Runtime execution with the Frontend. Existing execution and interaction contracts retain their owners. | The platform execution binding supplies a serialized opportunity. The runtime determines what that step means and offers work directly to the Backend. |
 | Backend | Accept or refuse frame work under the handoff contract, realize accepted output for the selected target and account for consumers of associated resources. | The Frontend relies on handoff semantics. The Host relies on requirements, lifecycle outcomes and safe retirement. Presentation-coupled input relies on the target’s evidence of an eligible displayed revision. |
+| Platform input integration | Observe and normalize pointer phases, establish their presentation provenance at the target gate, and submit them to Execution. The Host selects this participant independently of the graphics Backend. | Execution consumes normalized events. The gate consumes authoritative eligibility evidence for the associated surface. |
 | Host | Admit and run a compatible session within the authority granted by the product. Coordinate startup, execution opportunities, failure containment and teardown. | The product supplies a composition or preset. The Host uses participant guarantees to expose effective capabilities and report session outcomes. |
 
 A Backend can meet these obligations through several narrow contracts. Start with the SPEC-009 `SynchronousFrameEndpoint` for the Frontend’s one-shot offer and the SPEC-014 `RasterBackendEndpoint` as the existing raster realization (§17.2). Preserve ordering, borrow lifetimes and the distinction between refusal before handoff and failure after acceptance. Specify lifecycle or target-progress access separately where a consumer needs it. Acceptance, release of a particular buffer and physical presentation establish different facts. Where physical presentation is unknown, input that requires a known displayed revision remains ineligible (§19.2).
+
+#### Placement of platform input in the Host architecture
+
+**Discovery recommendation.** Treat the platform input source as a replaceable Host participant alongside the graphics Backend. The term *input* also covers portable behavior with established owners. In the Frontend grouping used here, Semantic Core assigns action identity, Interaction owns hit regions, effective enabled state and gesture resolution, Execution owns event admission and seal-time validation, and the runtime coordinator validates the current model target before invoking the handler. The Host binds the source, surface and runtime session at assembly. A board preset can pair an independent touch controller with its display. A macOS window adapter can implement both roles in one object. Either arrangement preserves the same ownership boundary. SPEC-015 already distinguishes the normalized input and raster endpoint roles. A separate Swift target or product remains a packaging decision. [SPEC-011, Module Contract](https://github.com/level-two/GiftUI/blob/iteration-004-host/docs/specs/spec-011-interaction.md#module-contract) · [SPEC-015, Module Contract](https://github.com/level-two/GiftUI/blob/iteration-004-host/docs/specs/spec-015-host-configuration.md#module-contract)
+
+**Open Host RFC question.** What is the smallest externally usable contract by which a source can associate a pointer observation with its surface, coordinate space and eligible displayed revision when presentation completes asynchronously? The Backend RFC should identify what evidence the target can supply and when it becomes unavailable. The Host RFC should specify how the binding conveys that evidence, when admission can start or resume, and how loss of eligibility reaches the source. The adapter needs no access to action records, hit maps or model generations. Section 19.2 describes the existing provenance checks and sequence cancellation rules. [SPEC-009, Presentation-coupled pointer admission](https://github.com/level-two/GiftUI/blob/iteration-004-host/docs/specs/spec-009-execution-cycle-and-frame-handoff.md#presentation-coupled-pointer-admission)
+
+**Proposed boundary probe.** Display button A, then prepare a frame that puts button B at the same coordinates. Exercise refusal, accepted handoff with delayed physical presentation, and a routing change between submission and sealing. A delayed event observed on A must never activate B. After B is physically eligible, a fresh valid sequence on B should invoke its handler once. Repeat with a synthetic source at the same admission boundary while keeping the graphics Backend and UI unchanged. This tests the proposed replacement seam independently of a full Simulator. Keyboard, encoder and focus routing need their own eligibility analysis (§19.7).
 
 ### 25.2 Allocation between the proposed RFCs
 
