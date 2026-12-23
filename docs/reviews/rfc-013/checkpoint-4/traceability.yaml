@@ -1,0 +1,217 @@
+# CP4 · Join requirements to CP1 and CP2, contracts to CP3. Associations are scoped to this exercise.
+checkpoint: CP4
+status: pending_maintainer_review
+baseline: "4dd6987695e0be1335978f156fa8ccdb587621b0"
+source_blobs:
+  cp3_architecture: "2acdb820200f605e0caf9062f5dcf355b0c5b2df"
+  cp3_contracts: "e6786777d2e4a3f79afc851b2063c246f6ebe0cf"
+  cp3_index: "eb04913a79132cb27660e45e9ee66af9cb78c502"
+local_evidence:
+  platform: arm64-apple-macosx
+  swift: "6.4"
+  selected_existing_tests_passed: 239
+  additional_test: cp4Projection
+  falsified_assumptions: [T14, T18]
+  full_suite: not_run_build_blocked
+  pi_resolver_count: not_measured
+  on_device: not_run
+evidence_types:
+  unit: partial_local_test
+  source: source_inspection_only
+  probe: reproduced_at_adapter_boundary
+  model: thought_experiment
+  external: release_or_adoption_check_pending
+  future: out_of_scope_stress_only
+cases:
+  T01:
+    name: "Внешняя сборка"
+    evidence: source
+    disposition: "Проверить API"
+    contracts: [C01, C05, C13]
+    requirements: [REQ-01, REQ-03, REQ-04, REQ-05]
+    scenarios: [I1, I2, I3, I7]
+    related_questions: [Q01, Q02, Q03, Q05]
+  T02:
+    name: "Плата, шина и права"
+    evidence: model
+    disposition: "Проверить API"
+    contracts: [C01, C03, C10, C11, C14]
+    requirements: [REQ-06, REQ-07, REQ-08, REQ-09, REQ-25, REQ-29, REQ-30]
+    scenarios: [I2, I3, I4]
+    related_questions: [Q02, Q03, Q05, Q06]
+  T03:
+    name: "Один resolver"
+    evidence: source
+    disposition: "Уточнить контракт"
+    contracts: [C02, C04, C12]
+    requirements: [REQ-10, REQ-11]
+    scenarios: [I2, I3]
+    related_questions: [Q01, Q02, Q03, Q04]
+  T04:
+    name: "Переоткрытие устройства"
+    evidence: source
+    disposition: "Уточнить контракт"
+    contracts: [C01, C02, C04, C08, C10]
+    requirements: [REQ-05, REQ-11, REQ-19, REQ-21, REQ-24]
+    scenarios: [I2, I3, I4]
+    related_questions: [Q02, Q03, Q04, Q06]
+  T05:
+    name: "Цена альтернативы"
+    evidence: model
+    disposition: "Уточнить контракт"
+    contracts: [C02, C03, C04, C12]
+    requirements: [REQ-10, REQ-11, REQ-12, REQ-13, REQ-15]
+    scenarios: [I2, I3, I4]
+    related_questions: [Q01, Q02, Q03, Q04, Q06]
+  T06:
+    name: "Холодный путь и хранение"
+    evidence: source
+    disposition: "Проверить профиль"
+    contracts: [C01, C02, C03, C11]
+    requirements: [REQ-08, REQ-13, REQ-14, REQ-15, REQ-24, REQ-25]
+    scenarios: [I3, I4]
+    related_questions: [Q02, Q03, Q04, Q06]
+  T07:
+    name: "Незавершённый старт"
+    evidence: source
+    disposition: "Уточнить контракт"
+    contracts: [C05, C11, C12]
+    requirements: [REQ-16, REQ-22, REQ-23, REQ-24, REQ-25]
+    scenarios: [I3, I4, I7]
+    related_questions: [Q01, Q02, Q06]
+  T08:
+    name: "Первый кадр"
+    evidence: source
+    disposition: "Уточнить контракт"
+    contracts: [C05, C09, C12]
+    requirements: [REQ-16, REQ-20, REQ-21, REQ-22]
+    scenarios: [I3, I4, I7]
+    related_questions: [Q01, Q02]
+  T09:
+    name: "Чужая сессия"
+    evidence: source
+    disposition: "Уточнить контракт"
+    contracts: [C02, C06, C07, C11]
+    requirements: [REQ-17, REQ-18, REQ-23, REQ-26]
+    scenarios: [I3, I4, I7]
+    related_questions: [Q01, Q02, Q03, Q04, Q06]
+  T10:
+    name: "Срок за одним wake"
+    evidence: unit
+    disposition: "Уточнить контракт"
+    contracts: [C06, C07, C13]
+    requirements: [REQ-17, REQ-18, REQ-26]
+    scenarios: [I2, I3, I4, I7]
+    related_questions: [Q01, Q03, Q05]
+  T11:
+    name: "Тишина после передачи"
+    evidence: model
+    disposition: "Уточнить контракт"
+    contracts: [C07, C09, C10]
+    requirements: [REQ-17, REQ-21]
+    scenarios: [I3, I4, I7]
+    related_questions: [Q01, Q02, Q03, Q06]
+  T12:
+    name: "Задержанное касание"
+    evidence: source
+    disposition: "Уточнить контракт"
+    contracts: [C01, C08, C11, C13]
+    requirements: [REQ-19, REQ-21, REQ-23, REQ-26, REQ-27]
+    scenarios: [I2, I4, I7]
+    related_questions: [Q02, Q03, Q05, Q06]
+  T13:
+    name: "Принятие и сбой тела"
+    evidence: unit
+    disposition: "Согласовать спецификации"
+    contracts: [C07, C09, C10, C12]
+    requirements: [REQ-20, REQ-21, REQ-22]
+    scenarios: [I3, I4, I7]
+    related_questions: [Q01, Q02, Q03, Q06]
+  T14:
+    name: "Первый payload Pi"
+    evidence: probe
+    disposition: "Проверить адаптер"
+    contracts: [C09, C10, C12]
+    requirements: [REQ-09, REQ-20, REQ-21, REQ-22]
+    scenarios: [I2, I3, I7]
+    related_questions: [Q01, Q02, Q03, Q06]
+  T15:
+    name: "Повторное использование тайла"
+    evidence: model
+    disposition: "Проверить адаптер"
+    contracts: [C03, C09, C10, C11]
+    requirements: [REQ-08, REQ-13, REQ-21, REQ-24]
+    scenarios: [I3, I4]
+    related_questions: [Q01, Q02, Q03, Q06]
+  T16:
+    name: "Подтверждение потеряно"
+    evidence: model
+    disposition: "Уточнить контракт"
+    contracts: [C06, C07, C10, C11]
+    requirements: [REQ-17, REQ-18, REQ-23, REQ-24, REQ-25]
+    scenarios: [I3, I4, I7]
+    related_questions: [Q01, Q02, Q03, Q06]
+  T17:
+    name: "Смысл ошибки"
+    evidence: model
+    disposition: "Уточнить контракт"
+    contracts: [C05, C07, C09, C12]
+    requirements: [REQ-16, REQ-20, REQ-21, REQ-22, REQ-27]
+    scenarios: [I3, I4, I7]
+    related_questions: [Q01, Q02]
+  T18:
+    name: "Разбиение изменяет пиксели"
+    evidence: probe
+    disposition: "Проверить адаптер"
+    contracts: [C10, C13]
+    requirements: [REQ-03, REQ-05, REQ-26, REQ-27]
+    scenarios: [I1, I7]
+    related_questions: [Q02, Q03, Q05, Q06]
+  T19:
+    name: "Подмена бинарной зависимости"
+    evidence: model
+    disposition: "Проверить выпуск"
+    contracts: [C01, C03, C10, C14]
+    requirements: [REQ-06, REQ-07, REQ-08, REQ-14, REQ-29, REQ-30]
+    scenarios: [I2, I3]
+    related_questions: [Q02, Q03, Q05, Q06]
+  T20:
+    name: "Цена настройки и руководства"
+    evidence: external
+    disposition: "Проверить выпуск"
+    contracts: []
+    requirements: [REQ-02, REQ-28]
+    scenarios: [I1, I2, I3]
+    related_questions: [Q07]
+  T21:
+    name: "Смена поставщика"
+    evidence: external
+    disposition: "Проверить выпуск"
+    contracts: []
+    requirements: [REQ-31, REQ-32]
+    scenarios: [I2, I3]
+    related_questions: [Q05]
+  T22:
+    name: "Отзыв между тайлами"
+    evidence: future
+    disposition: "Отложено"
+    contracts: [C08, C09, C10, C11]
+    requirements: [REQ-19, REQ-21, REQ-24, REQ-25]
+    scenarios: [I5]
+    related_questions: [Q01, Q02, Q03, Q06]
+  T23:
+    name: "Совместимость чужого UI"
+    evidence: future
+    disposition: "Отложено"
+    contracts: [C01, C10]
+    requirements: [REQ-04, REQ-08]
+    scenarios: [I6]
+    related_questions: [Q02, Q03, Q06]
+  T24:
+    name: "Симулятор согласен с собой"
+    evidence: future
+    disposition: "Отложено"
+    contracts: [C03, C13, C14]
+    requirements: [REQ-14, REQ-26, REQ-27, REQ-29]
+    scenarios: [I8]
+    related_questions: [Q03, Q05, Q06]

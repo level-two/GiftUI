@@ -1,0 +1,269 @@
+--- a/docs/rfcs/rfc-013-external-application-and-backend-integration.md
++++ b/docs/rfcs/rfc-013-external-application-and-backend-integration.md
+@@ -41,6 +41,7 @@
+   - ADR-040
+   - ADR-041
+ related_specs:
++  - SPEC-001
+   - SPEC-002
+   - SPEC-003
+   - SPEC-004
+@@ -62,6 +63,7 @@
+   - FW-022
+   - FW-044
+   - FW-045
++  - FW-047
+ related_explorations:
+   - EXP-002
+ related_spikes:
+@@ -82,7 +84,8 @@
+ — startup, one execution opportunity and teardown. A native runner, existing
+ firmware and a deterministic test driver can all drive that session.
+ 
+-Bring-up finishes before any frame work. The scheduler grants a separate
++Bring-up leaves the session active with initial UI work pending and no
++published UI graph. The scheduler grants a separate
+ opportunity for the first frame just as it does for later frames. This draft
+ recommends a **direct, synchronous frame offer** from the execution owner
+ to the selected endpoint. The endpoint knows when output becomes irreversible.
+@@ -174,6 +177,16 @@
+ failure interpretation, public boundary, alternatives, checks and Q01/Q02.
+ It changes no accepted contract, implementation, iteration gate or approval.
+ 
++### First UI publication amendment — 2026-12-22
++
++Following the [lifecycle review](../reviews/rfc-013/checkpoint-6/lifecycle.md)
++(RFC blob `cb64970b7e7aae7be85977c04348bd4840fec0b6`), the maintainer chose
++to defer UI graph construction to ordinary execution. This supersedes the
++assumption that bringing up infrastructure also installs all UI observations.
++The [Frontend assessment](../reviews/rfc-013/checkpoint-6/frontend.md) tests
++a possible subsystem boundary. Its allocation and the initial subscription
++protocol remain proposals. No accepted owner contract changes here.
++
+ ## Scope and Decision Boundary
+ 
+ Review the Host from first screen through component substitution, target validation, release and maintenance. These activities share one architectural dependency: the configured assembly must identify its components, their responsibilities and the configuration for which a claim holds. Lifecycle and ownership are part of that contract. Shutdown during an outstanding transfer exercises one edge case of the porter's contract.
+@@ -245,7 +258,7 @@
+ | C02 | Validator → factory | First ordered failure or immutable admission report. Construct only after success. | Q02–04 |
+ | C03 | Profile and resource owners → assembly | Match requirements to supplied backing and evidence. Keep ownership and last access explicit. | Q03, Q06 |
+ | C04 | Providers → GiftUICapabilities → clients | Resolve the stack once. Check each screen against the frozen result and its admitted workload. | Q04 |
+-| C05 | Startup → product | Activate once without a frame. Account for partial effects, including those of a failing call, and retire them before returning failure. | Q01–02 |
++| C05 | Startup → product | Activate infrastructure once. Leave initial UI work pending without building a UI graph. Retire partial effects including those of a failing call before returning failure. | Q01–02 |
+ | C06 | Source → Execution → platform | Preserve SPEC-009 category order, ordering within categories and first-fact timing. Coalesce notifications without losing a pending initial invalidation or a control request. | Q01–03 |
+ | C07 | Environment → session → runtime | Check binding, phase, reentry, control and time before acknowledging ordinary work. Finalize each admitted portion once. | Q01–02 |
+ | C08 | Target and input → Execution | Carry eligibility at observation through submission and seal. Cancel an ambiguous sequence. | Q03 |
+@@ -463,6 +476,8 @@
+ The recommended boundary coordinates a session through existing semantic
+ owners; it does not prescribe CPU pixel production as a universal Host stage.
+ The runtime retains state, actions, layout, frame and publication authority.
++The [Frontend option](#frontend-boundary-under-review) groups those
++responsibilities for integration while leaving their semantic owners intact.
+ A presentation subsystem satisfies the one-shot endpoint contract and owns
+ its realization. For this delivery, that subsystem reuses the existing raster,
+ surface, session and display target machinery. Pixel layout, region writer,
+@@ -499,6 +514,33 @@
+ the real required inputs at each constructor, then independently test
+ installation, rollback and retirement. An acyclic graph cannot prove that
+ the correct requester survived through the last callback.
++
++### Frontend boundary under review
++
++The [earlier discovery](../discovery/giftui-host-architecture-working-paper-v17.md#251-responsibilities-and-consumers)
++groups the UI runtime with the Frontend. Test that boundary alongside the
++Backend under Q01–03. Frontend would own the meaning of a UI step through
++the existing semantic, observation, layout, interaction and runtime owners.
++Backend continues to own endpoint admission, output progress and retirement
++of accepted work. Execution preserves sealing, order and one-shot handoff.
++Host owns session coordination. A concrete assembly can specialize all these
++calls without a public protocol, type erasure or an independently allocated
++object for each responsibility.
++
++| Host decision | Information the participant supplies | Internal detail the Host can leave to the owner |
++| --- | --- | --- |
++| Schedule an ordinary opportunity | Pending work, earliest permitted service, applicable deadline and binding identity | Whether derivation is initial, incremental or complete |
++| Advance device work | Readiness, completion, timing and outstanding access | UI structure, pixel staging and queue implementation |
++| Resolve a failure | Exact cause and phase, mandatory effects, scope, permitted dispositions and progress including any transfer | Whether a prior complete root exists and how a candidate was discarded |
++| Retire the session | Acquired obligations, finalization and proof of last access | Which UI nodes were materialized and which registrations became live |
++
++A Host could pass through revision identities and exact failure context
++without inspecting a graph or branching on `hasGraph`. Presence of a graph
++cannot prove that input is eligible, that a frame transferred or that any
++loan can be released. The target gate and Execution still check presentation
++provenance. A test observer may inspect publication independently of Host
++control. An adapter exposing only success or failure would lose the required
++distinctions. Compare these options in the [scenario review](../reviews/rfc-013/checkpoint-6/frontend.md).
+ 
+ ### Application roles and session lifetime
+ 
+@@ -547,7 +589,8 @@
+    once. Preserve all early notifications across the handoff to the loop.
+    A direct call or a runner's explicit initial turn supplies progress even
+    when no dirty callback has been installed yet.
+-3. Return active with pending initial work, or report startup failure after
++3. Return active with initial invalidation pending and no materialized UI
++   graph, or report startup failure after
+    [cleanup](#failed-start-cleanup-ownership-and-failure-delivery). The startup
+    turn ends here. A later `service()` can admit an ordinary runtime step.
+    Measure preparation, activation, scheduler delay and first frame separately.
+@@ -581,7 +624,7 @@
+ | Transition | Recommended owner action | Lifetime, failure and release observation |
+ | --- | --- | --- |
+ | Configure / validate | Composition validates inert graph/resources with existing owner precedence before live construction | Failure produces no usable session; no hardware probe is hidden in pure validation |
+-| Attach / activate | Record provisional effects before foreign calls. Install required bindings and capture immediate facts. | Success leaves initial work pending. Failure contains and retires acquired effects synchronously, preserving the original cause. |
++| Attach / activate | Record provisional effects before foreign calls. Install required infrastructure bindings. Account for any facts actually admitted. | Success leaves initial work pending. Failure contains and retires acquired effects synchronously, preserving the original cause. |
+ | Active / request work | Signal the authorized context. Keep control and device progress possible while UI work is blocked. | A callback records bounded signals. It cannot recursively enter the session or mutate models. |
+ | Active / update | Admit one serialized runtime opportunity, including the first frame, only when permitted | Preserve admitted facts across coalescing. Expose pending work, applicable deadlines and failures. |
+ | Submit | Raster owner obeys selected SPEC-014 lifetime/handoff | Refusal before transfer retains producer ownership; acceptance, backing release and visible presentation are distinct |
+@@ -675,14 +718,20 @@
+ acknowledgement. The physical completion path has to progress independently
+ of admission to the runtime.
+ 
+-Apply the same conservative timing check to bootstrap. The Analyzer admits
+-two current values during observation installation. SPEC-015 defines the
+-250 ms service window from the first accepted fact after a seal. Confirm
+-the origin before the first seal with the owner. If a bootstrap fact at
+-1 ms starts that window, deferring service until 301 ms misses the 251 ms
+-deadline even when activation produced no frame. Include remaining startup
+-and scheduler handoff in this check. Preserve the accepted time across
+-handoff. Other profiles supply their own timing constraints.
++The Analyzer's 250 ms minimum frame interval and 250 ms maximum latency
++from the first accepted compact fact after a seal to the next opportunity
++are separate profile constraints. Initial invalidation alone admits no fact.
++There is no general deadline of 250 ms from Host startup to first display.
++
++The current [Pi activation path](../../Sources/SignalAnalyzerTargetHost/DynamicSignalAnalyzerPiLifecycleOwner.swift)
++subscribes before the first display and directly drives an application
++opportunity. [Pi pacing](../../Sources/SignalAnalyzerTargetHost/DynamicSignalAnalyzerPiWakePacingOwner.swift)
++consumes the bootstrap wake by restarting pacing at that opportunity.
++The active-loop example above cannot establish how the first pre-seal
++window should be timed. Review that origin and the earliest first grant
++explicitly. A profile that admits events early must preserve actual
++acceptance times, capacity and deadlines across scheduler handoff.
++Deferring UI observation never postpones device or control obligations.
+ 
+ ### Direct frame offer
+ 
+@@ -741,7 +790,19 @@
+ 
+ ### First frame after startup
+ 
+-**Q01, option C.** The proposed change requires SPEC-009/010/013/015 review.
++**Q01, option C.** The proposed change requires SPEC-001/009/010/013/015 review.
++
++The component graph, selected root declaration or factory, resource limits
++and required backing can be ready before any view is evaluated. Successful
++`start()` leaves initial semantic work pending. There is no UI candidate,
++published semantic revision, pending offer for a published revision or
++eligible presentation from this session yet. Absence of a publication is
++distinct from a successfully published empty screen.
++
++The first **permitted UI opportunity** uses the normal derivation path with
++no previous publication. A service call may instead retire a loan or stop
++the session without ever evaluating `body`. No mandatory public `mount()`
++or Host lifecycle phase is introduced.
+ 
+ * Bring-up establishes infrastructure and returns active without deriving,
+   rendering, reserving, offering or waiting for the first frame. Initial
+@@ -761,20 +822,38 @@
+   Acceptance, physical eligibility and buffer retirement require their own
+   evidence. Keep presentation-coupled input gated until eligibility is proven.
+ 
+-**Root boundary proposed for review.** Establish the required model owner,
+-backing and observation during bring-up. Preserve the Analyzer's two immediate
+-current-value facts with ordering and deadlines intact. Leave first `body`,
+-layout and rendering to the ordinary runtime candidate. Acquisition still
+-requires an explicit application opportunity. Reconcile model attachment,
+-identity, first routing publication and the no-prior-root failure rule with
+-[SPEC-010](../specs/spec-010-observable-reference-state.md),
+-[SPEC-013](../specs/spec-013-runtime-profiles.md#run-cycle-coordination)
+-and SPEC-015. Mutation precedes `beginCandidate` and the candidate attachment
+-becomes live only on publication. Specify how bootstrap facts reach the
+-model before that first attachment. Creating the model alone cannot confer
+-a live registration. A derivation failure after active would be a runtime failure
+-under this proposal. If it disables the whole session, apply Q02. Genuine
+-wiring or registration failure still uses failed-start cleanup.
++**Initial state and observation (proposal).** The application owns the
++authoritative state and any required history while UI is absent. A source
++that can provide a current snapshot may wait until the first eligible UI
++step to connect. For the Analyzer, test installing both sinks on the
++application executor before the first seal. Preserve the capture snapshot
++and acquisition state in order, then deliver later changes exactly once.
++Ensure the snapshot and observation boundary cannot lose an update. Revoke
++partial installation on failure. A source of non-replayable events needs
++an explicit earlier owner with bounded storage and overflow rules, or an
++explicit admission gate. Reject a binding that promises lossless delivery
++without either guarantee. Acquisition still needs an application opportunity.
++
++[Current SPEC-001](../specs/spec-001-signal-analyzer-reference-application.md)
++requires immediate current values at registration. Under
++[SPEC-013](../specs/spec-013-runtime-profiles.md#run-cycle-coordination),
++mutation precedes `beginCandidate`. Under
++[SPEC-010](../specs/spec-010-observable-reference-state.md), the candidate
++attachment becomes live on publication. Review an application-owned model
++as the recipient before attachment. Prove the initial invalidation survives
++until derivation, a callback cannot recursively enter the cycle and the
++first two facts are consumed once. The existing sequence needs owner
++review before shifting registration. No fabricated live attachment or
++second mutation path is assumed.
++
++**Failure after active.** The first failed derivation is a runtime failure
++under the selected direction. Preserve its exact phase and cause. The UI
++owner discards partial work and determines whether an earlier publication
++can be preserved. SPEC-015 currently classifies no prior root as activation
++failure. Q01 must define the new residual policy for this case and reconcile
++the allowed actions with SPEC-010. Never assume that continuing is safe.
++Session-wide loss of operability triggers Q02. Genuine infrastructure
++failure before active still uses failed-start cleanup.
+ 
+ ### Failed-start cleanup ownership and failure delivery
+ 
+@@ -975,7 +1054,7 @@
+ 
+ | Module | Responsibility | Dependency impact |
+ | --- | --- | --- |
+-| GiftUI and runtime | Portable declarations, state/action and frame semantics | Portable views depend only on GiftUI. |
++| GiftUI and runtime | Portable declarations, state/action and frame semantics, including first publication | Portable views depend only on GiftUI. Grouping UI owners behind a Frontend boundary remains under review. |
+ | Host composition | Select and validate components, drive lifecycle, expose the configured stack | Depends on component contracts. Core has no dependency on board presets. |
+ | Platform services and BSP | Clock, scheduler wakeup, wiring and arbitration | Existing firmware may supply services and retain hardware authority. |
+ | Input binding and target gate | Normalize source observations, establish presentation eligibility and retire sequences | Replace independently of the display transport. Execution checks provenance and the runtime dispatches actions. |
+@@ -1238,6 +1317,8 @@
+ | -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+ | Preset factories or explicit typed assembly        | Factories simplify known boards. Explicit assembly fits product-owned firmware.                                                           | Compare both using the same application-substitution scenario and adapter. Prefer shared lifecycle machinery if it keeps setup smaller and supports component replacement. |
+ | Host runner or application-driven service | A runner simplifies desktop integration. Firmware retains scheduler authority. | Both use the same activation, runtime and teardown. Check responsiveness during transfers. |
++| Build UI at startup, in ordinary execution or through a separate mount | Eager construction exposes UI failures earlier. Ordinary execution reuses derivation. A separate mount could enable independent replacement. | Choose ordinary execution. Require a concrete replacement or prewarming need before adding another lifecycle. |
++| Host tracks graph presence or consumes owner outcomes | A flag exposes first construction but duplicates publication state. Scoped outcomes preserve the actual reason to act. | Test first failure, a published empty screen and publication without display. Keep the subsystem allocation open pending owner review. |
+ | Explicit synchronous start or authorized first service (earlier option B) | Direct start separates setup cost and failure from scheduling. B needs fewer calls if registration itself grants authority and guarantees the first turn. | Prefer explicit start for controlled bring-up. B is equivalent if its authorized turn returns before any opportunity. An early poll of a dormant registration distinguishes the two. |
+ | Separate requestStart followed by service (option A) | An already registered owner may need a later grant from a different context. | First test posting start to the existing owner. A new request adds pending state, cancellation, stale-grant handling and observable completion. It gives no bound on activation cost. |
+ | Resumable activation | Could let one executor progress a mandatory prerequisite during startup. | Reconsider only if preparation outside activation cannot satisfy that dependency. Specify continuation storage, wake, cancellation, progress and partial cleanup first. |
+@@ -1336,7 +1417,10 @@
+ 
+ | Injection | Compare at the next boundary | Failure signal |
+ | --- | --- | --- |
+-| Register early, poll, then explicitly start before the loop | Activation count, initial facts, wake and first permitted deadline | An early poll activates, a callback reenters, the first wake is lost or handoff misses the deadline. |
++| Start and immediately request stop, then repeat with a device-only step first | Inspect UI derivations and publications through the test binding. Verify retirement independently. | A frame is required to stop, a loan leaks, or a device-only step constructs UI. |
++| Delay UI work while the product model changes, then subscribe and change it again | First visible snapshot, ordered updates across the boundary and any earlier admission times | A change is missing, counted twice or silently retimed. |
++| Fail the same derivation with and without a previous publication | Cause, cleanup, permitted actions and behavior with diagnostics disabled | Host guesses recovery from a graph flag, or an active failure is reported as failed startup. |
++| Register early, poll, then explicitly start before the loop | Activation count, initial invalidation, wake and first permitted deadline | An early poll activates, a callback reenters, the first wake is lost or handoff misses the deadline. |
+ | Stop before start, inside a failing registration or as active is published | Acquisition ledger, exact cause and authorization identity after reuse | A later source starts, success hides failure, or a stale grant activates the next session. |
+ | Start without a display opportunity, then keep the first offer busy | Activation count, initial invalidation, new model state and readiness before the next grant | Activation renders, busy ends the session, a stale frame is replayed or pointer input becomes eligible early. |
+ | Fault an idle session with a full UI queue and an outstanding loan, then request normal stop | Admission, cause, wake delivery, number of teardowns and last read | Another user handler runs, a second stop is necessary, cleanup occurs twice or the loan returns early. |
+@@ -1475,9 +1559,9 @@
+ 
+ | Register | Proposed resolution to review | Distinguishing evidence or judgement |
+ | --- | --- | --- |
+-| Q01 | Reconcile [first work after activation](#first-frame-after-startup) with the model and no-root rules. Preserve [post-transfer evidence](#direct-frame-offer) and select one disposition for combined device and producer faults. | SPEC-009/010/013/014/015 owners check active-only execution, first routing, false acceptance and both error orders. RFC-005 checks F-01–06 without diagnostics. |
++| Q01 | Reconcile [first work after activation](#first-frame-after-startup) with snapshot delivery, the first seal and the no-root failure route. Preserve [post-transfer evidence](#direct-frame-offer) and select one disposition for combined device and producer faults. | SPEC-001/009/010/013/014/015 owners check initial state, active-only execution, first routing, false acceptance and both error orders. RFC-005 checks F-01–06 without diagnostics. |
+ | Q02 | Confirm [service delivery](#opportunity-and-device-progress), [controlled startup](#startup-authority-and-service) and [cleanup-only access](#failed-start-cleanup-ownership-and-failure-delivery). Decide cancellation before active and nested entry outcomes. | SPEC-015 and ADR-038/039 review authority and lifetime. Qualify actual adapters under Q06, including queued callbacks and blocked executors. |
+-| Q03 | Review scoped versus owning access, required profile roles, independent modeled eligibility, separate input and exact asset access. | RFC-002/003 review exports and constructor edges. Demonstrate that equal reports cannot redirect work and stale contacts cannot activate a new binding. |
++| Q03 | Test the [Frontend boundary](#frontend-boundary-under-review) for graph-independent Host control. Review scoped versus owning access, required roles, modeled eligibility, separate input and exact asset access. | RFC-002/003 review exports and constructor edges. Demonstrate that equal reports cannot redirect work and stale contacts cannot activate a new binding. |
+ | Q04 | Separate optional variants from the mandatory manifest and expose probe progress. Review [independent endpoint constraints](#independent-endpoint-validation) and per-screen workload admission. | RFC-006 and SPEC-015 owners check precedence, resolution count and same-description device replacement. Reject over-budget redraw without losing the independent screen. |
+ 
+ Q05 keeps release assignments downstream. Q06 can reopen feasibility.
+@@ -1491,6 +1575,7 @@
+ | FW-016, FW-030 | Distribution topology and integration experience feed this RFC. Revisit broader packaging once clean-consumer results justify additional products. The minimal public consumption path stays in scope. |
+ | EXP-002, SPIKE-014 | Existing preparation and external-access baseline. Refresh applicable evidence when source, visibility, toolchain or configuration changes. |
+ | SPIKE-068 | Retain the transfer-bound finding as candidate-specific evidence. Revisit its applicability when a materially different transfer strategy or a verified target configuration is available. |
++| [FW-047](../future-work/fw-047-independent-host-and-application-lifetimes.md) | Independent application attachment and replacement within a live Host. Revisit when a concrete consumer needs to preserve the same session across roots. |
+ | FW-035 | Generated frontends concern application authoring. Revisit if an independent frontend needs the boundary. |
+ | FW-038 | Review shared fixture ownership at extraction. Retire duplicate orchestration only after equivalent coverage is demonstrated. |
+ | FW-041 | Public Host failure ownership is an **open blocker** above. Resolve it before adopting dependent public interfaces. |

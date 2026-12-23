@@ -6,7 +6,7 @@ status: draft
 authors:
   - Yauheni Lychkouski
 created: 2026-08-14
-updated: 2026-11-28
+updated: 2026-12-23
 proposal:
   - PROPOSAL-007
   - PROPOSAL-003
@@ -67,6 +67,28 @@ target_milestone: MVP
 
 # RFC-002: GiftUI MVP Layered Architecture
 
+## Client and framework composition — 2026-12-23
+
+**Draft direction for [RFC-013 Q03](rfc-013-external-application-and-backend-integration.md#client-composition-and-declarative-ui).**
+The November public assembly proposal preserved one place to validate
+dependencies. Its term *target host* could make a reusable preset responsible
+for constructing a client's domain graph. The maintainer assigned that work
+exclusively to client code after the [subscription review](../reviews/rfc-013/q03/client-composition.md).
+Read the historical composition-root and B2 rows below with these two scopes.
+
+| Scope | Permitted construction and dependencies |
+| --- | --- |
+| Client executable and its integration code | Construct the client graph and choose UI configuration. Import public GiftUI products, declare root state and actions, and supply authorized UI device bindings. Keep repositories, acquisition, subscription adapters, business services and their shutdown here. |
+| Reusable Host, presets and platform adapters | Assemble and validate UI participants, workload, resources and granted platform access. Operate on generic UI contracts. No dependency on client factories, application executors' domain services, subscription slots or the existence of an acquisition source. |
+| Frontend and authoring tools | Implement UI state locations, bounded updates, observation and action dispatch. Generated UI code follows the same dependency rules. Only client-authored behavior chooses concrete application collaborators. |
+
+Review an external consumer twice with identical UI requirements and
+different data architectures. Reject a required domain slot even if hidden
+in a protocol, callback, generic constraint, manifest or generated file.
+Check both Static and Dynamic. Retain the precise lifetime and dependency
+audit at the UI boundary. SPEC-002/015 and ADR-001/038 require reconciliation
+before adoption. No change to their approved authority follows here.
+
 ## RFC-013 companion amendment — 2026-11-28
 
 **Draft amendment, reopened by explicit maintainer instruction:** “you can
@@ -82,7 +104,7 @@ PROPOSAL-007, not an expansion of the historical MVP milestone below.
 
 Recommend focused typed public assembly and extension contracts shared by presets
 and independent consumers. Portable presentation continues to import only
-`GiftUI`. Public integration covers source bridges, normalized input and its
+`GiftUI`. Public integration covers device bridges, normalized input and its
 standard wake binding, and exact application resource binding. Concrete public
 names/signatures and product selection follow Specification review; neither a
 stable foreign binary ABI nor one package per board/profile combination is
@@ -102,6 +124,7 @@ inputs before implementation. No new role or upward edge is approved.
 
 | Proposed public binding | Supplier → consumer | ADR-038 treatment / outstanding check |
 | --- | --- | --- |
+| Declarative UI | client-authored root, declared state and actions → Frontend | Preserve identity, bounded admission and lifetime of UI access. Client services stay outside the framework assembly graph. |
 | Exact text package | product-selected package → validator and endpoint/resource consumers | Preserve textResourcePackage origin in derived endpoint configuration; prove last-consumer lifetime; public access change, not a new semantic owner |
 | Runtime backing | product/preset storage → selected runtime factory | Record actual runtimeProfile origin and every borrowed backing; wrapper must not erase origins |
 | Normalized input | external adapter → standard admission operation | Call-time submit is operational if arguments supplied only at call time; required bound callback/backing remains a constructor input and needs explicit edge review |

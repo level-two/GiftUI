@@ -6,7 +6,7 @@ status: draft
 authors:
   - Yauheni Lychkouski
 created: 2026-08-15
-updated: 2026-11-28
+updated: 2026-12-23
 proposal:
   - PROPOSAL-007
   - PROPOSAL-003
@@ -45,6 +45,22 @@ target_milestone: MVP
 
 # RFC-005: Failure and Diagnostics Propagation Architecture
 
+## Client failure ownership — 2026-12-23
+
+The maintainer clarified [RFC-013 Q03](rfc-013-external-application-and-backend-integration.md#client-composition-and-declarative-ui)
+after review of a repository with exclusive subscriber slots. The earlier
+F-04/F-05 discussion preserved partial mutation and exact rejections but
+left the term *host* ambiguous. Client setup, subscription failure, domain
+recovery and partial subscription cleanup belong to client code. A client
+may surface an error through UI state. GiftUI owns the outcome of admitting
+and applying that update. Preserve both causes if UI delivery also fails.
+UI shutdown must not stop a client's repository or retry its business action.
+
+Test a failing second subscription while the UI remains usable, an admitted
+partial mutation and a terminal UI fault while measurement continues.
+Reconcile SPEC-001/003/009/013/015 before changing owner policy. Existing
+mandatory effects and no-policy cases remain authoritative.
+
 ## RFC-013 companion amendment — 2026-11-28
 
 **Draft amendment, reopened by explicit maintainer instruction:** “you can
@@ -68,10 +84,13 @@ diagnostics. Correctness-relevant rejection/context cannot become diagnostic-onl
 The [F-01–06 case table](rfc-013-external-application-and-backend-integration.md#failure-case-disposition-for-public-review)
 is the proposed Host projection review input, not a replacement error catalogue.
 Review activation versus active cycle, actual mutation, semantic publication,
-accepted handoff and permitted recovery separately. Initial root failure is
-failed activation: synchronous cleanup then a fresh Host. With a prior complete
-root, owner-permitted containment may discard a candidate and retain publication;
-applied mutation is not rolled back. After backend acceptance, never convert a
+accepted handoff and permitted recovery separately. Current SPEC-015 treats
+first-root failure as failed activation with cleanup and a fresh Host.
+Under RFC-013 a failed first derivation after successful startup is a
+runtime failure. The permitted response without a prior root remains
+open under Q01. With a prior complete root, owner-permitted containment may
+discard a candidate and retain publication.
+Applied mutation is not rolled back. After backend acceptance, never convert a
 fault to late refusal or replay application effects/one-shot production.
 
 F-01/02 require owner-specific classification/normalization; F-03 keeps mandatory

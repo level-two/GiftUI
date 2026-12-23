@@ -1,0 +1,267 @@
+# CP2 — join with ../checkpoint-1/traceability.yaml by REQ identifier.
+checkpoint: CP2
+status: pending_maintainer_review
+baseline: "4dd6987695e0be1335978f156fa8ccdb587621b0"
+source_blobs:
+  cp1_catalog: "70efaa4c240682ca6bea04ab3b62f90228686ad9"
+  cp1_index: "303fcfc3af01f902127528a7da1058c47a7d9edf"
+  discovery: "3a0aec0f86ee20e8d3a8fd65e594e60e7310449e"
+additional_context:
+  package: "Публичная поставка"
+  setup: "Удобство настройки"
+  semantics: "Семантика UI"
+  support: "Поддержка"
+  driver: "Драйвер и адаптер"
+  probe: "Проверка платформой"
+  screen: "Выбор экрана"
+  profile: "Ресурсы профиля"
+  assets: "Пакет ресурсов"
+  scheduler: "Планировщик"
+  input: "Источник ввода"
+  policy: "Политика продукта"
+  arbiter: "Арбитр"
+  runner: "Тестовый раннер"
+  guides: "Руководства"
+  release: "Выпуск"
+mechanisms:
+  M01:
+    name: "Связать стек"
+    contributors: "Продукт, пресет и фабрики"
+    recommendation: generalize
+    references: [ADR-007, ADR-008, SPEC-015]
+    direct_for: [REQ-01, REQ-04, REQ-05, REQ-06, REQ-07, REQ-08, REQ-09, REQ-15, REQ-19, REQ-26]
+    supporting_for: [REQ-02, REQ-03, REQ-10, REQ-28, REQ-29, REQ-31]
+  M02:
+    name: "Допустить конфигурацию"
+    contributors: "Валидатор и владельцы ограничений"
+    recommendation: generalize
+    references: [ADR-038, SPEC-015]
+    direct_for: [REQ-10, REQ-13, REQ-15, REQ-24]
+    supporting_for: [REQ-01, REQ-04, REQ-05, REQ-06, REQ-07, REQ-08, REQ-09, REQ-11, REQ-12, REQ-14, REQ-16, REQ-19, REQ-28]
+  M03:
+    name: "Предоставить возможности"
+    contributors: "GiftUICapabilities и поставщики фактов"
+    recommendation: generalize
+    references: [ADR-019, SPEC-004, SPEC-014, SPEC-015]
+    direct_for: [REQ-11, REQ-12]
+    supporting_for: [REQ-07, REQ-10, REQ-29, REQ-30]
+  M04:
+    name: "Согласовать ресурсы и права"
+    contributors: "Продукт, BSP, Runtime Profile, владельцы ресурсов"
+    recommendation: generalize
+    references: [ADR-023, ADR-039, SPEC-005, SPEC-013, SPEC-015]
+    direct_for: [REQ-08, REQ-13, REQ-14, REQ-15, REQ-25]
+    supporting_for: [REQ-05, REQ-07, REQ-09, REQ-10, REQ-16, REQ-21, REQ-24, REQ-29, REQ-30]
+  M05:
+    name: "Запустить и учесть частичный старт"
+    contributors: "Сессия и подключаемые участники"
+    recommendation: generalize
+    references: [SPEC-015]
+    direct_for: [REQ-01, REQ-03, REQ-05, REQ-06, REQ-16]
+    supporting_for: [REQ-04, REQ-11, REQ-17, REQ-22, REQ-23, REQ-25]
+  M06:
+    name: "Запросить пробуждение"
+    contributors: "Execution и платформа"
+    recommendation: preserve
+    references: [ADR-038, SPEC-009, SPEC-015]
+    direct_for: [REQ-17, REQ-18, REQ-26]
+    supporting_for: [REQ-08, REQ-20, REQ-23]
+  M07:
+    name: "Допустить шаг"
+    contributors: "Сессия, Execution и Runtime"
+    recommendation: preserve
+    references: [ADR-011, SPEC-009, SPEC-013, SPEC-015]
+    direct_for: [REQ-17, REQ-18, REQ-26]
+    supporting_for: [REQ-03, REQ-04, REQ-20, REQ-21, REQ-22, REQ-23]
+  M08:
+    name: "Согласовать ввод и показ"
+    contributors: "Источник, цель, Execution, Interaction, Runtime"
+    recommendation: generalize
+    references: [ADR-033, SPEC-009, SPEC-011, SPEC-014, SPEC-015]
+    direct_for: [REQ-19, REQ-21]
+    supporting_for: [REQ-03, REQ-18, REQ-23, REQ-26]
+  M09:
+    name: "Согласовать передачу кадра"
+    contributors: "Runtime и Backend"
+    recommendation: preserve
+    references: [ADR-010, ADR-011, SPEC-009, SPEC-014]
+    direct_for: [REQ-20, REQ-21]
+    supporting_for: [REQ-03, REQ-04, REQ-05, REQ-08, REQ-09, REQ-17, REQ-19, REQ-22, REQ-24, REQ-26, REQ-27]
+  M10:
+    name: "Обеспечить прогресс вывода"
+    contributors: "Runtime до принятия, Backend после него"
+    recommendation: clarify
+    references: [ADR-012, SPEC-009, SPEC-014, SPEC-015]
+    direct_for: [REQ-17, REQ-20, REQ-21]
+    supporting_for: [REQ-18, REQ-22, REQ-24, REQ-26, REQ-27]
+  M11:
+    name: "Ограничить последствия отказа"
+    contributors: "Обнаруживший компонент, владелец операции и политика продукта"
+    recommendation: preserve
+    references: [ADR-015, SPEC-003, SPEC-015]
+    direct_for: [REQ-16, REQ-20, REQ-21, REQ-22]
+    supporting_for: [REQ-04]
+  M12:
+    name: "Закрыть допуск"
+    contributors: "Сессия, источники и Runtime"
+    recommendation: preserve
+    references: [SPEC-009, SPEC-015]
+    direct_for: [REQ-05, REQ-16, REQ-23, REQ-24]
+    supporting_for: [REQ-25]
+  M13:
+    name: "Вернуть права"
+    contributors: "Потребители и владельцы памяти и сервисов"
+    recommendation: generalize
+    references: [ADR-039, SPEC-014, SPEC-015]
+    direct_for: [REQ-08, REQ-15, REQ-16, REQ-23, REQ-24, REQ-25]
+    supporting_for: [REQ-05, REQ-09, REQ-14, REQ-27, REQ-30]
+  M14:
+    name: "Объяснить исход"
+    contributors: "Владельцы исходов и средства диагностики"
+    recommendation: generalize
+    references: [ADR-016, SPEC-003, SPEC-015]
+    direct_for: [REQ-10, REQ-11, REQ-12, REQ-16, REQ-21, REQ-22, REQ-27]
+    supporting_for: [REQ-13, REQ-15, REQ-26, REQ-28, REQ-29]
+  M15:
+    name: "Сделать поведение проверяемым"
+    contributors: "Раннер, тестовые реализации, наблюдаемые границы участников"
+    recommendation: external
+    references: [SPEC-009, SPEC-014, SPEC-015]
+    direct_for: [REQ-03, REQ-05, REQ-26, REQ-27]
+    supporting_for: [REQ-04, REQ-09, REQ-30, REQ-32]
+  M16:
+    name: "Воспроизвести конфигурацию"
+    contributors: "Поставщик сборки, CI и сопровождающий"
+    recommendation: external
+    references: [SPEC-015]
+    direct_for: [REQ-06, REQ-07, REQ-29, REQ-30]
+    supporting_for: [REQ-02, REQ-04, REQ-11, REQ-14, REQ-26, REQ-27, REQ-28, REQ-31, REQ-32]
+requirements:
+  REQ-01:
+    direct: [M01, M05]
+    supporting: [M02]
+    additional_context: package
+  REQ-02:
+    direct: []
+    supporting: [M01, M16]
+    additional_context: setup
+  REQ-03:
+    direct: [M05, M15]
+    supporting: [M01, M07, M08, M09]
+    additional_context: null
+  REQ-04:
+    direct: [M01]
+    supporting: [M02, M05, M07, M09, M11, M15, M16]
+    additional_context: semantics
+  REQ-05:
+    direct: [M01, M05, M12, M15]
+    supporting: [M02, M04, M09, M13]
+    additional_context: package
+  REQ-06:
+    direct: [M01, M05, M16]
+    supporting: [M02]
+    additional_context: package
+  REQ-07:
+    direct: [M01, M16]
+    supporting: [M02, M03, M04]
+    additional_context: support
+  REQ-08:
+    direct: [M01, M04, M13]
+    supporting: [M02, M06, M09]
+    additional_context: driver
+  REQ-09:
+    direct: [M01]
+    supporting: [M02, M04, M09, M13, M15]
+    additional_context: driver
+  REQ-10:
+    direct: [M02, M14]
+    supporting: [M01, M03, M04]
+    additional_context: null
+  REQ-11:
+    direct: [M03, M14]
+    supporting: [M02, M05, M16]
+    additional_context: probe
+  REQ-12:
+    direct: [M03, M14]
+    supporting: [M02]
+    additional_context: screen
+  REQ-13:
+    direct: [M02, M04]
+    supporting: [M14]
+    additional_context: probe
+  REQ-14:
+    direct: [M04]
+    supporting: [M02, M13, M16]
+    additional_context: profile
+  REQ-15:
+    direct: [M01, M02, M04, M13]
+    supporting: [M14]
+    additional_context: assets
+  REQ-16:
+    direct: [M05, M11, M12, M13, M14]
+    supporting: [M02, M04]
+    additional_context: null
+  REQ-17:
+    direct: [M06, M07, M10]
+    supporting: [M05, M09]
+    additional_context: scheduler
+  REQ-18:
+    direct: [M06, M07]
+    supporting: [M08, M10]
+    additional_context: scheduler
+  REQ-19:
+    direct: [M01, M08]
+    supporting: [M02, M09]
+    additional_context: input
+  REQ-20:
+    direct: [M09, M10, M11]
+    supporting: [M06, M07]
+    additional_context: semantics
+  REQ-21:
+    direct: [M08, M09, M10, M11, M14]
+    supporting: [M04, M07]
+    additional_context: driver
+  REQ-22:
+    direct: [M11, M14]
+    supporting: [M05, M07, M09, M10]
+    additional_context: policy
+  REQ-23:
+    direct: [M12, M13]
+    supporting: [M05, M06, M07, M08]
+    additional_context: null
+  REQ-24:
+    direct: [M02, M12, M13]
+    supporting: [M04, M09, M10]
+    additional_context: driver
+  REQ-25:
+    direct: [M04, M13]
+    supporting: [M05, M12]
+    additional_context: arbiter
+  REQ-26:
+    direct: [M01, M06, M07, M15]
+    supporting: [M08, M09, M10, M14, M16]
+    additional_context: runner
+  REQ-27:
+    direct: [M14, M15]
+    supporting: [M09, M10, M13, M16]
+    additional_context: runner
+  REQ-28:
+    direct: []
+    supporting: [M01, M02, M14, M16]
+    additional_context: guides
+  REQ-29:
+    direct: [M16]
+    supporting: [M01, M03, M04, M14]
+    additional_context: support
+  REQ-30:
+    direct: [M16]
+    supporting: [M03, M04, M13, M15]
+    additional_context: support
+  REQ-31:
+    direct: []
+    supporting: [M01, M16]
+    additional_context: release
+  REQ-32:
+    direct: []
+    supporting: [M15, M16]
+    additional_context: release

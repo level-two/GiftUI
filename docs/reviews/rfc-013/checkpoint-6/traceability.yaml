@@ -1,0 +1,97 @@
+checkpoint: CP6
+status: not_ready
+baseline: 4dd6987695e0be1335978f156fa8ccdb587621b0
+rfc: RFC-013
+path: docs/rfcs/rfc-013-external-application-and-backend-integration.md
+source_blobs:
+  cp5_index: cb45c3c0266e404e52ff0b12aebc32d8b4a94963
+  reviewed: 6175fa4da783f868e1ec2ee4aa2ec2917595297e
+  revised: 886645e86cc1bd7f2453993434aeaf9197eb08cd
+  delta: 49eb332681b9a655f2b53a9f8cd2517e98c6211f
+evidence: document_and_source_review
+approval_questions: [Q01, Q02, Q03, Q04]
+findings:
+  R6-01:
+    title: "Занята первая отправка"
+    disposition: decision_pending
+    questions: [Q01, Q02]
+    requirements: [REQ-16, REQ-17, REQ-20, REQ-21]
+    section: first-offer-during-activation
+  R6-02:
+    title: "Принятие и сбой производства"
+    disposition: decision_pending
+    questions: [Q01]
+    requirements: [REQ-20, REQ-21, REQ-22]
+    section: direct-frame-offer
+  R6-03:
+    title: "Две ошибки за один кадр"
+    disposition: decision_pending
+    questions: [Q01]
+    requirements: [REQ-16, REQ-21, REQ-22]
+    section: failure-case-disposition-for-public-review
+  R6-04:
+    title: "Остановка без следующего кадра"
+    disposition: decision_pending
+    questions: [Q01, Q02]
+    requirements: [REQ-16, REQ-17, REQ-18, REQ-23, REQ-24]
+    section: opportunity-and-device-progress
+  R6-05:
+    title: "Локальный экран без источника"
+    disposition: decision_pending
+    questions: [Q03]
+    requirements: [REQ-01, REQ-04, REQ-16]
+    section: application-roles-and-session-lifetime
+  R6-06:
+    title: "Время жизни сессии"
+    disposition: decision_pending
+    questions: [Q03, Q06]
+    requirements: [REQ-13, REQ-14, REQ-17, REQ-24]
+    section: application-roles-and-session-lifetime
+  R6-07:
+    title: "Ввод без платы"
+    disposition: decision_pending
+    questions: [Q03]
+    requirements: [REQ-03, REQ-05, REQ-19, REQ-26, REQ-27]
+    section: deterministic-replay-across-bindings
+  R6-08:
+    title: "Дорогой запасной экран"
+    disposition: decision_pending
+    questions: [Q04]
+    requirements: [REQ-10, REQ-11, REQ-12, REQ-13]
+    section: choosing-a-screen-within-the-validated-workload
+  R6-09:
+    title: "Выбор реализации и проба"
+    disposition: decision_pending
+    questions: [Q04]
+    requirements: [REQ-10, REQ-11, REQ-12, REQ-21]
+    section: independent-endpoint-validation
+  R6-10:
+    title: "Порядок фактов"
+    disposition: draft_corrected
+    questions: [Q01]
+    requirements: [REQ-17, REQ-18, REQ-19]
+    section: opportunity-and-device-progress
+  R6-11:
+    title: "Синхронный ответ при stop"
+    disposition: adoption_evidence_required
+    questions: [Q02, Q06]
+    requirements: [REQ-16, REQ-23, REQ-25]
+    section: failed-start-cleanup-ownership-and-failure-delivery
+  R6-12:
+    title: "Смена приложения"
+    disposition: draft_corrected
+    questions: [Q03, Q06]
+    requirements: [REQ-01, REQ-04, REQ-13, REQ-14]
+    section: what-the-substitution-check-proves
+  R6-13:
+    title: "Бюджеты и длительная нагрузка"
+    disposition: adoption_evidence_required
+    questions: [Q06]
+    requirements: [REQ-13, REQ-14, REQ-24, REQ-30]
+    section: memory--binary-size
+  R6-14:
+    title: "Именованные испытания"
+    disposition: adoption_evidence_required
+    questions: [Q03, Q05, Q06]
+    requirements: [REQ-01, REQ-04, REQ-05, REQ-06, REQ-07, REQ-08, REQ-09, REQ-26, REQ-27]
+    section: reference-applications-and-driver-evidence

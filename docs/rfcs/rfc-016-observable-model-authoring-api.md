@@ -6,10 +6,11 @@ status: draft
 authors:
   - codex
 created: 2026-11-07
-updated: 2026-11-08
+updated: 2026-12-23
 proposal:
   - PROPOSAL-005
 related_rfcs:
+  - RFC-013
   - RFC-008
   - RFC-011
   - RFC-014
@@ -42,6 +43,30 @@ target_milestone: ITERATION-005
 ---
 
 # RFC-016: Observable Model Authoring API
+
+## Client-authored state and actions — 2026-12-23
+
+The maintainer clarified [RFC-013 Q03](rfc-013-external-application-and-backend-integration.md#client-composition-and-declarative-ui).
+Earlier references to host-owned use cases aimed to keep services outside
+model seeds and read facades. They conflated the client executable with
+the reusable UI Host. Retain the separation by placing service wiring and
+application actions exclusively in client code. This updates authoring,
+the service example, owner responsibilities, tests and Q2. No change to
+ADR-024/027/036/039, Specs or the ITERATION-005 allocation is authorized.
+
+| Intent in client source | Frontend guarantee | Client responsibility |
+| --- | --- | --- |
+| Local state such as `@State` | Materialize once per structural identity, preserve updates, retire the location | Supply initial UI values and permitted mutations |
+| View-owned observable state, analogous to `@StateObject` | Preserve the state lifetime defined by the declared identity and supported storage profile | Define initialization and all collaborators outside UI derivation |
+| Observe an externally owned object, analogous to `@ObservedObject` with an `ObservableObject` model | Track UI observation for the authorized lifetime and invalidate on admitted change | Provide the object and ensure its lifetime covers access. Keep its domain subscriptions under client control. |
+
+The discussion's `@ObservableObject` denotes the desired observation role.
+The table distinguishes ownership from observation. It does not reserve
+these Swift spellings, require Combine or authorize new wrappers. The
+existing `@State` model path and proposed markers below remain subject to
+their respective contracts. External object access requires an explicit
+lifetime proof on both profiles before it can be offered. This decision
+adds no unbounded observer list or unrestricted mutation from callbacks.
 
 ## Current iteration allocation — 2026-11-08
 
@@ -180,7 +205,7 @@ No arbitrary `@ObservationIgnored` escape hatch is proposed for mutable services
 
 Generated output would contain the typed schema, inert seed, storage bridge,
 scoped scalar/nested/indexed reads, checked mutation operations and registration
-witnesses. Services are absent from seeds/read facades. Separate host bindings
+witnesses. Services are absent from seeds/read facades. Client action implementations
 retain use-case access. Storage initialization does not start acquisition.
 
 `@State private var viewModel: SignalAnalyzerViewModel`, ordinary reads such as
@@ -215,15 +240,17 @@ rollback nor automatic safe lowering of arbitrary throwing Swift code.
 
 ### Services, actions and admitted facts
 
-Start/Stop/Clear remain application intents; their use cases remain host-owned
-services reached through the accepted action/executor path. Capture/status facts
-still enter the presentation admission owner and mutate the model only when
-admitted. Neither the marker nor a generated setter may move repository sinks
-onto the ViewModel or let external producers mutate sealed frame data.
+Start, Stop and Clear are client intents. Runtime dispatches the admitted
+action once. Client code invokes the selected use case and translates its
+outcome into supported state changes or bounded facts. The client installs
+and removes repository sinks on its application executor. The Analyzer
+adapter still cannot mutate the ViewModel directly. Only admitted work
+can change live UI state in the permitted phase. Generated setters and
+observation code have no repository, service locator or sensor dependency.
 
 The service-free example above is deliberately insufficient to close this RFC.
 Before approval, expand an actual Start intent, its error-state update and an
-admitted capture fact through the proposed surface. Show the service binding,
+admitted capture fact through the proposed surface. Show the client-owned action binding,
 checked access, report timing, owned dispatcher return/copy behavior and failure
 transport. Preserve ADR-039's distinction between scoped operation access and
 owned retained dispatchers. Do not store a scoped read/mutation facade in either.
@@ -246,7 +273,8 @@ levels until generated and external-consumer needs are established.
 | Application-generated schema surface | Field types, pure reads and finite operations | Preserve ADR-036 schema/import direction |
 | GiftUIObservableState | Shared registration, ownership and checked operation machinery | Reuse existing owners, no observer subsystem |
 | Runtime Dynamic / Static and host bridge | Concrete backing and admitted execution | Same bounds and outcomes; profile-specific realization |
-| Application Presentation / Domain | Data, intent and domain rules | No sink or registration implementation |
+| Client composition and actions | Bind application services and use cases, own subscriptions and domain effects | No framework dependency on domain factories. Keep the Analyzer sink adapter separate from the model. |
+| Application Presentation / Domain | Data, state declarations, intent and domain rules | Model authors need no handwritten UI registration plumbing. |
 
 ## Public API Impact
 
@@ -361,6 +389,13 @@ obligations complete. No connected deployment/flashing is part of this draft.
   allowing documented generated SPI. Pair this structural check with semantic
   evidence; symbol absence alone cannot establish safety.
 
+Verify that repeated evaluation, ignored seeds, replacement and teardown
+cause no application factory, repository registration or acquisition call
+from generated UI machinery. Replace the client data provider under the same
+state schema. Verify one dispatch per admitted action and no domain replay
+after a failed frame. Test disposal of UI observation while the client
+continues measuring, including late delivery on both runtime profiles.
+
 ## Risks
 
 - Marker syntax could imply arbitrary Swift support. Publish a finite grammar
@@ -381,7 +416,7 @@ All questions below are **approval blockers**, not deferred work.
 - Q1 — What exact declaration/mutation grammar is supported, and which existing
   lowering stage owns each transformation? Provide source-to-generated counter,
   nested analyzer and unsupported-source examples, including diagnostic locations.
-- Q2 — How are service bindings and intent methods authored without services in
+- Q2 — How are client action bindings and intent methods authored without services in
   seeds/read facades? Review complete Start/error and capture-fact expansions,
   initializer compatibility and actual owned dispatcher integration.
 - Q3 — How are nested writes, helper calls, early returns, throwing operations

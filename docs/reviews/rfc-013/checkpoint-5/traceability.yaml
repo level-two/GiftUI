@@ -1,0 +1,303 @@
+# Draft design coverage only. Evidence levels and scope are in checkpoint-4/traceability.yaml.
+checkpoint: CP5
+status: pending_maintainer_review
+baseline: "4dd6987695e0be1335978f156fa8ccdb587621b0"
+source_blobs:
+  rfc_before: 1e2d9c8de05c8712ddf38d9e1368e59d6fb7479d
+  rfc_draft: 6175fa4da783f868e1ec2ee4aa2ec2917595297e
+  cp1_index: 303fcfc3af01f902127528a7da1058c47a7d9edf
+  cp2_index: aaf1cff7aefc59e4d86f8c283f9212225dd3754d
+  cp3_index: eb04913a79132cb27660e45e9ee66af9cb78c502
+  cp4_index: eb15ae94e5eb4fd33a8f88d8d4eb523d1b7f8521
+rfc: RFC-013
+path: docs/rfcs/rfc-013-external-application-and-backend-integration.md
+future_cases: [T22, T23, T24]
+requirements:
+  REQ-01:
+    section: what-each-consumer-can-observe
+    needs: [R02.1, R02.2, R01.1]
+    related_outcomes: [EI-001]
+    cp1_questions: []
+    direct_mechanisms: [M01, M05]
+    contracts: [C01, C05]
+    cases: [T01]
+    external_check: null
+  REQ-02:
+    section: evidence-matrix-and-discriminating-checks
+    needs: [R02.1, R02.2, R07.1]
+    related_outcomes: [EI-003]
+    cp1_questions: [Q07]
+    direct_mechanisms: []
+    contracts: []
+    cases: [T20]
+    external_check: setup
+  REQ-03:
+    section: deterministic-replay-across-bindings
+    needs: [R02.3, R03.4]
+    related_outcomes: [EI-004, EI-006]
+    cp1_questions: []
+    direct_mechanisms: [M05, M15]
+    contracts: [C05, C13]
+    cases: [T01, T18]
+    external_check: null
+  REQ-04:
+    section: application-migration-and-substitution
+    needs: [R01.1, R01.3, R02.2]
+    related_outcomes: [EI-001, EI-004]
+    cp1_questions: [Q03]
+    direct_mechanisms: [M01]
+    contracts: [C01]
+    cases: [T01, T23]
+    external_check: null
+  REQ-05:
+    section: what-the-substitution-check-proves
+    needs: [R01.4, R02.4, R05.2, R09.2]
+    related_outcomes: [EI-002]
+    cp1_questions: [Q03]
+    direct_mechanisms: [M01, M05, M12, M15]
+    contracts: [C01, C05, C11, C13]
+    cases: [T01, T04, T18]
+    external_check: null
+  REQ-06:
+    section: assemble-once-at-the-application-boundary
+    needs: [R03.1, R07.1, R10.1, R08.2]
+    related_outcomes: [EI-006]
+    cp1_questions: [Q03]
+    direct_mechanisms: [M01, M05, M16]
+    contracts: [C01, C05, C14]
+    cases: [T02, T19]
+    external_check: null
+  REQ-07:
+    section: support-claims-and-responsibilities
+    needs: [R03.2, R03.3, R07.2, R07.3]
+    related_outcomes: [EI-006]
+    cp1_questions: [Q05]
+    direct_mechanisms: [M01, M16]
+    contracts: [C01, C14]
+    cases: [T02, T19]
+    external_check: null
+  REQ-08:
+    section: borrowed-streams-are-not-retained-transfer-payloads
+    needs: [R05.1, R06.2, R10.1]
+    related_outcomes: [EI-007]
+    cp1_questions: [Q03, Q06]
+    direct_mechanisms: [M01, M04, M13]
+    contracts: [C01, C03, C10]
+    cases: [T02, T06, T15, T19, T23]
+    external_check: null
+  REQ-09:
+    section: common-coordination-and-raster-specific-composition
+    needs: [R06.1, R06.2, R06.3, R08.2]
+    related_outcomes: [EI-007]
+    cp1_questions: [Q06]
+    direct_mechanisms: [M01]
+    contracts: [C01, C10]
+    cases: [T02, T14]
+    external_check: null
+  REQ-10:
+    section: independent-endpoint-validation
+    needs: [R04.3, R10.1, R10.3]
+    related_outcomes: [EI-004, EI-006]
+    cp1_questions: [Q03]
+    direct_mechanisms: [M02, M14]
+    contracts: [C02, C12]
+    cases: [T03, T05]
+    external_check: null
+  REQ-11:
+    section: independent-endpoint-validation
+    needs: [R03.3, R06.4, R10.3]
+    related_outcomes: [EI-006]
+    cp1_questions: [Q04]
+    direct_mechanisms: [M03, M14]
+    contracts: [C04, C12]
+    cases: [T03, T04, T05]
+    external_check: null
+  REQ-12:
+    section: choosing-a-screen-within-the-validated-workload
+    needs: [R03.3, R04.3, R05.2, R06.4]
+    related_outcomes: [EI-006]
+    cp1_questions: [Q04]
+    direct_mechanisms: [M03, M14]
+    contracts: [C04, C12]
+    cases: [T05]
+    external_check: null
+  REQ-13:
+    section: memory--binary-size
+    needs: [R04.2, R05.3, R07.3, R10.3]
+    related_outcomes: [EI-004, EI-006]
+    cp1_questions: [Q06]
+    direct_mechanisms: [M02, M04]
+    contracts: [C02, C03]
+    cases: [T05, T06, T15]
+    external_check: null
+  REQ-14:
+    section: memory--binary-size
+    needs: [R04.2, R07.3, R10.3]
+    related_outcomes: [EI-004, EI-006]
+    cp1_questions: [Q06]
+    direct_mechanisms: [M04]
+    contracts: [C03]
+    cases: [T06, T19, T24]
+    external_check: null
+  REQ-15:
+    section: replaceable-input-and-application-resource-bindings
+    needs: [R05.1, R10.3]
+    related_outcomes: [EI-004]
+    cp1_questions: [Q03]
+    direct_mechanisms: [M01, M02, M04, M13]
+    contracts: [C01, C02, C03]
+    cases: [T05, T06]
+    external_check: null
+  REQ-16:
+    section: failed-start-cleanup-ownership-and-failure-delivery
+    needs: [R05.3, R09.2, R10.2]
+    related_outcomes: [EI-004]
+    cp1_questions: [Q01, Q02]
+    direct_mechanisms: [M05, M11, M12, M13, M14]
+    contracts: [C05, C11, C12]
+    cases: [T07, T08, T17]
+    external_check: null
+  REQ-17:
+    section: opportunity-and-device-progress
+    needs: [R05.3, R09.1, R10.2]
+    related_outcomes: [EI-004]
+    cp1_questions: [Q01]
+    direct_mechanisms: [M06, M07, M10]
+    contracts: [C06, C07, C10]
+    cases: [T09, T10, T11, T16]
+    external_check: null
+  REQ-18:
+    section: opportunity-and-device-progress
+    needs: [R05.3, R09.1, R09.3]
+    related_outcomes: [EI-004]
+    cp1_questions: [Q01]
+    direct_mechanisms: [M06, M07]
+    contracts: [C06, C07]
+    cases: [T09, T10, T16]
+    external_check: null
+  REQ-19:
+    section: replaceable-input-and-application-resource-bindings
+    needs: [R03.2, R05.2, R09.3]
+    related_outcomes: [EI-004, EI-006]
+    cp1_questions: [Q03]
+    direct_mechanisms: [M01, M08]
+    contracts: [C01, C08]
+    cases: [T04, T12, T22]
+    external_check: null
+  REQ-20:
+    section: failure-case-disposition-for-public-review
+    needs: [R01.3, R04.3, R05.3]
+    related_outcomes: [EI-004]
+    cp1_questions: [Q01]
+    direct_mechanisms: [M09, M10, M11]
+    contracts: [C09, C12]
+    cases: [T08, T13, T14, T17]
+    external_check: null
+  REQ-21:
+    section: direct-frame-offer
+    needs: [R05.3, R06.3, R09.3]
+    related_outcomes: [EI-002, EI-004, EI-007]
+    cp1_questions: [Q01, Q06]
+    direct_mechanisms: [M08, M09, M10, M11, M14]
+    contracts: [C08, C09, C10, C12]
+    cases: [T04, T08, T11, T12, T13, T14, T15, T17, T22]
+    external_check: null
+  REQ-22:
+    section: failure-case-disposition-for-public-review
+    needs: [R04.3, R05.3, R10.3]
+    related_outcomes: [EI-004, EI-005]
+    cp1_questions: [Q01]
+    direct_mechanisms: [M11, M14]
+    contracts: [C12]
+    cases: [T07, T08, T13, T14, T17]
+    external_check: null
+  REQ-23:
+    section: drive-and-retire-a-session
+    needs: [R05.3, R09.2, R10.2]
+    related_outcomes: [EI-004]
+    cp1_questions: [Q02]
+    direct_mechanisms: [M12, M13]
+    contracts: [C11]
+    cases: [T07, T09, T12, T16]
+    external_check: null
+  REQ-24:
+    section: borrowed-streams-are-not-retained-transfer-payloads
+    needs: [R05.3, R06.3, R09.2, R10.2]
+    related_outcomes: [EI-002, EI-004, EI-007]
+    cp1_questions: [Q02, Q06]
+    direct_mechanisms: [M02, M12, M13]
+    contracts: [C02, C03, C10, C11]
+    cases: [T04, T06, T07, T15, T16, T22]
+    external_check: null
+  REQ-25:
+    section: drive-and-retire-a-session
+    needs: [R05.3, R10.2]
+    related_outcomes: [EI-004]
+    cp1_questions: [Q02]
+    direct_mechanisms: [M04, M13]
+    contracts: [C03, C11]
+    cases: [T02, T06, T07, T16, T22]
+    external_check: null
+  REQ-26:
+    section: deterministic-replay-across-bindings
+    needs: [R02.3, R03.4, R09.1, R09.2, R09.3]
+    related_outcomes: [EI-002, EI-004, EI-006]
+    cp1_questions: [Q03]
+    direct_mechanisms: [M01, M06, M07, M15]
+    contracts: [C01, C06, C07, C13]
+    cases: [T09, T10, T12, T18, T24]
+    external_check: null
+  REQ-27:
+    section: evidence-from-the-december-stress-tests
+    needs: [R01.3, R03.4, R09.4]
+    related_outcomes: [EI-004, EI-006]
+    cp1_questions: [Q05]
+    direct_mechanisms: [M14, M15]
+    contracts: [C12, C13]
+    cases: [T12, T17, T18, T24]
+    external_check: null
+  REQ-28:
+    section: testing-strategy
+    needs: [R02.2, R05.4, R08.3]
+    related_outcomes: [EI-005]
+    cp1_questions: [Q05]
+    direct_mechanisms: []
+    contracts: []
+    cases: [T20]
+    external_check: guides
+  REQ-29:
+    section: support-claims-and-responsibilities
+    needs: [R04.1, R07.2, R08.3, R10.1]
+    related_outcomes: [EI-005, EI-006]
+    cp1_questions: [Q05]
+    direct_mechanisms: [M16]
+    contracts: [C14]
+    cases: [T02, T19, T24]
+    external_check: null
+  REQ-30:
+    section: support-claims-and-responsibilities
+    needs: [R01.2, R03.3, R04.4, R06.4, R07.4, R08.3, R10.4]
+    related_outcomes: [EI-005, EI-006, EI-008]
+    cp1_questions: [Q05, Q06]
+    direct_mechanisms: [M16]
+    contracts: [C14]
+    cases: [T02, T19]
+    external_check: null
+  REQ-31:
+    section: testing-strategy
+    needs: [R01.1, R01.4, R05.4, R08.1]
+    related_outcomes: [EI-005, EI-008]
+    cp1_questions: [Q05]
+    direct_mechanisms: []
+    contracts: []
+    cases: [T21]
+    external_check: release
+  REQ-32:
+    section: requirements
+    needs: [R04.4, R08.3, R08.4]
+    related_outcomes: [EI-008]
+    cp1_questions: [Q05]
+    direct_mechanisms: []
+    contracts: []
+    cases: [T21]
+    external_check: succession

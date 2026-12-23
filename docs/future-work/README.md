@@ -20,6 +20,8 @@ FW-034 is reserved in the [preparation archive](../iterations/iteration-003-revi
 
 - [FW-046: Non-integration Scoped Storage Residuals](fw-046-non-integration-scoped-storage-residuals.md): preserve RFC-015 residuals excluded by evidenced iteration-4 dependency classification; no full conformance or iteration-5 assignment implied.
 
+- [FW-047: Independent Host and Application Lifetimes](fw-047-independent-host-and-application-lifetimes.md) asks when a product needs to preserve an initialized Host across application changes.
+
 ## Vision-related opportunities
 
 These captures originated in the [long-term vision](../VISION.md) discussion.

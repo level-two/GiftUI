@@ -29,8 +29,14 @@ iterations:
 features:
   # 2026-11-28 maintainer-authorized RFC-013 companions: RFC-002/003/005/006 reopened draft.
   # Prior approved baseline 87490c93 retained in each RFC; accepted ADRs/Specs unchanged.
-  # Current answers/review: docs/reviews/rfc-013/answers-and-companion-amendments.md.
+  # November answers and companion amendments: docs/reviews/rfc-013/answers-and-companion-amendments.md.
   external-application-integration:
+    # 2026-12-23 Client composition outside GiftUI. RFC-013 with RFC-002/005/006/007/016. See docs/reviews/rfc-013/q03/client-composition.md.
+    # 2026-12-22 Maintainer selected an independent Frontend subsystem in draft RFC-013. See docs/reviews/rfc-013/checkpoint-6/frontend.md. FW-047 preserves independent lifetimes.
+    # 2026-12-22 Q01/Q02 follow-up and startup alternatives: docs/reviews/rfc-013/checkpoint-6/lifecycle.md. Startup API open.
+    # 2026-12-21 CP6 independent review: docs/reviews/rfc-013/checkpoint-6/README.md. RFC-013 remains draft.
+    # 2026-12-21 RFC-013 draft synthesis and owner review map: docs/reviews/rfc-013/checkpoint-5/README.md
+    # R01–10 / REQ-01–32 / C01–14 / T01–24: docs/reviews/rfc-013/checkpoint-5/traceability.yaml
     # FW-041: docs/future-work/fw-041-framework-client-failure-boundary.md; ITERATION-004 revision 5 I4-08 / I4-AC-009 boundary review and migration proposal, no architecture approval.
     title: External Application and Backend Integration
     # Current execution policy (2026-10-31): docs/iterations/iteration-003-dev-ux-improvement.md#mandatory-memory-ruleset and #mandatory-batch-execution-workflow; MR-01–08, pattern qualification, batch migration, integrated repair, unchanged acceptance gates. Technical disposition/allowance remains in complexity-and-efficiency-checkpoint.md; comments below are history.

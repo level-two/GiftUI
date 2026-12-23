@@ -6,10 +6,11 @@ status: draft
 authors:
   - Yauheni Lychkouski
 created: 2026-08-15
-updated: 2026-08-18
+updated: 2026-12-23
 proposal:
   - PROPOSAL-003
 related_rfcs:
+  - RFC-013
   - RFC-001
   - RFC-002
   - RFC-004
@@ -51,6 +52,18 @@ The remaining shared-Service generalization lacks enough independent approved
 consumers to justify an MVP package and catalogue. FW-009 records when this RFC
 should be reconsidered.
 
+## Scope clarification — 2026-12-23
+
+This draft stays paused. [RFC-013 Q03](rfc-013-external-application-and-backend-integration.md#client-composition-and-declarative-ui)
+clarifies which services a future common contract could cover. The original
+clock example shared a platform facility across consumers. A shared physical
+clock or bus can still serve independent client and UI users. The client
+wires acquisition, sensor access, repositories and business services itself.
+GiftUI may bind only the rights needed for UI timing, input and output.
+Check that stopping UI cannot stop acquisition or reset the shared device.
+This clarification affects the examples and constraints below and adds no
+MVP work or new service abstraction.
+
 ## Context
 
 The original draft proposed common Clock, wake Scheduler, and Diagnostic Sink
@@ -59,8 +72,8 @@ value but did not establish that GiftUI itself needs all three for the MVP:
 
 - the target host may drive the runtime externally without a framework
   Scheduler;
-- Signal Analyzer acquisition time belongs to application Data/host contracts
-  unless a GiftUI feature consumes it;
+- Signal Analyzer acquisition time belongs to client Data and integration code,
+  even when a UI clock uses the same platform facility;
 - diagnostic observation can remain a narrow RFC-005 integration seam; and
 - no current approved feature requires a general Service lookup or bundle.
 
@@ -89,7 +102,8 @@ re-evaluation, a revised RFC must demonstrate all of the following:
 - Environmental adapters must not invoke semantic actions or mutate state from
   callbacks or interrupts.
 - A diagnostic adapter must not acquire control-flow authority.
-- The target host remains the composition root under ADR-001 and RFC-002.
+- The client target composes the application under ADR-001. A reusable Host
+  composes only UI infrastructure under the proposed RFC-002 split.
 - Deferral must not block consumer-specific contracts needed by RFC-004,
   RFC-005, or another approved feature.
 
@@ -112,8 +126,8 @@ Consumer-specific work proceeds without this foundation:
 
 - a runtime wake operation may be specified with RFC-004 if required;
 - a diagnostic observation seam may be specified with RFC-005;
-- an application Clock remains in the application or host boundary unless a
-  GiftUI feature establishes a framework need.
+- an application Clock belongs to the client. A UI clock contract requires
+  a demonstrated framework consumer.
 
 ## Module Responsibilities
 

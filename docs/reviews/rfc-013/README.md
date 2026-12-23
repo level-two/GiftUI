@@ -5,7 +5,7 @@
 Prepared 28 November 2026 on `iteration-004-host`, starting commit
 `572614e99eecba3e270ec415fa1f4e53d86a7a7e`; no pre-existing local edits.
 Work plan: [RFC-013 preparation work plan](work-plan.md) (user-requested workflow,
-not architecture authority). Discovery: [working paper](../../discovery/giftui-host-architecture-working-paper.md),
+not architecture authority). Discovery: [current working paper v17](../../discovery/giftui-host-architecture-working-paper-v17.md),
 whose original baseline is `fca67ce0f8b39ff5f485755bd975dec33d1d773d`.
 The local `/Users/eugene/Temp/GiftUI-Host-Composition-and-Lifecycle-Proposal.md`
 is a proposed pre-RFC sketch. The [repository Proposal](../../proposals/proposal-007-external-application-integration.md)
@@ -18,7 +18,56 @@ is [RFC-013 Open Questions](../../rfcs/rfc-013-external-application-and-backend-
 
 ## Current handoff
 
-**Current update:** the [maintainer answers and companion amendment record](answers-and-companion-amendments.md)
+**23 December 2026 · Q03 client composition.** The [maintainer decision](q03/client-composition.md)
+supersedes earlier suggestions that Host own application subscriptions or
+admit a profile based on the presence of a domain source. Application
+composition stays entirely in client code. GiftUI consumes declarative UI
+state and actions. Owner amendments and adoption checks remain open.
+
+**22 December 2026 · Q03 composition review.** Three independent passes
+challenged the [initial model](q03/model.md) across the ten roles.
+The [revised boundaries and open decisions](q03/README.md) distinguish
+session service from runtime admission, subscription rights from model
+ownership, and display authority from bus and memory access. The
+[coverage map](q03/coverage.md) relates current construction roles and
+requirements to these responsibilities. No new profile has been approved.
+
+**22 December 2026 · Frontend decision.** The maintainer selected
+[Frontend as an independent subsystem](checkpoint-6/frontend.md) alongside
+Backend. The first permitted UI opportunity builds the UI graph. Host
+coordinates work and retirement without tracking graph presence. Subscription
+timing, the no-prior-root failure route and public contracts remain open.
+
+**22 December 2026.** The [lifecycle follow-up](checkpoint-6/lifecycle.md)
+records the maintainer's answers on the ordinary first frame and terminal
+shutdown through service. It supersedes the earlier guidance on R6-01 and
+R6-04. The [startup proposal](../../rfcs/rfc-013-external-application-and-backend-integration.md#startup-authority-and-service)
+compares an explicit start with an authorized first service turn and a
+separate start request. The public interface remains open. The
+[RFC delta](checkpoint-6/cp6-to-lifecycle.patch) preserves the CP6 boundary.
+
+### CP6 review
+
+**CP6 · 21 December 2026.** [Independent review and disposition](checkpoint-6/README.md)
+finds RFC-013 not ready for approval. The draft incorporates clarifications
+and proposes resolutions for Q01–04. The [canonical register](../../rfcs/rfc-013-external-application-and-backend-integration.md#open-questions)
+remains open. CP5 pins the input to this review. CP6 records the revised draft.
+No implementation or evidence status has advanced.
+
+### CP5 synthesis
+
+**21 December 2026.** The [CP5 synthesis](checkpoint-5/README.md) connects
+the role requirements, contracts and stress tests to the [revised RFC-013
+draft](../../rfcs/rfc-013-external-application-and-backend-integration.md#session-contracts).
+The [owner questions](../../rfcs/rfc-013-external-application-and-backend-integration.md#owner-decisions-needed-before-approval)
+include post-transfer normalization, cleanup after failure, scoped bindings
+and independent endpoint validation. The [December evidence](checkpoint-4/evidence.md)
+is limited to local checks. The November passes below retain their original
+scope and results. The feature remains at decision and RFC-013 remains draft.
+
+### November handoff
+
+The [maintainer answers and companion amendment record](answers-and-companion-amendments.md)
 supersedes the prior unanswered-choice handoff. Q01–Q05 directions are supplied;
 Q01 case mapping and Q03/Q04 owner amendments remain under review. Q02 driver
 qualification and Q05 named support commitments remain evidence/release work.

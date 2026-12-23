@@ -1,0 +1,303 @@
+# RFC-013 · CP1. Derived index to requirements.md. No implementation results.
+baseline: "4dd6987695e0be1335978f156fa8ccdb587621b0"
+checkpoint: CP1
+status: pending_maintainer_review
+origin_legend: {P: proposal, C: preserve_existing_contract, D: maintainer_direction}
+scenario_legend:
+  I1: quick_start
+  I2: standalone_application
+  I3: existing_product_replacement
+  I4: embedded_screen
+  I5: {scope: future, topic: shared_display_handover, related: [REQ-19, REQ-24, REQ-25]}
+  I6: {scope: future, topic: compatibility_facade, related: [REQ-04, REQ-08]}
+  I7: deterministic_tests
+  I8: {scope: future, topic: simulator, related: [REQ-14, REQ-26, REQ-27, REQ-29]}
+requirements:
+  REQ-01:
+    title: "Внешнее приложение"
+    phase: "Первый запуск"
+    origin: P
+    needs: [R02.1, R02.2, R01.1]
+    scenarios: [I1]
+    related_outcomes: [EI-001]
+    check_against: []
+    rfc_questions: []
+  REQ-02:
+    title: "Цена настройки"
+    phase: "Первый запуск"
+    origin: P
+    needs: [R02.1, R02.2, R07.1]
+    scenarios: [I1]
+    related_outcomes: [EI-003]
+    check_against: []
+    rfc_questions: [Q07]
+  REQ-03:
+    title: "Работа без платы"
+    phase: "Первый запуск"
+    origin: P
+    needs: [R02.3, R03.4]
+    scenarios: [I1, I7]
+    related_outcomes: [EI-004, EI-006]
+    check_against: []
+    rfc_questions: []
+  REQ-04:
+    title: "Замена приложения"
+    phase: "Сборка"
+    origin: P
+    needs: [R01.1, R01.3, R02.2]
+    scenarios: [I2, I3]
+    related_outcomes: [EI-001, EI-004]
+    check_against: [SPEC-009, SPEC-013]
+    rfc_questions: [Q03]
+  REQ-05:
+    title: "Замена вывода"
+    phase: "Сборка"
+    origin: P
+    needs: [R01.4, R02.4, R05.2, R09.2]
+    scenarios: [I1, I2, I7]
+    related_outcomes: [EI-002]
+    check_against: []
+    rfc_questions: [Q03]
+  REQ-06:
+    title: "Плата и компоненты разных поставщиков"
+    phase: "Сборка"
+    origin: P
+    needs: [R03.1, R07.1, R10.1, R08.2]
+    scenarios: [I2]
+    related_outcomes: [EI-006]
+    check_against: []
+    rfc_questions: [Q03]
+  REQ-07:
+    title: "Переопределение периферии"
+    phase: "Настройка"
+    origin: P
+    needs: [R03.2, R03.3, R07.2, R07.3]
+    scenarios: [I2, I3]
+    related_outcomes: [EI-006]
+    check_against: []
+    rfc_questions: [Q05]
+  REQ-08:
+    title: "Повторное использование драйвера"
+    phase: "Перенос"
+    origin: P
+    needs: [R05.1, R06.2, R10.1]
+    scenarios: [I3, I4]
+    related_outcomes: [EI-007]
+    check_against: [SPEC-014]
+    rfc_questions: [Q03, Q06]
+  REQ-09:
+    title: "Смена транспорта"
+    phase: "Перенос"
+    origin: P
+    needs: [R06.1, R06.2, R06.3, R08.2]
+    scenarios: [I2, I3]
+    related_outcomes: [EI-007]
+    check_against: []
+    rfc_questions: [Q06]
+  REQ-10:
+    title: "Допуск конфигурации"
+    phase: "До запуска"
+    origin: P
+    needs: [R04.3, R10.1, R10.3]
+    scenarios: [I2, I3]
+    related_outcomes: [EI-004, EI-006]
+    check_against: [ADR-038, SPEC-015]
+    rfc_questions: [Q03]
+  REQ-11:
+    title: "Свойства устройства"
+    phase: "До запуска"
+    origin: P
+    needs: [R03.3, R06.4, R10.3]
+    scenarios: [I2, I3]
+    related_outcomes: [EI-006]
+    check_against: [SPEC-004, SPEC-014]
+    rfc_questions: [Q04]
+  REQ-12:
+    title: "Требования отдельного экрана"
+    phase: "До запуска экрана"
+    origin: D
+    needs: [R03.3, R04.3, R05.2, R06.4]
+    scenarios: [I2, I4]
+    related_outcomes: [EI-006]
+    check_against: [SPEC-004]
+    rfc_questions: [Q04]
+  REQ-13:
+    title: "Пригодность памяти"
+    phase: "До запуска"
+    origin: P
+    needs: [R04.2, R05.3, R07.3, R10.3]
+    scenarios: [I3, I4]
+    related_outcomes: [EI-004, EI-006]
+    check_against: [SPEC-015]
+    rfc_questions: [Q06]
+  REQ-14:
+    title: "Стоимость и профиль"
+    phase: "От сборки до остановки"
+    origin: P
+    needs: [R04.2, R07.3, R10.3]
+    scenarios: [I2, I3, I4]
+    related_outcomes: [EI-004, EI-006]
+    check_against: [SPEC-013, SPEC-015]
+    rfc_questions: [Q06]
+  REQ-15:
+    title: "Ресурсы приложения"
+    phase: "До запуска"
+    origin: C
+    needs: [R05.1, R10.3]
+    scenarios: [I2, I3]
+    related_outcomes: [EI-004]
+    check_against: [SPEC-005, ADR-023]
+    rfc_questions: [Q03]
+  REQ-16:
+    title: "Частичный запуск"
+    phase: "Активация"
+    origin: D
+    needs: [R05.3, R09.2, R10.2]
+    scenarios: [I3, I4, I7]
+    related_outcomes: [EI-004]
+    check_against: [SPEC-015]
+    rfc_questions: [Q01, Q02]
+  REQ-17:
+    title: "Шаг во внешнем цикле"
+    phase: "Работа"
+    origin: P
+    needs: [R05.3, R09.1, R10.2]
+    scenarios: [I2, I3, I4, I7]
+    related_outcomes: [EI-004]
+    check_against: [SPEC-009, SPEC-015]
+    rfc_questions: [Q01]
+  REQ-18:
+    title: "Пробуждение без потери фактов"
+    phase: "Ожидание"
+    origin: C
+    needs: [R05.3, R09.1, R09.3]
+    scenarios: [I3, I4, I7]
+    related_outcomes: [EI-004]
+    check_against: [ADR-038, SPEC-009]
+    rfc_questions: [Q01]
+  REQ-19:
+    title: "Контакт с показанным экраном"
+    phase: "Ввод"
+    origin: C
+    needs: [R03.2, R05.2, R09.3]
+    scenarios: [I2, I4, I7]
+    related_outcomes: [EI-004, EI-006]
+    check_against: [SPEC-009, SPEC-011]
+    rfc_questions: [Q03]
+  REQ-20:
+    title: "Публикация и повтор"
+    phase: "Кадр"
+    origin: C
+    needs: [R01.3, R04.3, R05.3]
+    scenarios: [I2, I3, I7]
+    related_outcomes: [EI-004]
+    check_against: [ADR-011, ADR-012, SPEC-009]
+    rfc_questions: [Q01]
+  REQ-21:
+    title: "Передача ответственности"
+    phase: "Вывод"
+    origin: C
+    needs: [R05.3, R06.3, R09.3]
+    scenarios: [I3, I4, I7]
+    related_outcomes: [EI-002, EI-004, EI-007]
+    check_against: [ADR-010, SPEC-014]
+    rfc_questions: [Q01, Q06]
+  REQ-22:
+    title: "Диагностика и решение продукта"
+    phase: "Любая фаза"
+    origin: D
+    needs: [R04.3, R05.3, R10.3]
+    scenarios: [I3, I4, I7]
+    related_outcomes: [EI-004, EI-005]
+    check_against: [ADR-015, SPEC-003]
+    rfc_questions: [Q01]
+  REQ-23:
+    title: "Закрытие сессии"
+    phase: "Остановка"
+    origin: C
+    needs: [R05.3, R09.2, R10.2]
+    scenarios: [I3, I4, I7]
+    related_outcomes: [EI-004]
+    check_against: [SPEC-015]
+    rfc_questions: [Q02]
+  REQ-24:
+    title: "Последний доступ к памяти"
+    phase: "Остановка"
+    origin: D
+    needs: [R05.3, R06.3, R09.2, R10.2]
+    scenarios: [I3, I4, I7]
+    related_outcomes: [EI-002, EI-004, EI-007]
+    check_against: [SPEC-014, SPEC-015]
+    rfc_questions: [Q02, Q06]
+  REQ-25:
+    title: "Сохранность общего сервиса"
+    phase: "Остановка"
+    origin: P
+    needs: [R05.3, R10.2]
+    scenarios: [I3, I4]
+    related_outcomes: [EI-004]
+    check_against: [SPEC-015]
+    rfc_questions: [Q02]
+  REQ-26:
+    title: "Управляемый прогон"
+    phase: "Тестирование"
+    origin: P
+    needs: [R02.3, R03.4, R09.1, R09.2, R09.3]
+    scenarios: [I7]
+    related_outcomes: [EI-002, EI-004, EI-006]
+    check_against: []
+    rfc_questions: [Q03]
+  REQ-27:
+    title: "Сравнение с целью"
+    phase: "Тестирование"
+    origin: P
+    needs: [R01.3, R03.4, R09.4]
+    scenarios: [I7]
+    related_outcomes: [EI-004, EI-006]
+    check_against: []
+    rfc_questions: [Q05]
+  REQ-28:
+    title: "Инструкции для двух аудиторий"
+    phase: "Передача интеграции"
+    origin: P
+    needs: [R02.2, R05.4, R08.3]
+    scenarios: [I1, I2, I3]
+    related_outcomes: [EI-005]
+    check_against: []
+    rfc_questions: [Q05]
+  REQ-29:
+    title: "Воспроизводимая конфигурация"
+    phase: "Выпуск"
+    origin: P
+    needs: [R04.1, R07.2, R08.3, R10.1]
+    scenarios: [I2, I3]
+    related_outcomes: [EI-005, EI-006]
+    check_against: []
+    rfc_questions: [Q05]
+  REQ-30:
+    title: "Границы поддержки"
+    phase: "Обновление"
+    origin: P
+    needs: [R01.2, R03.3, R04.4, R06.4, R07.4, R08.3, R10.4]
+    scenarios: [I2, I3]
+    related_outcomes: [EI-005, EI-006, EI-008]
+    check_against: []
+    rfc_questions: [Q05, Q06]
+  REQ-31:
+    title: "Самостоятельный выпуск"
+    phase: "Сопровождение"
+    origin: P
+    needs: [R01.1, R01.4, R05.4, R08.1]
+    scenarios: [I2, I3]
+    related_outcomes: [EI-005, EI-008]
+    check_against: []
+    rfc_questions: [Q05]
+  REQ-32:
+    title: "Смена сопровождающего"
+    phase: "Сопровождение"
+    origin: P
+    needs: [R04.4, R08.3, R08.4]
+    scenarios: [I2, I3]
+    related_outcomes: [EI-008]
+    check_against: []
+    rfc_questions: [Q05]

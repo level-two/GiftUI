@@ -1,0 +1,420 @@
+--- a/docs/rfcs/rfc-013-external-application-and-backend-integration.md
++++ b/docs/rfcs/rfc-013-external-application-and-backend-integration.md
+@@ -13,6 +13,7 @@
+   - RFC-003
+   - RFC-005
+   - RFC-014
++  - RFC-015
+   - RFC-002
+   - RFC-008
+   - RFC-009
+@@ -37,6 +38,7 @@
+   - ADR-023
+   - ADR-038
+   - ADR-039
++  - ADR-040
+   - ADR-041
+ related_specs:
+   - SPEC-002
+@@ -142,6 +144,20 @@
+ continues to govern I4-AC-001–009, 012 and 013. I4-AC-010/011 were transferred.
+ EI-006–008 remain accepted design outcomes with separate delivery allocation.
+ 
++### Independent review amendment — 2026-12-21
++
++[CP6](../reviews/rfc-013/checkpoint-6/README.md) reviewed the CP5 draft
++(blob `6175fa4da783f868e1ec2ee4aa2ec2917595297e`).
++The direct offer and three coordination responsibilities remain. The first
++draft assumed a reusable application could keep identical storage limits,
++that a recording target was sufficient to replay input, and that the ordinary
++retry path covered the first frame. The limits of the two model schemas,
++presentation eligibility rules and active-only opportunities contradict those
++assumptions. This revision separates substitution from qualification, identifies
++the owner of a scoped session, and proposes explicit first-offer, control,
++failure and test-target rules. The affected decisions remain [Q01–Q04](#owner-decisions-needed-before-approval).
++All owner changes below are proposals. Existing ADRs and Specs still govern.
++
+ ## Scope and Decision Boundary
+ 
+ Review the Host from first screen through component substitution, target validation, release and maintenance. These activities share one architectural dependency: the configured assembly must identify its components, their responsibilities and the configuration for which a claim holds. Lifecycle and ownership are part of that contract. Shutdown during an outstanding transfer exercises one edge case of the porter's contract.
+@@ -152,11 +168,10 @@
+ 
+ These obligations apply to client applications and integrations within the
+ supported contracts, profiles and validated resource limits. Host and integration
+-infrastructure must be reusable when the client application changes. Validation
+-therefore tests application substitution rather than requiring a particular
+-named example. EI identifiers retain traceability to the accepted Proposal;
+-its historical named cases remain source evidence, not the definition of this
+-substitution check.
++infrastructure must be reusable when the client application changes.
++Test that general property by substitution. For delivery also collect the
++[named reference evidence](#reference-applications-and-driver-evidence)
++required by the accepted Proposal and applicable iteration criteria.
+ Here, an **external client application** is built in a separately named package
+ using public products, without privileged package access, copied framework
+ sources or a dependency on reference-application bootstrap code.
+@@ -215,7 +230,7 @@
+ | C03 | Profile and resource owners → assembly | Match requirements to supplied backing and evidence. Keep ownership and last access explicit. | Q03, Q06 |
+ | C04 | Providers → GiftUICapabilities → clients | Resolve the stack once. Check each screen against the frozen result and its admitted workload. | Q04 |
+ | C05 | Startup → product | Activate once. Track partial effects even on the failing call and settle them before returning failure. | Q01–02 |
+-| C06 | Source → Execution → platform | Preserve admitted facts in order and notify one bound requester. Preserve first-fact timing under coalescing. | Q01, Q03 |
++| C06 | Source → Execution → platform | Preserve SPEC-009 category and within-category order. Notify one bound requester. Preserve first-fact timing under coalescing. | Q01, Q03 |
+ | C07 | Environment → session → runtime | Check session, phase, reentry and time before acknowledging work. Finalize the admitted portion once. | Q01 |
+ | C08 | Target and input → Execution | Carry eligibility at observation through submission and seal. Cancel an ambiguous sequence. | Q03 |
+ | C09 | Execution → endpoint → execution owner | Offer once within the borrow. Preserve mutation, publication and transfer as distinct facts. | Q01–02 |
+@@ -238,7 +253,7 @@
+    and admits a workload. Startup records provisional registrations before
+    foreign calls. The target establishes eligibility for the first screen.
+ 2. A touch and a sensor update arrive before the next permitted opportunity.
+-   The binding preserves both admissions, their order and the oldest deadline.
++   The binding preserves both observations and the first-fact deadline.
+    A single wake suffices. A sensor update after seal waits for another step.
+ 3. Runtime applies the selected facts and publishes. If the endpoint has no
+    capacity, the body stays uncalled. The next permitted attempt derives the
+@@ -466,6 +481,33 @@
+ the real required inputs at each constructor, then independently test
+ installation, rollback and retirement. An acyclic graph cannot prove that
+ the correct requester survived through the last callback.
++
++### Application roles and session lifetime
++
++Q03 distinguishes the current SPEC-015 family from a proposed generalization.
++Its eighteen construction records and prescribed activation sequence still
++apply. A product supplies genuine application operations through the parts it
++owns. The shared coordinator calls the admitted capabilities of that profile.
++It never infers an application's identity or acquisition behavior from the
++number of actions. A composition missing a required owner fails validation.
++
++For a local screen with no acquisition source, prefer an explicit finite
++application profile whose declared roles and activation plan omit source
++delivery and its cleanup together. This requires ADR-038/SPEC-015 review
++before use. Until then reject an unsupported shape. A dummy Analyzer source
++or a silently skipped required role would hide a missing contract. The two
++reference applications alone cannot demonstrate that generalization.
++
++The **backing owner** encloses the lifetime of a scoped instance. A firmware
++loop may advance it many times within that scope. A callback signals through
++a valid binding and never saves the borrowed instance for a later tick.
++Every exit, including partial start, retires dependent access before the scope
++ends. An event loop that must return to its caller between independent ticks
++needs a qualified owning composition or a separately proven enclosing owner
++scope. A factory cannot turn a scoped value into an escaping handle.
++Preserve [ADR-039](../adrs/adr-039-scoped-storage-ownership.md) restricted
++factories and the compiler-checked dependence required by SPEC-015. Reject
++escape, overlapping access and early destruction in the consumer checks.
+ 
+ ### Drive and retire a session
+ 
+@@ -529,7 +571,24 @@
+ | No runnable UI work | Idle or earliest permitted opportunity and applicable service deadline | Arm the wait without losing a concurrent signal. Reconsider an earlier deadline even when its wake coalesces. |
+ | Ready | One finalized opportunity with the owning outcome | Seal once. Work arriving after seal belongs to the next portion. Retain pacing and retry state. |
+ | Device service outstanding, possibly alongside UI work | Independent executor, completion signal or next poll time and relevant failure | Service the device even without new UI input. No frame solely to retire a buffer. |
+-| Stop requested from a callback | Deferred intent in the containing environment | Close new delivery at the serialized boundary before the next admission, finish mandatory work and enter synchronous teardown there. A nested call cannot report completed stop. |
++| Stop requested from a callback | The environment latches one control request and ensures its owner can run even if the UI is idle | Serialize with admission. Finish mandatory work and retire at the first safe boundary. A nested call cannot report completed stop. |
++
++The pointer prefix is checked at seal. On successful seal, apply state
++changes, then completion facts, then semantic actions, preserving order within
++each category. Revalidate each action at dispatch. A touch sampled before a
++state update can therefore lose eligibility in the same step. Keep a valid
++suffix for the next opportunity under SPEC-009.
++
++**Proposed stop rule (Q01/Q02).** The platform binding schedules control
++service independently of successful UI admission. It may signal the same
++executor without adding a second runtime reason set. On taking the request,
++the session owner closes delivery before starting any further ordinary work.
++Check the latch after each foreign activation call and before enabling input,
++starting acquisition or publishing active status. If stop wins during startup,
++unwind the recorded partial effects. Preserve an actual primary failure.
++For stop alone, propose a distinct stopped-before-active outcome for owner
++review. For the public boundary, propose rejecting a direct nested stop with
++an explicit reentry outcome. The current inner teardown returns no such value. Latching a request never waits for the current callback.
+ 
+ For the Analyzer profile, suppose a dirty wake at 0 ms is followed by the
+ first accepted fact at 1 ms. With origin 0, a 250 ms minimum interval and
+@@ -553,7 +612,7 @@
+ 
+ | Observable point | Authority | Safe interpretation |
+ | --- | --- | --- |
+-| Before the body | Endpoint | Backpressure permits a later attempt and consumes no refusal budget. A retryable refusal counts under the owner limit. |
++| Before the body in an active session | Endpoint | Backpressure permits a later attempt and consumes no refusal budget. A retryable refusal counts under the owner limit. First-offer handling during activation is considered separately below. |
+ | Production before irreversible transfer | Producer and endpoint | Map the exact failure under SPEC-009. Preserve prior mutation and publication. Reclaim only what is safe to release. |
+ | Transfer during submission | Backend or display adapter | A prefix can transfer responsibility even on the first failing call. Retain that fact through finalization. |
+ | Accepted work | Runtime owns logical commitment, Backend owns lower-layer progress | Service health separately. Distinguish the last read of each payload from physical visibility and eligibility for dependent input. |
+@@ -566,11 +625,17 @@
+ exact producer error, runtime-scoped `.safetyNotProven` and quiescence if
+ incomplete. The proposed reconciliation applies ordinary pair validation
+ until a trusted backend observation establishes transfer for **this offer**.
+-Then preserve acceptance and the separate failure, complete the mandatory
+-safe termination once, and forbid replay. Without such evidence a false
+-acceptance remains a contract violation. Review how to convey that observation
+-and the resulting routing state with both owners before selecting a public
+-projection. The recording path alone cannot settle physical behavior.
++This exception concerns incomplete bodies only. A complete, valid offer can
++be accepted with zero damage and no payload. An incomplete body with a
++spurious acceptance and no transfer remains a violation.
++
++Once acceptance is established, [ADR-010](../adrs/adr-010-synchronous-one-shot-frame-handoff.md#decision)
++and [SPEC-009](../specs/spec-009-execution-cycle-and-frame-handoff.md#candidate-frame-and-handoff)
++already require one atomic logical frame and Interaction commit under the
++reserved revision. An unsafe outcome prevents further normal work. Retire
++routing during quiescence after mandatory resolution. Never discard an
++accepted candidate or enable input solely because it committed. Q01 concerns
++evidence of transfer, the failure carrier and the single policy route.
+ 
+ A typed endpoint wrapper may observe operations synchronously or mediate a
+ specific supplier restriction. Its absence, disabled logging or a full trace
+@@ -580,6 +645,26 @@
+ the whole call misses surface revocation between tiles. That case needs an
+ authority held through all writes or arbitration at the irreversible boundary.
+ See the [scenario comparison](../reviews/rfc-013/checkpoint-4/frame-handoff.md).
++
++### First offer during activation
++
++Backpressure in the active session preserves intent for a later opportunity.
++During activation, [SPEC-015](../specs/spec-015-host-configuration.md#activation)
++requires a first presentation before input eligibility, while ordinary
++opportunities require an active instance. Waiting on the same blocked loop
++can prevent readiness forever. Q01/Q02 propose a synchronous startup contract.
++
++* Require the binding to establish first-offer readiness or report unavailability
++  before dependent activation. Do not retain a borrowed producer while waiting.
++* If the first reservation is nevertheless busy or refuses, preserve the
++  exact result without invoking the body. Apply mandatory owner effects,
++  unwind the startup attempt and return its cause. Propose a single activation
++  route for this case, subject to owner review of SPEC-009/015 pacing and
++  policy precedence. No active-session retry runs on a failed instance.
++* A product may prepare a fresh session once ready. Supporting continuation
++  on the same instance would require a separately defined startup phase,
++  progress source, bound, cancellation and ownership protocol. No such
++  continuation is assumed by this proposal.
+ 
+ ### Failed-start cleanup ownership and failure delivery
+ 
+@@ -609,6 +694,12 @@
+ same no-access-to-Host-or-session-loans proof as normal teardown; borrowed service usability and
+ presentation authority are checked separately.
+ 
++Close the application delivery path before stopping a source that may
++synchronously publish a final state. A teardown-only notification must
++neither enqueue new UI work nor trigger ordinary admission-failure policy.
++Keep any independent completion path alive until loan retirement. Exercise
++this ordering during both failed activation and explicit stop.
++
+ The alternative two-phase extension would need to return the primary failure
+ **and** a bounded, lifetime-dependent cleanup obligation to the product, retain
+ partial session/backing until completion, identify who drives progress, and
+@@ -654,6 +745,18 @@
+ | F-06b terminal refusal / required presentation loss | SPEC-009/015 | Preserve existing semantics | Clear pending intent; retain semantic publication and prior committed routing; abort candidate if allocated | None for refusal; required facility loss may occur before any offer/candidate | Quiesce affected presentation/input; required-facility loss makes no endpoint call. Third retryable refusal/nonretryable refusal is terminal; no success reinterpretation or retry past limit |
+ | F-06c post-acceptance device fault | SPEC-014 health, SPEC-009 handoff, SPEC-015 backendOperationalFailure | Effects remain | Committed logical state not rolled back | Accepted despite later fault | Complete one-shot drain/health update and prescribed quiescence; no late refusal or duplicate work. Physical completion and buffer retirement remain separate |
+ 
++**F-06 extension for owner review.** Distinguish F-06c (device fault)
++from an incomplete producer after responsibility transferred. In the latter
++case retain the producer error and mandatory runtime safety effects. If a
++transport failure was already recorded for the frame, preserve evidence of
++both causes without counting the drained frame twice. Prevent another normal
++cycle. Respect an explicit no-policy rule first. Otherwise propose one
++`safetyNotProven` route for this combined case after completing the applicable
++drain, health, input and containment obligations. The earlier contained
++device fault cannot authorize continued work. SPEC-014/015 and RFC-005
++owners must reconcile the escalation, bounded cause storage and route before
++approval. Check each failure alone and both in sequence with logging disabled.
++
+ Dirty state can predate an opportunity. If a partially applied/rejected action
+ leaves the model dirty, a later recovery opportunity with no new mutation may
+ still fail during layout. It preserves that existing dirty state and permitted
+@@ -839,24 +942,41 @@
+ Propose the following change to the input of [SPEC-015 construction](../specs/spec-015-host-configuration.md#construction-and-validation)
+ under Q04. Preserve its order and first-failure precedence.
+ 
+-1. The authorized platform owner supplies any required probe result with
++1. Before validation the platform owner exposes a bounded preparation
++   observation keyed to configuration and binding. A pending probe, failure
++   or completed observation can be read by the product and tools without
++   fabricating a Host report. Reject a late result for an expired binding.
++   The authorized platform owner supplies any required probe result with
+    binding identity and validity. It owns provisional cleanup. Missing
+    mandatory facts prevent dependent activation. The pure validator performs
+    no probe, foreign callback or live construction.
+ 2. Validate the graph, selected profile and storage audit, exact text
+-   resources and complete workload. At stage 5 consume exactly four
+-   contributions and resolve once. The existing required raster gate
+-   retains all five operation bits.
++   resources and complete mandatory workload. In the proposed extension
++   below, also check optional screen alternatives independently against
++   provisioned limits. Each provider declares only paths it can realize.
++   At stage 5 consume exactly four contributions and resolve once. The
++   existing required raster gate retains all five operation bits.
+ 3. At stage 6 compare the result against independently supplied factory
+    constraints on extent, format, layout, limits, submission lifetime,
+    handoff, text realization and health ownership. Preserve exact equality
+-   for the selected projection. Copying the resolver result into both sides
+-   would make a mismatch undetectable. Complete action/model, input/wake
++   for the selected projection. Independently validate the endpoint's region
++   capacity, stroke workspace and work limits, including facts absent from
++   the effective value. A mismatch fails without another resolution.
++   Copying the result into both sides hides mismatches. Complete action/model, input/wake
+    and policy checks before constructing live owners.
+ 4. Before dependent use confirm the constructed binding still denotes the
+    probed device and the actual shared health owner. A reopen that invalidates
+    the proof requires retirement and fresh validation even if all descriptor
+    values match. This construction check performs no second resolution.
++
++For example, a full-surface realization needing up to 240 damaged rows in
++one payload cannot use a target capped at 16 regions per payload. Where the
++current contribution vocabulary can express that exclusion, the responsible
++provider omits the infeasible realization before preference selection. A
++separately valid tiled path can then win. Where a restriction cannot be
++expressed, reject the incompatible selection at stage 6. Q04 asks the owners
++to review how to encode such restrictions without a second resolver or a
++Host-local ranking policy. Recheck with only the infeasible full-surface path.
+ 
+ An alternative keeps the effective input type and lets the capability owner
+ produce a restricted expected projection from independent facts. This preserves
+@@ -886,6 +1006,17 @@
+ once after valid selection. If an admitted initial root actually fails during
+ activation, SPEC-015's failed-activation cleanup/fresh-Host rule applies instead;
+ never call activate again on that failed instance.
++
++The existing SPEC-015 workload is a single mandatory manifest. Including
++every optional screen in it would let one expensive fallback reject the
++entire Host. Q04 proposes a bounded set of separately checked descriptors.
++Stage 4 rejects a deficient mandatory manifest. For an optional variant,
++retain its eligibility or precise local rejection against the existing
++provision. The capability owner then evaluates screen requirements against
++the resolved result. Admit only a choice that passed both checks. Do not
++execute a body, resize pools, or add structural capacity to the capability
++vocabulary. Test all declaration orders of A, B and C. This extension
++requires owner review and does not change current required preset validation.
+ 
+ Test a negative fallback as well. If B's redraw needs one extra operation
+ or a different raster realization, reject B even when redraw is permitted.
+@@ -932,6 +1063,14 @@
+ 
+ Bounded progress matters to an application that shares its scheduler with the UI. Review whether an update can yield while presentation is pending and whether a completion can wake the scheduler. Trace-based tests can demonstrate these behaviors. Update duration, transfer throughput and bridge overhead are useful future measurements. Selecting benchmarks and setting numerical targets belongs to optimization work once workloads and instrumentation are available.
+ 
++The optimization work above leaves the existing [iteration gates](../iterations/iteration-004-backend-and-application-integration.md#success-criteria-and-validation)
++intact. Qualify the reusable counter under I4-AC-013 before dependent
++Analyzer adoption. Under I4-AC-012 the final Analyzer must sustain at least
++30 continuous seconds at 80 events/s with a four-FPS target cadence, without
++loss, reordering, duplicates, stale facts or capacity rejection. Retain the
++SPEC-001 timing, coalescing, state and frame checks. Device claims require
++the actual connected Pi and nRF artifacts.
++
+ ## Memory / Binary Size
+ 
+ Expose the owner, region, declared capacity and lifetime of storage where known. A borrowed reference identifies its originating reservation. An opaque driver may declare its private cost unknown. For example, a 240 × 320 tightly packed RGB565 frame occupies 150 KiB by construction. This is a property of that buffer configuration; whole-application RAM depends on additional reservations and lifetimes.
+@@ -947,6 +1086,16 @@
+ Driver-private cost may be unknown for generic bring-up; unknown allocation
+ behavior cannot establish strict Static zero-heap or target fit (Q06).
+ 
++Apply [ADR-040](../adrs/adr-040-counter-physical-sram-budget.md#decision)
++only to its specific finite P08 counter. Its 262,144-byte SRAM allowance
++does not transfer to a new external Counter or Analyzer. Preserve the normal
++196,608-byte aggregate ceiling where applicable. Requalify each newly linked
++image with complete main and interrupt paths, guards, alignment and all
++other RAM counted once. Under [ADR-041](../adrs/adr-041-native-static-typed-model-backing.md)
++charge Native Static typed backing setup, failed construction and destruction,
++preserving the caller's ownership ledger across repeated attempts where the
++same backing persists.
++
+ ## Alternatives
+ 
+ | Choice                                             | Why consider it                                                                                                                           | Trade-off and discriminator                                                                                                                     |
+@@ -999,15 +1148,45 @@
+ 
+ | Workload | Checks and evidence |
+ | --- | --- |
+-| Application substitution and external adapter integration (EI-001–003) | Build and run two independently named client applications through the same public integration on all four target configurations. The replacement changes presentation and behavior using existing supported features and configured resource limits. Audit the diff for application-only changes and documented assembly inputs. A recording adapter checks each application against its own expected state and pixels. Count setup actions/files against a matched control. |
++| Application substitution and external adapter integration (EI-001–003) | Build and run two independently named client applications through the same public integration on all four target configurations. Change only application code and documented assembly inputs. The runner checks application-visible state and actions through supported observations. The recording adapter captures submitted pixels and buffer release. Equal pixels alone cannot prove state equivalence. Count setup actions and files against a matched control. |
+ | Lifecycle preservation across application substitution (EI-004) | Inject startup failure after partial acquisition, submission refusal, delayed completion, frame abort and stop during DMA. Check storage release, callback quiescence and subsequent use of the shared bus. Exercise external and platform-driven execution. Qualify both application entry points. |
+ | Usability and release reconstruction (EI-005–006) | Have another developer follow each guide, replay pause/resume with scripted input and test clock, capture at fixed logical times and locate the first device divergence. Apply a peripheral override and update one dependency. Compare profiles, capabilities, cost and support claims. |
+ | Transport reuse and handover (EI-007–008) | Send the same region via two transports using unchanged adapter and view sources. Record wiring, declared copy behavior and completion. Give an independent maintainer the package, release authority and checks. Have a separately built client application adopt the resulting version. A local release rehearsal is sufficient. |
+-| Configured Host obligations | Run the two-adapter capability fixture before and after probe; reject the required-scroll screen, admit optional redraw and continue an independent screen on the same Host. Test external pointer revision races/cancellation and mismatched application resource identities. Check a declared buffer size, a borrowed alias and an unknown driver reservation. Reproduce component versions and board revision from a clean checkout. |
++| Configured Host obligations | Keep the controller fixed and build a fresh assembly per adapter. Compare pending and completed probe observations with the configuration tool. On the region-only assembly reject required scroll, admit permitted redraw when it fits and keep an independent screen eligible. Test pointer races and cancellation, resource identity, a borrowed alias and unknown driver cost. Reproduce component versions and board revision from a clean checkout. |
+ 
+ Label results by source revision, compiler, flags and configuration. Record host rehearsal, target compilation and connected-device observations separately. Capture logical ordering under deterministic replay and label physical observations with their device configuration. These are planned checks. No qualifying runs for this revision are supplied.
+ 
++### Reference applications and driver evidence
++
++General substitution and delivery have distinct oracles. These checks retain
++[Proposal outcomes](../proposals/proposal-007-external-application-integration.md#success-criteria)
++and [iteration sequencing](../iterations/iteration-004-backend-and-application-integration.md#delivery-order-and-gates).
++
++| Claim | Required observation |
++| --- | --- |
++| EI-001/002/004 | Start with the external Counter/status package, including changing text, typed actions, a disabled Button and small Canvas. Substitute only the external recording display adapter, retaining the endpoint implementation. Revalidate capabilities and reservations in a fresh session. Then exercise actual Analyzer entry points with runtime-derived graphs for both applications on all four configurations. Audit source and build dependencies for removal of duplicate framework assembly. Keep application-specific domain services. |
++| EI-006 | Build Analyzer from a clean checkout with a vendor preset and independent adapter. Run defaults and one documented peripheral override. Reproduce the trace off-board, then change one dependency and reassess evidence. Delivery allocation remains separate. |
++| Foreign driver | Connect a real, already opened foreign-language driver through the public path. Exercise an admitted layout with padded rows or translate from it at the bridge. Compare row contents and sentinel bytes. Record copies, allocations, handle authority and completion context. Reject a hidden reopen or destruction of the caller's handle. |
++| EI-007 | Run the same region through two compatible transports with unchanged adapter and portable code. Disable or instrument the first transport during the second run. Any access to the first transport fails the substitution check. Two same-language transports alone cannot prove the foreign bridge. |
++
+ ### Deterministic replay across bindings
++
++**Q03 needs a test-surface authority.** A recording adapter proves submission
++and release. It cannot certify physical presentation. For off-board pointer
++replay propose a separate target-local test binding that identifies the
++modeled surface and signals eligibility for a specific committed revision.
++Record this as modeled evidence only. Keep the ordinary source, sequence,
++gate, seal and dispatch checks. The production physical gate accepts no
++synthetic proof. Review that distinction under ADR-033 and SPEC-009/014/015,
++including the first eligibility condition during activation. Until authorized,
++report only output evidence for a recording target lacking an eligible input
++binding. A desktop target with independently established physical eligibility
++is an alternative for interactive runs.
++
++Test successful byte submission and return of the buffer while eligibility
++is withheld. No action may fire. Then signal the matching modeled revision,
++admit one fresh sequence and advance the revision. Reject delayed phases
++from the older revision. Keep physical visibility unknown in the replay log.
+ 
+ Use the public assembly with the same application, workload and input
+ calibration. Bind a controlled clock, scripted observations, a recording
+@@ -1049,10 +1228,13 @@
+ ### What the substitution check proves
+ 
+ Pin the GiftUI revision, Host implementation, reusable adapters, toolchain,
+-profile and resource limits. Build and run the original application, then a
+-replacement with different application-owned presentation/state/behavior using
+-only already supported features. Use fresh sessions and each application's
+-documented assembly inputs; this is not runtime hot-swapping.
++runtime profile, target constraints and rules for deriving limits. Within
++those constraints regenerate each application's workload, exact limits,
++backing and storage audit through documented inputs. SPEC-015 requires zero
++model-capture banks for the finite Counter and one for Analyzer. A stale
++Counter manifest presented with Analyzer must fail before dependent work.
++Report an application-specific exception separately and demonstrate common
++fit where the comparison claims identical budgets. Use fresh sessions.
+ 
+ Record every changed source/build input. Passing requires no Core, Host-internal
+ or reusable-adapter modifications, no privileged package access, no copied
+@@ -1148,10 +1330,10 @@
+ 
+ | Register | Proposed resolution to review | Distinguishing evidence or judgement |
+ | --- | --- | --- |
+-| Q01 | Specify the observable outcome of [one opportunity](#opportunity-and-device-progress) and [post-transfer failure](#direct-frame-offer). Keep detected cause and mandatory effects through cleanup. | SPEC-009/014 owners compare the same failure before and after transfer and a false acceptance. RFC-005 checks F-01–06 without diagnostics. Decide the exact rejection for a nested stop. |
+-| Q02 | Confirm [cleanup-only access](#failed-start-cleanup-ownership-and-failure-delivery) for failed startup and synchronous return after the final access. | SPEC-015 clarifies terminal state versus cleanup. Qualify actual adapters under Q06, including queued callbacks and a blocked executor. |
+-| Q03 | Admit typed external composition with a live session binding, separate input and exact asset access. | RFC-002/003 review exports and constructor edges. Demonstrate that equal reports cannot redirect work and stale contacts cannot activate a new binding. |
+-| Q04 | Review [independent endpoint constraints](#independent-endpoint-validation) and per-screen workload admission. | RFC-006 and SPEC-015 owners check precedence, resolution count and same-description device replacement. Reject over-budget redraw without losing the independent screen. |
++| Q01 | Resolve first-offer refusal and combined device/producer failure with one policy owner. Specify the observable outcome of [one opportunity](#opportunity-and-device-progress) and [post-transfer failure](#direct-frame-offer). Keep detected cause and mandatory effects through cleanup. | SPEC-009/014 owners compare the same failure before and after transfer and a false acceptance. RFC-005 checks F-01–06 without diagnostics. Decide the exact rejection for a nested stop. |
++| Q02 | Ensure stop can progress from an idle callback or partial startup. Confirm [cleanup-only access](#failed-start-cleanup-ownership-and-failure-delivery) for failed startup and synchronous return after the final access. | SPEC-015 clarifies terminal state versus cleanup. Qualify actual adapters under Q06, including queued callbacks and a blocked executor. |
++| Q03 | Review scoped versus owning access, required profile roles, independent modeled eligibility, separate input and exact asset access. | RFC-002/003 review exports and constructor edges. Demonstrate that equal reports cannot redirect work and stale contacts cannot activate a new binding. |
++| Q04 | Separate optional variants from the mandatory manifest and expose probe progress. Review [independent endpoint constraints](#independent-endpoint-validation) and per-screen workload admission. | RFC-006 and SPEC-015 owners check precedence, resolution count and same-description device replacement. Reject over-budget redraw without losing the independent screen. |
+ 
+ Q05 keeps release assignments downstream. Q06 can reopen feasibility.
+ Q07 requires matched controls. Neither an unrun integration check nor a
+@@ -1196,7 +1378,7 @@
+ 
+ | Candidate | Alternatives / consequence | Affected contract owners after human acceptance |
+ | --- | --- | --- |
+-| Composition and public extension | Shared typed assembly and scoped bindings versus a minimal wrapper or fixed pipeline. Preserves product authority and requires graph and public access review | SPEC-002 dependency/public topology; SPEC-015 construction/validation; SPEC-005 asset binding/public access; SPEC-009/011 pointer provenance; SPEC-014 external adapter access; ADR-038 graph if changed |
++| Composition and public extension | Shared typed assembly and scoped bindings versus a minimal wrapper or fixed pipeline. Preserves product authority and requires graph and public access review | SPEC-002 dependency/public topology; SPEC-015 construction/validation; SPEC-005 asset binding/public access; SPEC-009/011 pointer provenance and ADR-033 test eligibility, SPEC-014 external adapter access, ADR-038 graph and ADR-039 scoped access |
+ | Session execution and retirement | Direct one-shot offer and bounded step. Synchronous retirement covers failed start. A two-phase alternative needs separate review. No finite stall guarantee | SPEC-009 opportunities/admission/handoff; SPEC-015 lifecycle; SPEC-014 post-transfer result and payload lifetime; SPEC-003 failures; SPEC-010/011/013 registration/action/runtime retirement |
+ | Effective capability publication | Independent endpoint constraints, one resolver and a bounded façade versus a restricted expected value. Check each fallback against validated limits | SPEC-004 resolver vocabulary/results; SPEC-015 probe/publication and access; SPEC-002 portable imports |
+ | Reservation and profile evidence publication | Build-time provenance plus bounded execution facts versus mandatory runtime metadata; exact configuration/support claims remain separate from technical compatibility | SPEC-015 assembly report and resource provenance; SPEC-013 storage audit; SPEC-014 payload capacity/lifetime; no new numerical consumer ceilings |
+@@ -1210,6 +1392,7 @@
+ 
+ ## References
+ 
++- [CP6 independent review and decision record](../reviews/rfc-013/checkpoint-6/README.md)
+ - [CP5 review and requirement index](../reviews/rfc-013/checkpoint-5/README.md) and [CP4 cases](../reviews/rfc-013/checkpoint-4/stress-tests.md)
+ - [Host validation and teardown](../specs/spec-015-host-configuration.md), [Execution](../specs/spec-009-execution-cycle-and-frame-handoff.md) and [Backend](../specs/spec-014-backend-integration.md)
+ - [Accepted PROPOSAL-007](../proposals/proposal-007-external-application-integration.md)

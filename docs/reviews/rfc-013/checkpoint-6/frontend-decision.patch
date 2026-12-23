@@ -1,0 +1,142 @@
+--- a/docs/rfcs/rfc-013-external-application-and-backend-integration.md
++++ b/docs/rfcs/rfc-013-external-application-and-backend-integration.md
+@@ -78,6 +78,10 @@
+ 
+ ## Summary
+ 
++Frontend and Backend are independent logical subsystems. Frontend owns UI
++derivation and publication. Backend realizes accepted output. Host coordinates
++the session using work signals and outcomes without tracking UI graph state.
++
+ A product chooses an application, a runtime profile, input, presentation and
+ platform bindings. A preset can make the same choices on its behalf. One
+ validated assembly creates a session with three coordination responsibilities
+@@ -183,9 +187,10 @@
+ (RFC blob `cb64970b7e7aae7be85977c04348bd4840fec0b6`), the maintainer chose
+ to defer UI graph construction to ordinary execution. This supersedes the
+ assumption that bringing up infrastructure also installs all UI observations.
+-The [Frontend assessment](../reviews/rfc-013/checkpoint-6/frontend.md) tests
+-a possible subsystem boundary. Its allocation and the initial subscription
+-protocol remain proposals. No accepted owner contract changes here.
++Following the [Frontend assessment](../reviews/rfc-013/checkpoint-6/frontend.md),
++the maintainer selected an independent [Frontend subsystem](#frontend-subsystem)
++for this design. The initial subscription protocol, failure mapping and
++public interfaces remain open. Existing ADRs and Specs still govern.
+ 
+ ## Scope and Decision Boundary
+ 
+@@ -476,7 +481,7 @@
+ The recommended boundary coordinates a session through existing semantic
+ owners; it does not prescribe CPU pixel production as a universal Host stage.
+ The runtime retains state, actions, layout, frame and publication authority.
+-The [Frontend option](#frontend-boundary-under-review) groups those
++The [Frontend subsystem](#frontend-subsystem) groups those
+ responsibilities for integration while leaving their semantic owners intact.
+ A presentation subsystem satisfies the one-shot endpoint contract and owns
+ its realization. For this delivery, that subsystem reuses the existing raster,
+@@ -484,8 +489,8 @@
+ stride and transport seams belong inside that raster family. This does not
+ promise a command backend or arbitrary component interchangeability.
+ 
+-The product composition root chooses a compatible runtime, presentation
+-subsystem, execution/input binding and resource provision. A preset chooses
++The product composition root binds a compatible Frontend and runtime profile,
++Backend, execution/input binding and resource provision. A preset chooses
+ these on its behalf and publishes permitted overrides. Host coordination
+ validates, activates and retires the delegated session; a preset is neither
+ a new runtime nor authority to initialize every supplied device. A concrete
+@@ -497,7 +502,8 @@
+ | Application/product | Portable view/model/action binding, workload, resources and session authority | Chooses preset or assembly, authorizes startup, can request orderly stop and rebuilds for replacement | Owns product navigation and lifecycle beyond the session |
+ | Preset/BSP | Defaults, wiring, allowed variants, shared-bus arbitration binding | Initializes only resources for which initialization authority is granted | Borrowing an initialized bus does not permit reset/deinitialization |
+ | Execution/input binding | Clock, normalized input, wake and serialized opportunities | Product loop or native runner drives it | Input routing authority is distinct from bus and display ownership |
+-| Presentation subsystem | Existing endpoint plus raster realization and admitted resource/configuration values | Composition chooses before activation | Consumes operations synchronously; only permitted lower-owned derived bytes survive |
++| Frontend | Declarative UI, state and actions, layout, semantic publication and ordered frame production | Composition binds an application and runtime profile before activation | Keeps UI graph state private. Offers frame work directly to the Backend through the runtime. |
++| Backend (presentation subsystem) | Existing endpoint plus raster realization and admitted resource/configuration values | Composition chooses before activation | Consumes operations synchronously; only permitted lower-owned derived bytes survive |
+ | Display adapter/transport | Device protocol, region contract, completion and transport | Adapter vendor supports transport constraints; product injects implementation | Bus lease does not grant presentation authority; stop retires only session accesses |
+ 
+ A display substitution preserves portable source but requires reconciliation
+@@ -515,12 +521,17 @@
+ installation, rollback and retirement. An acyclic graph cannot prove that
+ the correct requester survived through the last callback.
+ 
+-### Frontend boundary under review
+-
+-The [earlier discovery](../discovery/giftui-host-architecture-working-paper-v17.md#251-responsibilities-and-consumers)
+-groups the UI runtime with the Frontend. Test that boundary alongside the
+-Backend under Q01–03. Frontend would own the meaning of a UI step through
+-the existing semantic, observation, layout, interaction and runtime owners.
++### Frontend subsystem
++
++**Maintainer decision for RFC-013 · 2026-12-22.** Frontend is an independent
++logical subsystem alongside Backend, as outlined in [discovery §25.1](../discovery/giftui-host-architecture-working-paper-v17.md#251-responsibilities-and-consumers).
++It encompasses the declarative UI and UI runtime. The existing semantic,
++observation, layout, interaction and runtime owners retain their contracts.
++Frontend determines how to derive the first UI, update it and preserve or
++discard work on failure. Only Frontend needs to distinguish an absent UI
++graph from a published empty screen for those decisions.
++
++The runtime offers frame work directly to the selected Backend.
+ Backend continues to own endpoint admission, output progress and retirement
+ of accepted work. Execution preserves sealing, order and one-shot handoff.
+ Host owns session coordination. A concrete assembly can specialize all these
+@@ -534,13 +545,13 @@
+ | Resolve a failure | Exact cause and phase, mandatory effects, scope, permitted dispositions and progress including any transfer | Whether a prior complete root exists and how a candidate was discarded |
+ | Retire the session | Acquired obligations, finalization and proof of last access | Which UI nodes were materialized and which registrations became live |
+ 
+-A Host could pass through revision identities and exact failure context
++Host forwards required revision identities and exact failure context
+ without inspecting a graph or branching on `hasGraph`. Presence of a graph
+ cannot prove that input is eligible, that a frame transferred or that any
+ loan can be released. The target gate and Execution still check presentation
+ provenance. A test observer may inspect publication independently of Host
+ control. An adapter exposing only success or failure would lose the required
+-distinctions. Compare these options in the [scenario review](../reviews/rfc-013/checkpoint-6/frontend.md).
++distinctions. See the [scenario review](../reviews/rfc-013/checkpoint-6/frontend.md).
+ 
+ ### Application roles and session lifetime
+ 
+@@ -1054,7 +1065,7 @@
+ 
+ | Module | Responsibility | Dependency impact |
+ | --- | --- | --- |
+-| GiftUI and runtime | Portable declarations, state/action and frame semantics, including first publication | Portable views depend only on GiftUI. Grouping UI owners behind a Frontend boundary remains under review. |
++| Frontend (GiftUI and UI runtime) | Portable declarations, state, actions, layout, publication and frame production | Portable views depend only on GiftUI. Host consumes work and outcomes without inspecting UI storage. |
+ | Host composition | Select and validate components, drive lifecycle, expose the configured stack | Depends on component contracts. Core has no dependency on board presets. |
+ | Platform services and BSP | Clock, scheduler wakeup, wiring and arbitration | Existing firmware may supply services and retain hardware authority. |
+ | Input binding and target gate | Normalize source observations, establish presentation eligibility and retire sequences | Replace independently of the display transport. Execution checks provenance and the runtime dispatches actions. |
+@@ -1318,7 +1329,7 @@
+ | Preset factories or explicit typed assembly        | Factories simplify known boards. Explicit assembly fits product-owned firmware.                                                           | Compare both using the same application-substitution scenario and adapter. Prefer shared lifecycle machinery if it keeps setup smaller and supports component replacement. |
+ | Host runner or application-driven service | A runner simplifies desktop integration. Firmware retains scheduler authority. | Both use the same activation, runtime and teardown. Check responsiveness during transfers. |
+ | Build UI at startup, in ordinary execution or through a separate mount | Eager construction exposes UI failures earlier. Ordinary execution reuses derivation. A separate mount could enable independent replacement. | Choose ordinary execution. Require a concrete replacement or prewarming need before adding another lifecycle. |
+-| Host tracks graph presence or consumes owner outcomes | A flag exposes first construction but duplicates publication state. Scoped outcomes preserve the actual reason to act. | Test first failure, a published empty screen and publication without display. Keep the subsystem allocation open pending owner review. |
++| Host tracks graph presence or consumes owner outcomes | A flag exposes first construction but duplicates publication state. Scoped outcomes preserve the actual reason to act. | Test first failure, a published empty screen and publication without display. Use Frontend outcomes. Reject a Host graph-presence flag. |
+ | Explicit synchronous start or authorized first service (earlier option B) | Direct start separates setup cost and failure from scheduling. B needs fewer calls if registration itself grants authority and guarantees the first turn. | Prefer explicit start for controlled bring-up. B is equivalent if its authorized turn returns before any opportunity. An early poll of a dormant registration distinguishes the two. |
+ | Separate requestStart followed by service (option A) | An already registered owner may need a later grant from a different context. | First test posting start to the existing owner. A new request adds pending state, cancellation, stale-grant handling and observable completion. It gives no bound on activation cost. |
+ | Resumable activation | Could let one executor progress a mandatory prerequisite during startup. | Reconsider only if preparation outside activation cannot satisfy that dependency. Specify continuation storage, wake, cancellation, progress and partial cleanup first. |
+@@ -1561,7 +1572,7 @@
+ | --- | --- | --- |
+ | Q01 | Reconcile [first work after activation](#first-frame-after-startup) with snapshot delivery, the first seal and the no-root failure route. Preserve [post-transfer evidence](#direct-frame-offer) and select one disposition for combined device and producer faults. | SPEC-001/009/010/013/014/015 owners check initial state, active-only execution, first routing, false acceptance and both error orders. RFC-005 checks F-01–06 without diagnostics. |
+ | Q02 | Confirm [service delivery](#opportunity-and-device-progress), [controlled startup](#startup-authority-and-service) and [cleanup-only access](#failed-start-cleanup-ownership-and-failure-delivery). Decide cancellation before active and nested entry outcomes. | SPEC-015 and ADR-038/039 review authority and lifetime. Qualify actual adapters under Q06, including queued callbacks and blocked executors. |
+-| Q03 | Test the [Frontend boundary](#frontend-boundary-under-review) for graph-independent Host control. Review scoped versus owning access, required roles, modeled eligibility, separate input and exact asset access. | RFC-002/003 review exports and constructor edges. Demonstrate that equal reports cannot redirect work and stale contacts cannot activate a new binding. |
++| Q03 | Specify the minimal work and outcome contracts for the selected [Frontend subsystem](#frontend-subsystem). Review scoped versus owning access, required roles, modeled eligibility, separate input and exact asset access. | RFC-002/003 review exports and constructor edges. Demonstrate that equal reports cannot redirect work and stale contacts cannot activate a new binding. |
+ | Q04 | Separate optional variants from the mandatory manifest and expose probe progress. Review [independent endpoint constraints](#independent-endpoint-validation) and per-screen workload admission. | RFC-006 and SPEC-015 owners check precedence, resolution count and same-description device replacement. Reject over-budget redraw without losing the independent screen. |
+ 
+ Q05 keeps release assignments downstream. Q06 can reopen feasibility.
+@@ -1576,7 +1587,7 @@
+ | EXP-002, SPIKE-014 | Existing preparation and external-access baseline. Refresh applicable evidence when source, visibility, toolchain or configuration changes. |
+ | SPIKE-068 | Retain the transfer-bound finding as candidate-specific evidence. Revisit its applicability when a materially different transfer strategy or a verified target configuration is available. |
+ | [FW-047](../future-work/fw-047-independent-host-and-application-lifetimes.md) | Independent application attachment and replacement within a live Host. Revisit when a concrete consumer needs to preserve the same session across roots. |
+-| FW-035 | Generated frontends concern application authoring. Revisit if an independent frontend needs the boundary. |
++| FW-035 | Generated frontends concern application authoring. Revisit if a concrete alternative frontend requires a generated graph. |
+ | FW-038 | Review shared fixture ownership at extraction. Retire duplicate orchestration only after equivalent coverage is demonstrated. |
+ | FW-041 | Public Host failure ownership is an **open blocker** above. Resolve it before adopting dependent public interfaces. |
+ 
+@@ -1608,7 +1619,7 @@
+ 
+ | Candidate | Alternatives / consequence | Affected contract owners after human acceptance |
+ | --- | --- | --- |
+-| Composition and public extension | Shared typed assembly and scoped bindings versus a minimal wrapper or fixed pipeline. Preserves product authority and requires graph and public access review | SPEC-002 dependency/public topology; SPEC-015 construction/validation; SPEC-005 asset binding/public access; SPEC-009/011 pointer provenance and ADR-033 test eligibility, SPEC-014 external adapter access, ADR-038 graph and ADR-039 scoped access |
++| Composition and public extension | Shared typed assembly with independent Frontend and Backend subsystems and scoped bindings versus a minimal wrapper or fixed pipeline. Preserves product authority and requires graph and public access review | SPEC-002 dependency/public topology; SPEC-015 construction/validation; SPEC-005 asset binding/public access; SPEC-009/011 pointer provenance and ADR-033 test eligibility, SPEC-014 external adapter access, ADR-038 graph and ADR-039 scoped access |
+ | Session execution and retirement | Controlled bring-up, ordinary first frame, direct one-shot offer and Host-driven shutdown through service. Startup API open. Synchronous retirement covers failed start. A two-phase alternative needs separate review. No finite stall guarantee | SPEC-009 opportunities/admission/handoff, SPEC-015 lifecycle, SPEC-014 post-transfer result and payload lifetime, SPEC-003 failures, SPEC-010/011/013 registration/action/runtime retirement |
+ | Effective capability publication | Independent endpoint constraints, one resolver and a bounded façade versus a restricted expected value. Check each fallback against validated limits | SPEC-004 resolver vocabulary/results; SPEC-015 probe/publication and access; SPEC-002 portable imports |
+ | Reservation and profile evidence publication | Build-time provenance plus bounded execution facts versus mandatory runtime metadata; exact configuration/support claims remain separate from technical compatibility | SPEC-015 assembly report and resource provenance; SPEC-013 storage audit; SPEC-014 payload capacity/lifetime; no new numerical consumer ceilings |

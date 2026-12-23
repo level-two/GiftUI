@@ -1,0 +1,254 @@
+# Join by REQ with CP1 and CP2. Direct mechanisms are covered per requirement, not by Cartesian product.
+checkpoint: CP3
+status: pending_maintainer_review
+baseline: "4dd6987695e0be1335978f156fa8ccdb587621b0"
+source_blobs:
+  cp1_catalog: "70efaa4c240682ca6bea04ab3b62f90228686ad9"
+  cp1_index: "303fcfc3af01f902127528a7da1058c47a7d9edf"
+  cp2_catalog: "f10c0edb212af32e9f913f036928461a21f5f6b8"
+  cp2_index: "aaf1cff7aefc59e4d86f8c283f9212225dd3754d"
+contracts:
+  C01:
+    name: "Состав и внешние привязки"
+    parties: "Продукт, пресет и поставщики → сборка SDK"
+    mechanisms: [M01]
+    requirements: [REQ-01, REQ-04, REQ-05, REQ-06, REQ-07, REQ-08, REQ-09, REQ-15, REQ-19, REQ-26]
+    references: [ADR-007, ADR-008, SPEC-002, SPEC-015]
+    questions: [Q03]
+  C02:
+    name: "Допуск сборки"
+    parties: "Владельцы описаний → валидатор → фабрика сессии"
+    mechanisms: [M02]
+    requirements: [REQ-10, REQ-13, REQ-15, REQ-24]
+    references: [ADR-038, SPEC-015]
+    questions: [Q02, Q03, Q04]
+  C03:
+    name: "Ресурсы и профиль"
+    parties: "Продукт, владельцы ресурсов и BSP → потребители и сборка"
+    mechanisms: [M04, M13]
+    requirements: [REQ-08, REQ-13, REQ-14, REQ-15, REQ-24, REQ-25]
+    references: [ADR-023, ADR-039, SPEC-005, SPEC-013, SPEC-015]
+    questions: [Q03, Q06]
+  C04:
+    name: "Возможности сборки и требования экрана"
+    parties: "Поставщики и политика → GiftUICapabilities → приложение и инструменты"
+    mechanisms: [M03, M14]
+    requirements: [REQ-11, REQ-12]
+    references: [ADR-017, ADR-019, ADR-020, SPEC-004, SPEC-015]
+    questions: [Q04]
+  C05:
+    name: "Активация и частичный старт"
+    parties: "Фабрика и подключаемые участники → владелец сессии → продукт"
+    mechanisms: [M05, M11, M12, M13]
+    requirements: [REQ-01, REQ-03, REQ-05, REQ-06, REQ-16]
+    references: [SPEC-003, SPEC-013, SPEC-015]
+    questions: [Q01, Q02]
+  C06:
+    name: "Приём фактов и запрос пробуждения"
+    parties: "Адаптер приложения или ввода → Execution → платформенная привязка"
+    mechanisms: [M06]
+    requirements: [REQ-17, REQ-18, REQ-26]
+    references: [ADR-027, ADR-038, SPEC-009, SPEC-013, SPEC-015]
+    questions: [Q01, Q03]
+  C07:
+    name: "Исполнение одного шага"
+    parties: "Окружение → сессия → Runtime → окружение"
+    mechanisms: [M07, M10]
+    requirements: [REQ-17, REQ-18, REQ-26]
+    references: [ADR-011, SPEC-009, SPEC-013, SPEC-015]
+    questions: [Q01]
+  C08:
+    name: "Происхождение указателя"
+    parties: "Поверхность и источник → локальная проверка → Execution, Interaction и Runtime"
+    mechanisms: [M08]
+    requirements: [REQ-19, REQ-21]
+    references: [ADR-033, SPEC-009, SPEC-011, SPEC-014, SPEC-015]
+    questions: [Q03]
+  C09:
+    name: "Публикация, предложение и восстановление"
+    parties: "Runtime и Execution ↔ endpoint Backend"
+    mechanisms: [M09, M10, M11]
+    requirements: [REQ-20, REQ-21]
+    references: [ADR-010, ADR-011, ADR-012, SPEC-008, SPEC-009, SPEC-014]
+    questions: [Q01, Q02]
+  C10:
+    name: "Вывод, транспорт и прогресс"
+    parties: "Backend, адаптер устройства и транспорт → потребители сведений о выводе"
+    mechanisms: [M01, M04, M10, M13]
+    requirements: [REQ-08, REQ-09, REQ-17, REQ-21, REQ-24]
+    references: [ADR-010, SPEC-004, SPEC-014, SPEC-015]
+    questions: [Q02, Q03, Q06]
+  C11:
+    name: "Синхронная остановка и возврат прав"
+    parties: "Продукт → сессия ↔ участники и владельцы памяти"
+    mechanisms: [M02, M04, M12, M13]
+    requirements: [REQ-05, REQ-16, REQ-23, REQ-24, REQ-25]
+    references: [ADR-039, SPEC-013, SPEC-014, SPEC-015]
+    questions: [Q02, Q06]
+  C12:
+    name: "Исход и допустимые реакции"
+    parties: "Обнаруживший компонент → владелец операции → политика → вызывающая сторона"
+    mechanisms: [M11, M14]
+    requirements: [REQ-10, REQ-11, REQ-12, REQ-16, REQ-20, REQ-21, REQ-22, REQ-27]
+    references: [ADR-015, ADR-016, SPEC-003, SPEC-009, SPEC-015]
+    questions: [Q01]
+  C13:
+    name: "Управляемая проверка"
+    parties: "Раннер, часы, источник и записывающая цель ↔ обычная сессия"
+    mechanisms: [M01, M06, M07, M14, M15]
+    requirements: [REQ-03, REQ-05, REQ-26, REQ-27]
+    references: [ADR-016, SPEC-009, SPEC-014, SPEC-015]
+    questions: [Q03, Q05]
+  C14:
+    name: "Профиль и область подтверждения"
+    parties: "Сборка, владельцы конфигурации и выпуска → клиент, инструменты и CI"
+    mechanisms: [M16]
+    requirements: [REQ-06, REQ-07, REQ-29, REQ-30]
+    references: [SPEC-013, SPEC-015]
+    questions: [Q05, Q06]
+external_checks:
+  REQ-02:
+    check: setup
+    parties: "Владелец SDK и независимый клиент"
+    question: Q07
+  REQ-28:
+    check: guides
+    parties: "Авторы руководств и два новых потребителя"
+    question: Q05
+  REQ-31:
+    check: release
+    parties: "Сопровождающий пакета"
+    question: Q05
+  REQ-32:
+    check: succession
+    parties: "Преемник и независимый клиент"
+    question: Q05
+requirements:
+  REQ-01:
+    contracts: [C01, C05]
+    direct_mechanisms: [M01, M05]
+    external_check: null
+  REQ-02:
+    contracts: []
+    direct_mechanisms: []
+    external_check: setup
+  REQ-03:
+    contracts: [C05, C13]
+    direct_mechanisms: [M05, M15]
+    external_check: null
+  REQ-04:
+    contracts: [C01]
+    direct_mechanisms: [M01]
+    external_check: null
+  REQ-05:
+    contracts: [C01, C05, C11, C13]
+    direct_mechanisms: [M01, M05, M12, M15]
+    external_check: null
+  REQ-06:
+    contracts: [C01, C05, C14]
+    direct_mechanisms: [M01, M05, M16]
+    external_check: null
+  REQ-07:
+    contracts: [C01, C14]
+    direct_mechanisms: [M01, M16]
+    external_check: null
+  REQ-08:
+    contracts: [C01, C03, C10]
+    direct_mechanisms: [M01, M04, M13]
+    external_check: null
+  REQ-09:
+    contracts: [C01, C10]
+    direct_mechanisms: [M01]
+    external_check: null
+  REQ-10:
+    contracts: [C02, C12]
+    direct_mechanisms: [M02, M14]
+    external_check: null
+  REQ-11:
+    contracts: [C04, C12]
+    direct_mechanisms: [M03, M14]
+    external_check: null
+  REQ-12:
+    contracts: [C04, C12]
+    direct_mechanisms: [M03, M14]
+    external_check: null
+  REQ-13:
+    contracts: [C02, C03]
+    direct_mechanisms: [M02, M04]
+    external_check: null
+  REQ-14:
+    contracts: [C03]
+    direct_mechanisms: [M04]
+    external_check: null
+  REQ-15:
+    contracts: [C01, C02, C03]
+    direct_mechanisms: [M01, M02, M04, M13]
+    external_check: null
+  REQ-16:
+    contracts: [C05, C11, C12]
+    direct_mechanisms: [M05, M11, M12, M13, M14]
+    external_check: null
+  REQ-17:
+    contracts: [C06, C07, C10]
+    direct_mechanisms: [M06, M07, M10]
+    external_check: null
+  REQ-18:
+    contracts: [C06, C07]
+    direct_mechanisms: [M06, M07]
+    external_check: null
+  REQ-19:
+    contracts: [C01, C08]
+    direct_mechanisms: [M01, M08]
+    external_check: null
+  REQ-20:
+    contracts: [C09, C12]
+    direct_mechanisms: [M09, M10, M11]
+    external_check: null
+  REQ-21:
+    contracts: [C08, C09, C10, C12]
+    direct_mechanisms: [M08, M09, M10, M11, M14]
+    external_check: null
+  REQ-22:
+    contracts: [C12]
+    direct_mechanisms: [M11, M14]
+    external_check: null
+  REQ-23:
+    contracts: [C11]
+    direct_mechanisms: [M12, M13]
+    external_check: null
+  REQ-24:
+    contracts: [C02, C03, C10, C11]
+    direct_mechanisms: [M02, M12, M13]
+    external_check: null
+  REQ-25:
+    contracts: [C03, C11]
+    direct_mechanisms: [M04, M13]
+    external_check: null
+  REQ-26:
+    contracts: [C01, C06, C07, C13]
+    direct_mechanisms: [M01, M06, M07, M15]
+    external_check: null
+  REQ-27:
+    contracts: [C12, C13]
+    direct_mechanisms: [M14, M15]
+    external_check: null
+  REQ-28:
+    contracts: []
+    direct_mechanisms: []
+    external_check: guides
+  REQ-29:
+    contracts: [C14]
+    direct_mechanisms: [M16]
+    external_check: null
+  REQ-30:
+    contracts: [C14]
+    direct_mechanisms: [M16]
+    external_check: null
+  REQ-31:
+    contracts: []
+    direct_mechanisms: []
+    external_check: release
+  REQ-32:
+    contracts: []
+    direct_mechanisms: []
+    external_check: succession

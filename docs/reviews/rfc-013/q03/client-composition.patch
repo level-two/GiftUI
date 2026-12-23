@@ -1,0 +1,371 @@
+--- a/docs/rfcs/rfc-013-external-application-and-backend-integration.md
++++ b/docs/rfcs/rfc-013-external-application-and-backend-integration.md
+@@ -6,10 +6,13 @@
+ authors:
+   - codex
+ created: 2026-10-05
+-updated: 2026-12-22
++updated: 2026-12-23
+ proposal:
+   - PROPOSAL-007
+ related_rfcs:
++  - RFC-001
++  - RFC-007
++  - RFC-016
+   - RFC-003
+   - RFC-005
+   - RFC-014
+@@ -20,6 +23,9 @@
+   - RFC-011
+   - RFC-006
+ related_adrs:
++  - ADR-001
++  - ADR-024
++  - ADR-027
+   - ADR-006
+   - ADR-007
+   - ADR-008
+@@ -78,6 +84,11 @@
+ 
+ ## Summary
+ 
++The client creates and connects its application components. It presents a
++root UI through declarative state, observation and actions. GiftUI owns
++the UI infrastructure. [Client composition](#client-composition-and-declarative-ui)
++stays outside every GiftUI subsystem, preset and generated integration.
++
+ Frontend and Backend are independent logical subsystems. Frontend owns UI
+ derivation and publication. Backend realizes accepted output. Host coordinates
+ the session using work signals and outcomes without tracking UI graph state.
+@@ -192,6 +203,21 @@
+ for this design. The initial subscription protocol, failure mapping and
+ public interfaces remain open. Existing ADRs and Specs still govern.
+ 
++### Client composition amendment — 2026-12-23
++
++The maintainer removed Application Binding from GiftUI's responsibilities.
++The [Q03 review](../reviews/rfc-013/q03/client-composition.md) found that
++moving subscription setup into the Host could replace another subscriber
++of the Analyzer repository. The earlier design (RFC blob
++`cfd6f61746dc8d01649385c7ca2df4497f69c992`) kept those operations together
++to guarantee ordered initial facts and partial-start cleanup. Preserve
++both guarantees at the boundary between the client and the UI session.
++This revises C01/C05–07/C11, composition, activation, shutdown, substitution
++checks and Q03. [RFC-002](rfc-002-giftui-mvp-layered-architecture.md) covers
++dependency direction and [RFC-016](rfc-016-observable-model-authoring-api.md)
++covers authoring. ITERATION-004 does not depend on the later authoring API.
++Current ADRs, Specs and iteration gates remain in force.
++
+ ## Scope and Decision Boundary
+ 
+ Review the Host from first screen through component substitution, target validation, release and maintenance. These activities share one architectural dependency: the configured assembly must identify its components, their responsibilities and the configuration for which a claim holds. Lifecycle and ownership are part of that contract. Shutdown during an outstanding transfer exercises one edge case of the porter's contract.
+@@ -259,12 +285,12 @@
+ 
+ | Contract | Provider → consumer | Observable guarantee | Review |
+ | --- | --- | --- | --- |
+-| C01 | Product or preset → assembly | Same typed inputs for either path. Identify the selected application, device, overrides and authority. | Q03 |
++| C01 | Product or preset → assembly | Same typed inputs for either path. Bind a client-declared UI and its requirements, device, overrides and authority. No domain factories or client dependency graph. | Q03 |
+ | C02 | Validator → factory | First ordered failure or immutable admission report. Construct only after success. | Q02–04 |
+ | C03 | Profile and resource owners → assembly | Match requirements to supplied backing and evidence. Keep ownership and last access explicit. | Q03, Q06 |
+ | C04 | Providers → GiftUICapabilities → clients | Resolve the stack once. Check each screen against the frozen result and its admitted workload. | Q04 |
+-| C05 | Startup → product | Activate infrastructure once. Leave initial UI work pending without building a UI graph. Retire partial effects including those of a failing call before returning failure. | Q01–02 |
+-| C06 | Source → Execution → platform | Preserve SPEC-009 category order, ordering within categories and first-fact timing. Coalesce notifications without losing a pending initial invalidation or a control request. | Q01–03 |
++| C05 | Startup → product | Activate UI infrastructure once. Leave initial UI work pending without building a UI graph or starting product acquisition. Retire partial effects including those of a failing call before returning failure. | Q01–02 |
++| C06 | Client UI update or input → Execution → platform | Preserve SPEC-009 category order, ordering within categories and first-fact timing. Coalesce notifications without losing a pending initial invalidation or a control request. | Q01–03 |
+ | C07 | Environment → session → runtime | Check binding, phase, reentry, control and time before acknowledging ordinary work. Finalize each admitted portion once. | Q01–02 |
+ | C08 | Target and input → Execution | Carry eligibility at observation through submission and seal. Cancel an ambiguous sequence. | Q03 |
+ | C09 | Execution → endpoint → execution owner | Offer once within the borrow. Preserve mutation, publication and transfer as distinct facts. | Q01–02 |
+@@ -281,18 +307,21 @@
+ 
+ Consider an Analyzer embedded in firmware that already owns a shared SPI bus.
+ The product supplies a borrowed handle, an arbitration binding, one configured
+-display target, a pointer source, the model and the required text package.
++display target, a pointer source and the required text package. The client
++wires its own source, repository, use cases and presentation code. It gives
++GiftUI a root view expressing state and actions. The client controls when
++to observe data and start acquisition, including when UI work is delayed.
+ 
+ 1. The assembly checks rights and probe lineage, validates the configuration
+    and admits a workload. Startup records provisional registrations before
+    foreign calls. It returns active with the initial invalidation pending.
+ 2. The scheduler sees `onDirty` and grants an ordinary opportunity. Suppose the
+-   endpoint is busy. The producer body stays uncalled. A sensor update arrives
++   endpoint is busy. The producer body stays uncalled. A client update from the sensor arrives
+    before readiness returns. The next permitted opportunity derives the latest
+    output. Input waits for evidence of an eligible presented revision.
+-3. A touch on that revision and a sensor update arrive before another step.
++3. A touch on that revision and an admitted client update arrive before another step.
+    A single wake suffices. Preserve the first-fact deadline and recheck the
+-   touch at seal and dispatch. A sensor update after seal waits for another
++   touch at seal and dispatch. A client UI update after seal waits for another
+    step. Once a tile transfers, the accepted path owns any later fault.
+ 4. Firmware requests stop during DMA. Alternatively a device fault makes
+    the whole session inoperable. In either case the Host closes admission,
+@@ -469,6 +498,49 @@
+ Use the Requirements table to select validation evidence and the Open Questions
+ register for unresolved contract choices. Preserve the distinction between
+ predicted outcomes, executed software checks and connected-device observations.
++
++### Client composition and declarative UI
++
++**Q03 maintainer direction.** The product owns the application composition
++root. Only client code selects, constructs, connects, observes and retires
++its application dependencies. This includes any ViewModel, use case,
++repository, domain event adapter, sensor or data source and the associated
++business policies. A local view can also use state alone. No application
++layering pattern is a prerequisite.
++
++| Boundary | Client supplies or decides | GiftUI responsibility |
++| --- | --- | --- |
++| UI declaration | Root view, initial values, observable state declarations and client-authored actions | Frontend materializes UI state, preserves structural identity, tracks invalidation and publishes UI revisions. |
++| External changes | Own the subscription, snapshot consistency, domain history and mapping into permitted UI updates. Retain any required data before UI attachment. | Execution admits bounded work and preserves order. Runtime applies admitted changes in the permitted mutation phase. Only UI observation is attached or retired by Frontend. |
++| User action | Define behavior and invoke any use case through client code on the authorized executor. | Validate input provenance, resolve and dispatch the bound action once. No repository lookup or automatic replay. |
++| Hardware | Configure application ports such as ADC, select shared services and arbitrate access. | Bind UI devices such as display and touch under their granted rights. Sharing SPI grants no authority over a client's sensor. |
++| Session end | Decide whether measurement, subscriptions and domain services continue. Ensure producers cannot access retired UI storage. | Close UI admission, invalidate and drain session-owned routes and borrowed accesses, retire UI state and callbacks, then report completion. |
++
++The authoring direction follows SwiftUI-style state and observation.
++`@State` expresses UI state with structural identity. Distinguish an
++object whose UI lifetime follows the view from observing a client-supplied
++object. `@StateObject` and `@ObservedObject` illustrate these two roles.
++`ObservableObject` names the observable model concept. The exact GiftUI
++spellings and supported profiles belong to [RFC-016](rfc-016-observable-model-authoring-api.md#declaration-and-ownership).
++These examples establish no new wrapper, protocol or automatic dependency
++injection. Frontend can manage a state location or a client-declared
++initial value without selecting the model's dependencies. Re-evaluating
++a view must never create a domain service, install a repository subscription
++or start acquisition.
++
++No GiftUI package, reusable Host, Frontend, Backend, Input, platform binding,
++preset or code generator may require or discover a client's object graph.
++A generic callback that asks the client to build repositories, a registry
++of application services or a generated application composition root inside
++GiftUI would still violate this boundary. Code generation may lower declared
++UI state and actions and validate their finite requirements. A client
++may implement its own composition helper outside GiftUI.
++
++The terms *target host* and *target composition* in the [Analyzer architecture](rfc-001-signal-analyzer-application-architecture.md)
++refer here to the application-specific integration at the executable edge.
++The proposed split leaves that client responsible for assembling the whole
++product. The reusable Host assembles only the UI session. Audit actual
++dependencies and operations before migrating any existing target.
+ 
+ ### Assemble once at the application boundary
+ 
+@@ -499,7 +571,7 @@
+ 
+ | Participant | Supplies/configures | Starts and replaces | Ownership constraint |
+ | --- | --- | --- | --- |
+-| Application/product | Portable view/model/action binding, workload, resources and session authority | Chooses preset or assembly, authorizes startup, can request orderly stop and rebuilds for replacement | Owns product navigation and lifecycle beyond the session |
++| Application/product | Root UI, declared state and actions, workload, resources and session authority | Chooses preset or assembly, authorizes startup, can request orderly stop and rebuilds for replacement | Owns product navigation and lifecycle beyond the session |
+ | Preset/BSP | Defaults, wiring, allowed variants, shared-bus arbitration binding | Initializes only resources for which initialization authority is granted | Borrowing an initialized bus does not permit reset/deinitialization |
+ | Execution/input binding | Clock, normalized input, wake and serialized opportunities | Product loop or native runner drives it | Input routing authority is distinct from bus and display ownership |
+ | Frontend | Declarative UI, state and actions, layout, semantic publication and ordered frame production | Composition binds an application and runtime profile before activation | Keeps UI graph state private. Offers frame work directly to the Backend through the runtime. |
+@@ -515,7 +587,7 @@
+ 
+ Apply [ADR-038](../adrs/adr-038-construction-graph-and-operational-contracts.md)
+ to each binding. A factory that needs a stored requester at construction
+-has a direct dependency. Installing a source during activation is a lifecycle
++has a direct dependency. Installing a UI input binding during activation is a lifecycle
+ operation. Passing a scoped sink during an offer is a call argument. Audit
+ the real required inputs at each constructor, then independently test
+ installation, rollback and retirement. An acyclic graph cannot prove that
+@@ -555,19 +627,21 @@
+ 
+ ### Application roles and session lifetime
+ 
+-Q03 distinguishes the current SPEC-015 family from a proposed generalization.
+-Its eighteen construction records and prescribed activation sequence still
+-apply. A product supplies genuine application operations through the parts it
+-owns. The shared coordinator calls the admitted capabilities of that profile.
+-It never infers an application's identity or acquisition behavior from the
+-number of actions. A composition missing a required owner fails validation.
+-
+-For a local screen with no acquisition source, prefer an explicit finite
+-application profile whose declared roles and activation plan omit source
+-delivery and its cleanup together. This requires ADR-038/SPEC-015 review
+-before use. Until then reject an unsupported shape. A dummy Analyzer source
+-or a silently skipped required role would hide a missing contract. The two
+-reference applications alone cannot demonstrate that generalization.
++The current SPEC-015 family still requires all eighteen construction
++records and its activation order. In the proposed generalization,
++`signalSource`, `signalRepository` and `useCaseSet` are client concerns.
++They disappear from the reusable Host contract for **every** application,
++including Analyzer. The client retains its own integration checks. Keep
++the concrete serialization, bounded admission, UI action and model target,
++resource, wake and lifetime guarantees that cross the boundary.
++
++Validate declared UI workload, bindings and capacities independently of
++whether the client uses a repository. A local counter can require pointer
++input with no domain source. An analyzer may run acquisition before or
++after opening its UI. Both use the same UI assembly procedure. Empty
++placeholders and silently skipped validation steps are forbidden. Review
++ADR-001/027/038 and SPEC-001/009/010/011/013/015 for the exact migration
++and preserve their requirements until separately authorized.
+ 
+ The **backing owner** encloses the lifetime of a scoped instance. A firmware
+ loop may advance it many times within that scope. A callback signals through
+@@ -615,7 +689,7 @@
+ 
+ **Cancellation proposal.** A stop that wins before activation prevents any
+ start effects. During activation, observe stop after each foreign call and
+-before enabling a source, acquisition, input or publishing active. Account
++before enabling UI delivery, input or publishing active. Account
+ for partial registration even on failure. Serialize the final active decision
+ with stop. Retire acquired effects once, preserving any actual primary
+ failure. For cancellation alone consider a distinct stopped-before-active
+@@ -639,7 +713,7 @@
+ | Active / request work | Signal the authorized context. Keep control and device progress possible while UI work is blocked. | A callback records bounded signals. It cannot recursively enter the session or mutate models. |
+ | Active / update | Admit one serialized runtime opportunity, including the first frame, only when permitted | Preserve admitted facts across coalescing. Expose pending work, applicable deadlines and failures. |
+ | Submit | Raster owner obeys selected SPEC-014 lifetime/handoff | Refusal before transfer retains producer ownership; acceptance, backing release and visible presentation are distinct |
+-| Stop required / quiescing | Close admission, finish mandatory in-flight work and let the Host run ordered teardown through service. Stop observation, cancel pointer sequences and pending Host callbacks, retire routing and model registrations. | Keep necessary completion paths alive. Establish the last direct and indirect access to Host backing and loans, including callback contexts. Independent work may survive only with the proof below. |
++| Stop required / quiescing | Close admission, finish mandatory in-flight work and let the Host run ordered teardown through service. Detach UI observation, cancel pointer sequences and pending Host callbacks, retire routing and model registrations. | Keep necessary completion paths alive. Establish the last direct and indirect access to Host backing and loans, including callback contexts. Independent work may survive only with the proof below. |
+ | Quiescent | Release session owners, reset profile storage only after quiescence, invalidate runtime report | Return establishes no future access to retired Host state or reclaimable caller loans; borrowed product services remain initialized |
+ | Subsequent start | Construct a fresh complete Host with new valid identities | Reuse of Host backing follows completed teardown; same-instance restart remains excluded |
+ 
+@@ -833,17 +907,19 @@
+   Acceptance, physical eligibility and buffer retirement require their own
+   evidence. Keep presentation-coupled input gated until eligibility is proven.
+ 
+-**Initial state and observation (proposal).** The application owns the
+-authoritative state and any required history while UI is absent. A source
+-that can provide a current snapshot may wait until the first eligible UI
+-step to connect. For the Analyzer, test installing both sinks on the
+-application executor before the first seal. Preserve the capture snapshot
+-and acquisition state in order, then deliver later changes exactly once.
+-Ensure the snapshot and observation boundary cannot lose an update. Revoke
+-partial installation on failure. A source of non-replayable events needs
+-an explicit earlier owner with bounded storage and overflow rules, or an
+-explicit admission gate. Reject a binding that promises lossless delivery
+-without either guarantee. Acquisition still needs an application opportunity.
++**Initial state and observation.** The client owns the initial snapshot
++and later changes. It chooses when to subscribe, proves consistency across
++the snapshot boundary and retains any non-replayable data under its own
++capacity and overflow policy. The UI binding delivers declared values or
++admitted updates. A client domain event becomes UI work only at that
++boundary. Preserve the time, order and outcome of each accepted update.
++Ordinary invalidation does not authorize direct mutation from a callback.
++
++In Analyzer, client integration is responsible for both repository sinks
++and partial subscription cleanup. Test a client that starts acquisition
++independently and one that waits for an application action. Neither Host
++startup nor the first UI step invokes an observation or acquisition use case.
++This is a change from the current target-specific activation sequence.
+ 
+ [Current SPEC-001](../specs/spec-001-signal-analyzer-reference-application.md)
+ requires immediate current values at registration. Under
+@@ -853,7 +929,7 @@
+ attachment becomes live on publication. Review an application-owned model
+ as the recipient before attachment. Prove the initial invalidation survives
+ until derivation, a callback cannot recursively enter the cycle and the
+-first two facts are consumed once. The existing sequence needs owner
++two immediate Analyzer facts, when admitted, are consumed once. The existing sequence needs owner
+ review before shifting registration. No fabricated live attachment or
+ second mutation path is assumed.
+ 
+@@ -894,10 +970,12 @@
+ same no-access-to-Host-or-session-loans proof as normal teardown; borrowed service usability and
+ presentation authority are checked separately.
+ 
+-Close the application delivery path before stopping a source that may
+-synchronously publish a final state. A teardown-only notification must
+-neither enqueue new UI work nor trigger ordinary admission-failure policy.
+-Keep any independent completion path alive until loan retirement. Exercise
++Close UI delivery before retiring a binding that may synchronously
++publish a final value. A teardown-only notification must not enqueue UI
++work or trigger ordinary admission-failure policy. A client may separately
++stop its own source or keep it running. Late delivery through a retired
++UI route must be impossible even if the client keeps producing data.
++Keep independent completion paths alive until loan retirement. Exercise
+ this ordering during failed activation, product stop and terminal shutdown.
+ 
+ The alternative two-phase extension would need to return the primary failure
+@@ -927,6 +1005,12 @@
+ publication, accepted handoff, containment and valid next actions. Exact causes
+ may also be diagnostic; correctness-relevant rejection and execution context
+ remain authoritative bounded outcomes under the current contracts.
++
++F-04a–d describe current Analyzer obligations. Observing repositories,
++stopping acquisition and rebuilding a failed Analyzer graph are duties of
++the client integration in the proposed split. GiftUI still enforces admission
++and containment of its own runtime. These rows grant no general Host access
++to application components.
+ 
+ F-01a and the no-root branch of F-02a describe the existing SPEC-015 baseline.
+ The [proposed first-frame boundary](#first-frame-after-startup) requires
+@@ -1065,6 +1149,7 @@
+ 
+ | Module | Responsibility | Dependency impact |
+ | --- | --- | --- |
++| Client application, outside GiftUI | Construct and wire application dependencies, own subscriptions and domain actions | Depends on public UI contracts. Reusable modules have no reverse dependency. |
+ | Frontend (GiftUI and UI runtime) | Portable declarations, state, actions, layout, publication and frame production | Portable views depend only on GiftUI. Host consumes work and outcomes without inspecting UI storage. |
+ | Host composition | Select and validate components, drive lifecycle, expose the configured stack | Depends on component contracts. Core has no dependency on board presets. |
+ | Platform services and BSP | Clock, scheduler wakeup, wiring and arbitration | Existing firmware may supply services and retain hardware authority. |
+@@ -1104,8 +1189,8 @@
+ ## Public API Impact
+ 
+ Expose a supported construction path for a preset and public extension
+-contracts for custom components. The author supplies the application,
+-services, resources and overrides. A preset documents its actual assembly.
++contracts for custom components. The author supplies the declared UI,
++UI services, resources and overrides. A preset documents its actual assembly.
+ The following names illustrate responsibilities under Q01–Q03.
+ 
+ | Candidate operation | Responsibility |
+@@ -1388,6 +1473,21 @@
+ 
+ Label results by source revision, compiler, flags and configuration. Record host rehearsal, target compilation and connected-device observations separately. Capture logical ordering under deterministic replay and label physical observations with their device configuration. These are planned checks. No qualifying runs for this revision are supplied.
+ 
++### Client independence checks
++
++1. Build a local state-only button and an externally updated UI with the
++   same Host and preset. Inspect public signatures, generated code and
++   imports. Fail on any requirement for domain types, factories, subscription
++   hooks or a dummy source in GiftUI. Revalidate each UI workload.
++2. Replace a repository with an in-memory implementation behind identical
++   client UI declarations. Require no framework code, preset or validation
++   change when UI requirements are identical. Count actual service creation
++   and subscription calls through repeated body evaluation and replacement.
++3. Exercise failed startup, stop before first UI work and terminal shutdown
++   while the client's acquisition continues. Verify no stolen subscriber,
++   no implicit source stop, no stale callback access and exactly one
++   retirement of each UI binding. Repeat with diagnostics disabled.
++
+ ### Reference applications and driver evidence
+ 
+ General substitution and delivery have distinct oracles. These checks retain
+@@ -1429,7 +1529,7 @@
+ | Injection | Compare at the next boundary | Failure signal |
+ | --- | --- | --- |
+ | Start and immediately request stop, then repeat with a device-only step first | Inspect UI derivations and publications through the test binding. Verify retirement independently. | A frame is required to stop, a loan leaks, or a device-only step constructs UI. |
+-| Delay UI work while the product model changes, then subscribe and change it again | First visible snapshot, ordered updates across the boundary and any earlier admission times | A change is missing, counted twice or silently retimed. |
++| Delay UI work while the product model changes, let the client subscribe and change it again | First visible snapshot, ordered updates across the boundary and any earlier admission times | A change is missing, counted twice or silently retimed. |
+ | Fail the same derivation with and without a previous publication | Cause, cleanup, permitted actions and behavior with diagnostics disabled | Host guesses recovery from a graph flag, or an active failure is reported as failed startup. |
+ | Register early, poll, then explicitly start before the loop | Activation count, initial invalidation, wake and first permitted deadline | An early poll activates, a callback reenters, the first wake is lost or handoff misses the deadline. |
+ | Stop before start, inside a failing registration or as active is published | Acquisition ledger, exact cause and authorization identity after reuse | A later source starts, success hides failure, or a stale grant activates the next session. |
+@@ -1559,7 +1659,7 @@
+ | --- | --- | --- | --- | --- | --- |
+ | Q01 — What execution and failure contract bounds an opportunity and retires callbacks? | EI-004/005 | Maintainer chose C. First and later frames use ordinary grants. Preserve readiness and latest intent on busy. Keep one wake owner, exact outcomes and F-01–06. | Review model attachment, no-root failure, transfer evidence, combined faults and F-04/F-05 client boundary. | Contrast busy, counted refusal, partial mutation and failure after acceptance with diagnostics off. | **First-frame direction answered. Failure mapping open** under RFC-005 amendment. |
+ | Q02 — Which uncancellable operations satisfy synchronous teardown? | EI-004/006/007 | Host closes ordinary admission on terminal fault and completes shutdown through service. Retire all accesses synchronously or prove independent ownership. | Confirm control delivery, startup cancellation, reentry and last-access proof. Two-phase retirement needs separate review. | Inject partial registration, idle fault, competing stop and late DMA. Check presentation authority after storage reuse. | **Stop direction answered. Startup interface open.** Adapter qualification remains Q06. |
+-| Q03 — What public assembly/bindings serve independent client applications and integration authors? | EI-001/002/003/007 | Focused typed public assembly shared by preset and external integrator; source bridge, input/wake, exact SPEC-005 resource binding; names/signatures follow Spec | RFC-002/003 draft amendments; ADR-038 edge inventory and minimal export closure remain review work | Separately built client application uses a preset, substitutes input, reaches the same screen action via standard wake and binds exact resources; review every changed construction edge | **Direction answered; companion boundary/graph review open**; no ADR or Spec change |
++| Q03 — What public assembly/bindings serve independent client applications and integration authors? | EI-001/002/003/007 | Client assembles all application dependencies. Frontend exposes declarative state, observation and actions. Typed assembly binds UI services, input, wake and exact resources. | RFC-002/003 draft amendments; ADR-038 edge inventory and minimal export closure remain review work | Separately built client application uses a preset, substitutes input, reaches the same screen action via standard wake and binds exact resources; review every changed construction edge | **Direction answered; companion boundary/graph review open**; no ADR or Spec change |
+ | Q04 — How are stack capabilities and screen requirements kept separate? | EI-006 and Host publication | Bounded typed façade; single GiftUICapabilities resolver; facts acquired outside pure validation; immutable Host snapshot; owner-defined requirement/fallback evaluation independently before each screen workload starts | RFC-006 and RFC-002 placement amendment review; exact minimal scrolling vocabulary/representation remains open | Same region-only Host rejects required-scroll A, admits explicit-redraw B and independent C within validated capacities; test probe cleanup | **Direction answered; companion owner review open**. No global scrollMode or module re-export |
+ | Q05 — What rules govern support claims, and who makes actual commitments? | EI-005/006/008 | Named reproducible configurations/verified overrides and scoped evidence; configuration owner maintains checks, release owner publishes claim, possibly same person | Named assignments, supported variants and evidence remain release decisions; explicit I4 scope approval for expansion | Review override evidence applicability and successor release rehearsal | **Architecture direction answered**; individual support commitments are downstream, not RFC approval blockers |
+ | Q06 — What evidence qualifies each borrowed/foreign route and strict Static resource guarantee? | EI-004/007, resource and lifetime decisions | Explicit reservation ledger and unknowns; P08 S1–S3 restrictions remain; replace or resolve actual adopted path | Actual-path ownership, allocation/stack and target evidence plus independent safety review | RP-01/03/04/08/09 checks scoped to selected routes; no restart of stopped P08 campaigns | **Implementation/adoption blocker**; becomes RFC blocker if no feasible selected route is evidenced |
+@@ -1572,7 +1672,7 @@
+ | --- | --- | --- |
+ | Q01 | Reconcile [first work after activation](#first-frame-after-startup) with snapshot delivery, the first seal and the no-root failure route. Preserve [post-transfer evidence](#direct-frame-offer) and select one disposition for combined device and producer faults. | SPEC-001/009/010/013/014/015 owners check initial state, active-only execution, first routing, false acceptance and both error orders. RFC-005 checks F-01–06 without diagnostics. |
+ | Q02 | Confirm [service delivery](#opportunity-and-device-progress), [controlled startup](#startup-authority-and-service) and [cleanup-only access](#failed-start-cleanup-ownership-and-failure-delivery). Decide cancellation before active and nested entry outcomes. | SPEC-015 and ADR-038/039 review authority and lifetime. Qualify actual adapters under Q06, including queued callbacks and blocked executors. |
+-| Q03 | Specify the minimal work and outcome contracts for the selected [Frontend subsystem](#frontend-subsystem). Review scoped versus owning access, required roles, modeled eligibility, separate input and exact asset access. | RFC-002/003 review exports and constructor edges. Demonstrate that equal reports cannot redirect work and stale contacts cannot activate a new binding. |
++| Q03 | Specify the minimal work and outcome contracts for the selected [Frontend subsystem](#frontend-subsystem). Remove domain roles from the proposed reusable interface. Review scoped access, UI workload, modeled eligibility, input and assets. | RFC-002/003 review exports and constructor edges. Demonstrate that equal reports cannot redirect work and stale contacts cannot activate a new binding. |
+ | Q04 | Separate optional variants from the mandatory manifest and expose probe progress. Review [independent endpoint constraints](#independent-endpoint-validation) and per-screen workload admission. | RFC-006 and SPEC-015 owners check precedence, resolution count and same-description device replacement. Reject over-budget redraw without losing the independent screen. |
+ 
+ Q05 keeps release assignments downstream. Q06 can reopen feasibility.
+@@ -1619,7 +1719,7 @@
+ 
+ | Candidate | Alternatives / consequence | Affected contract owners after human acceptance |
+ | --- | --- | --- |
+-| Composition and public extension | Shared typed assembly with independent Frontend and Backend subsystems and scoped bindings versus a minimal wrapper or fixed pipeline. Preserves product authority and requires graph and public access review | SPEC-002 dependency/public topology; SPEC-015 construction/validation; SPEC-005 asset binding/public access; SPEC-009/011 pointer provenance and ADR-033 test eligibility, SPEC-014 external adapter access, ADR-038 graph and ADR-039 scoped access |
++| Composition and public extension | Client-owned application composition. Shared typed UI assembly with independent Frontend and Backend subsystems and scoped bindings versus a minimal wrapper or fixed pipeline. Preserves product authority and requires graph and public access review | SPEC-002 dependency/public topology; SPEC-015 construction/validation; SPEC-005 asset binding/public access; SPEC-009/011 pointer provenance and ADR-033 test eligibility, SPEC-014 external adapter access, ADR-038 graph and ADR-039 scoped access |
+ | Session execution and retirement | Controlled bring-up, ordinary first frame, direct one-shot offer and Host-driven shutdown through service. Startup API open. Synchronous retirement covers failed start. A two-phase alternative needs separate review. No finite stall guarantee | SPEC-009 opportunities/admission/handoff, SPEC-015 lifecycle, SPEC-014 post-transfer result and payload lifetime, SPEC-003 failures, SPEC-010/011/013 registration/action/runtime retirement |
+ | Effective capability publication | Independent endpoint constraints, one resolver and a bounded façade versus a restricted expected value. Check each fallback against validated limits | SPEC-004 resolver vocabulary/results; SPEC-015 probe/publication and access; SPEC-002 portable imports |
+ | Reservation and profile evidence publication | Build-time provenance plus bounded execution facts versus mandatory runtime metadata; exact configuration/support claims remain separate from technical compatibility | SPEC-015 assembly report and resource provenance; SPEC-013 storage audit; SPEC-014 payload capacity/lifetime; no new numerical consumer ceilings |

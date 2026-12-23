@@ -6,7 +6,7 @@ status: draft
 authors:
   - Yauheni Lychkouski
 created: 2026-08-15
-updated: 2026-11-28
+updated: 2026-12-23
 proposal:
   - PROPOSAL-007
   - PROPOSAL-004
@@ -45,6 +45,19 @@ target_milestone: MVP
 ---
 
 # RFC-006: GiftUI Capability System Architecture
+
+## Capability scope clarification — 2026-12-23
+
+The [client composition decision](rfc-013-external-application-and-backend-integration.md#client-composition-and-declarative-ui)
+clarifies the target-host terminology in Context. The original boundary
+kept target identity out of portable UI. Preserve it when a client replaces
+a concrete data source. The client declares UI requirements and permitted
+fallbacks. GiftUICapabilities evaluates those requirements against the UI
+stack. No domain component discovery, repository health probe or use-case
+selection belongs in that process. Verify that changing a data provider
+alone leaves resolution unchanged for identical UI inputs. A changed
+workload or shared-device constraint still requires validation. SPEC-004
+and SPEC-015 remain authoritative pending owner review.
 
 ## RFC-013 companion amendment — 2026-11-28
 
