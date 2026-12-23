@@ -18,6 +18,12 @@ is [RFC-013 Open Questions](../../rfcs/rfc-013-external-application-and-backend-
 
 ## Current handoff
 
+**23 December 2026 · [Q03 closing review](q03/conclusion.md).** The draft
+settles subsystem responsibilities and the common composition path. Three
+independent reviews checked the client, porting and maintainer perspectives.
+Public access, construction edges, test eligibility and an independently
+running consumer remain open. Q04 takes up resolution order and alternatives.
+
 **23 December 2026 · Q03 client composition.** The [maintainer decision](q03/client-composition.md)
 supersedes earlier suggestions that Host own application subscriptions or
 admit a profile based on the presence of a domain source. Application

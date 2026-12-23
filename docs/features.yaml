@@ -31,6 +31,7 @@ features:
   # Prior approved baseline 87490c93 retained in each RFC; accepted ADRs/Specs unchanged.
   # November answers and companion amendments: docs/reviews/rfc-013/answers-and-companion-amendments.md.
   external-application-integration:
+    # 2026-12-23 RFC-013 Q03 composition direction settled. Public access, graph and consumer proof remain open. See docs/reviews/rfc-013/q03/conclusion.md.
     # 2026-12-23 RFC-013 / RFC-006 Q03–04 distinguish one stack resolution from per-screen requirement evaluation. See docs/reviews/rfc-013/q03/capability-composition.md.
     # 2026-12-23 RFC-013 Q03 separates Assembly Validation from Host Core. See C02 and docs/reviews/rfc-013/q03/resource-provision.md.
     # 2026-12-23 RFC-013 Q03 selects owner-specific resource contracts with shared rules. See docs/reviews/rfc-013/q03/resource-provision.md.

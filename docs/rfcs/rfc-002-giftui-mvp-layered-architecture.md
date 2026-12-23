@@ -104,8 +104,11 @@ PROPOSAL-007, not an expansion of the historical MVP milestone below.
 
 Recommend focused typed public assembly and extension contracts shared by presets
 and independent consumers. Portable presentation continues to import only
-`GiftUI`. Public integration covers device bridges, normalized input and its
-standard wake binding, and exact application resource binding. Concrete public
+`GiftUI`. Public integration covers device bridges, exact application resource
+binding and a required Platform Execution Binding with one standard wake path.
+Bind normalized input independently for the sources required by the profile
+and workload. The [Q03 decision](rfc-013-external-application-and-backend-integration.md#q03-composition-decision)
+preserves the current SPEC-015 input requirement. Concrete public
 names/signatures and product selection follow Specification review; neither a
 stable foreign binary ABI nor one package per board/profile combination is
 selected.

@@ -560,6 +560,25 @@ A generic integration supplies defaults for a first screen with a virtual displa
 
 The composition records board and display revision, component versions, toolchain and flags, runtime, peripheral wiring, variant and buffering. Components contribute capabilities and reservations. Resolve known facts and required probe results before activation; never amend an active effective snapshot (Q04). Expose these facts to client code, tooling and the Test Host. Bind test evidence, limitations and maintainer to the selected configuration. After an override or dependency update, compare the profiles and identify affected checks before extending a support claim.
 
+### Q03 composition decision
+
+The [closing review](../reviews/rfc-013/q03/conclusion.md) settles the
+division of responsibilities for this draft. An application author supplies
+a portable UI and selects a preset. An integrator can supply the permitted
+bindings explicitly. Both routes use the same validation, construction,
+activation and retirement contracts. Replacing a participant means building
+a fresh verified composition. Neither route grants access to a live session's
+internals.
+
+Host Core owns one session lifecycle. Frontend, Backend and Input have
+independent responsibilities. This separation does not make every participant
+a public extension point. Platform Execution is mandatory infrastructure.
+Assembly Validation and the factory establish the composition before startup.
+The factory preserves the checked bindings and effective capability result.
+Q04 governs how that result is selected and how workloads are evaluated.
+Public access, exact constructor dependencies and the separate consumer
+demonstration remain open for review.
+
 ### Common coordination and raster-specific composition
 
 The recommended boundary coordinates a session through existing semantic
@@ -1213,9 +1232,17 @@ the retired pointer fails this test.
 
 ### Replaceable input and application resource bindings
 
-The product supplies a replaceable pointer observation adapter. The platform
-binding normalizes coordinates/contact phases into existing GiftUI values;
-the target-local gate associates the observation with the eligible physical
+Require Input for the sources and actions declared by the UI workload and
+profile. A local counter can need touch without an application data source.
+A physical button can require Input without a pointer. A profile omitting
+Input altogether would need neither platform observations nor actions
+dependent on them. It would still require Platform Execution. This is a
+candidate profile change. Current SPEC-015 still requires all eighteen
+roles, including normalized input with a pointer binding and the wake requester.
+
+For pointer input the product supplies a replaceable observation adapter,
+directly or through a preset. Input normalizes coordinates and contact phases.
+The target-local gate associates the observation with the eligible physical
 presentation revision at observation time. Unknown/stale/unavailable eligibility
 is dropped with source-sequence cancellation, never stamped with a newer
 revision when a queued event is later dequeued. Execution revalidates provenance
@@ -1291,8 +1318,10 @@ These are logical responsibilities. Product boundaries and public type names rem
 | Host Core | Start, service and retire the verified session | No board preset dependency or repeated assembly checks. |
 | Platform Execution Binding | Connect monotonic time, wake delivery and serialized service to the external scheduler | Required independently of Input. A preset can supply it. |
 | BSP and other platform services | Wiring, device services and arbitration | Existing firmware may supply services and retain hardware authority. |
-| Input binding and target gate | Normalize source observations, establish presentation eligibility and retire sequences | Replace independently of the display transport. Execution checks provenance and the runtime dispatches actions. |
-| Execution and endpoint | Own the step and the one-shot handoff respectively | A concrete binding joins the two. The runtime has no board dependency. |
+| Input | Normalize observations and preserve source identity, order and observation-time evidence | Replace the source independently of the display transport. Retire its registrations and cancel old sequences. |
+| Target-local gate | Attest which revision is eligible at observation time | Tied to the target. Recording bytes alone confers no eligibility. |
+| Execution and Interaction within Frontend | Check admission and seal, enforce cancellation and resolve against committed routing | Only the runtime dispatches actions. It has no board dependency. |
+| Backend | Accept or decline the direct frame offer through the endpoint and report progress, failure and last access | Coordinates the renderer, surface and transport below. Acceptance, physical eligibility and storage release are distinct. |
 | Product diagnostics and tools | Explain bounded outcomes and compare configuration evidence | Removing the observer preserves mandatory failure handling and the next legal actions. |
 | Renderer, surface and buffering | Produce agreed pixels and identify storage owner, limits and reuse rules | Consume render operations and presentation constraints. |
 | Presentation adapter and transport | Submit regions and report failure, completion and release | The adapter takes its transport from composition and remains reusable across boards. |
@@ -1662,7 +1691,8 @@ the binding owner to catch the change even when report equality succeeds.
 1. Replay identical grants on a manual loop and a sleeping runner. With
    an Input sample due at 20 ms, a Backend poll at 50 ms and a UI window
    of 250–251 ms, make the sample yield no observation. Verify both polls
-   leave the UI wake and deadline intact. Check a configuration without Input.
+   leave the UI wake and deadline intact. Model the same rule without Input
+   separately. Current SPEC-015 must reject a missing required binding.
 2. Keep the display busy until 400 ms. Verify timely UI admission and
    retention of the latest intent under backpressure. Reject a configuration
    that cannot meet the admitted workload. Require no spin or action replay.
@@ -1673,8 +1703,10 @@ the binding owner to catch the change even when report equality succeeds.
 
 ### Client independence checks
 
-1. Build a local state-only button and an externally updated UI with the
-   same Host and preset. Inspect public signatures, generated code and
+1. Build a local state-only button and an externally updated UI in fresh
+   compositions using the same reusable Host and preset. For EI-001 the
+   portable presentation imports only `GiftUI`. Keep client domain imports
+   in the surrounding application. Inspect public signatures, generated code and
    imports. Fail on any requirement for domain types, factories, subscription
    hooks or a dummy source in GiftUI. Revalidate each UI workload.
 2. Replace a repository with an in-memory implementation behind identical
@@ -1857,7 +1889,7 @@ formal RFC approval. Simulated outcomes do not close evidence gates.
 | --- | --- | --- | --- | --- | --- |
 | Q01 — What execution and failure contract bounds an opportunity and retires callbacks? | EI-004/005 | Maintainer chose C. First and later frames use ordinary grants. Preserve readiness and latest intent on busy. Keep one wake owner, exact outcomes and F-01–06. | Review model attachment, no-root failure, transfer evidence, combined faults and F-04/F-05 client boundary. | Contrast busy, counted refusal, partial mutation and failure after acceptance with diagnostics off. | **First-frame direction answered. Failure mapping open** under RFC-005 amendment. |
 | Q02 — Which uncancellable operations satisfy synchronous teardown? | EI-004/006/007 | Host closes ordinary admission on terminal fault and completes shutdown through service. Retire all accesses synchronously or prove independent ownership. | Confirm control delivery, startup cancellation, reentry and last-access proof. Two-phase retirement needs separate review. | Inject partial registration, idle fault, competing stop and late DMA. Check presentation authority after storage reuse. | **Stop direction answered. Startup interface open.** Adapter qualification remains Q06. |
-| Q03 — What public assembly/bindings serve independent client applications and integration authors? | EI-001/002/003/007 | Client assembles all application dependencies. Frontend exposes declarative state, observation and actions. Platform Execution uses Service Requirements, a Service Plan and a signal independently of Input. Assembly Validation checks compatibility before the factory supplies Host Core with verified bindings. | RFC-002/003 draft amendments; ADR-038 edge inventory and minimal export closure remain review work | Separately built client application uses a preset, substitutes input, reaches the same screen action via standard wake and binds exact resources; review every changed construction edge | **Direction answered; companion boundary/graph review open**; no ADR or Spec change |
+| Q03 — What public assembly/bindings serve independent client applications and integration authors? | EI-001/002/003/007 | Client assembles all application dependencies. Frontend exposes declarative state, observation and actions. Platform Execution uses Service Requirements, a Service Plan and a signal independently of Input. Assembly Validation checks compatibility before the factory supplies Host Core with verified bindings. | RFC-002/003 draft amendments; ADR-038 edge inventory and minimal export closure remain review work | Separately built client application uses a preset, substitutes input, reaches the same screen action via standard wake and binds exact resources; review every changed construction edge | **[Composition decision recorded](#q03-composition-decision).** Public access, graph review and running consumer proof remain open. No ADR or Spec change. |
 | Q04 — How are stack capabilities and screen requirements kept separate? | EI-006 and Host publication | Bounded typed façade; single GiftUICapabilities resolver; facts acquired outside pure validation; immutable Host snapshot; owner-defined requirement/fallback evaluation independently before each screen workload starts | RFC-006 and RFC-002 placement amendment review; exact minimal scrolling vocabulary/representation remains open | Same region-only Host rejects required-scroll A, admits explicit-redraw B and independent C within validated capacities; test probe cleanup | **Direction answered; companion owner review open**. No global scrollMode or module re-export |
 | Q05 — What rules govern support claims, and who makes actual commitments? | EI-005/006/008 | Named reproducible configurations/verified overrides and scoped evidence; configuration owner maintains checks, release owner publishes claim, possibly same person | Named assignments, supported variants and evidence remain release decisions; explicit I4 scope approval for expansion | Review override evidence applicability and successor release rehearsal | **Architecture direction answered**; individual support commitments are downstream, not RFC approval blockers |
 | Q06 — What evidence qualifies each borrowed/foreign route and strict Static resource guarantee? | EI-004/007, resource and lifetime decisions | Explicit reservation ledger and unknowns; P08 S1–S3 restrictions remain; replace or resolve actual adopted path | Actual-path ownership, allocation/stack and target evidence plus independent safety review | RP-01/03/04/08/09 checks scoped to selected routes; no restart of stopped P08 campaigns | **Implementation/adoption blocker**; becomes RFC blocker if no feasible selected route is evidenced |
