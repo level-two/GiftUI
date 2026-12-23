@@ -94,8 +94,9 @@ derivation and publication. Backend realizes accepted output. Host coordinates
 the session using work signals and outcomes without tracking UI graph state.
 
 A product chooses an application, a runtime profile, input, presentation and
-platform bindings. A preset can make the same choices on its behalf. One
-validated assembly creates a session with three coordination responsibilities
+platform bindings. A preset can make the same choices on its behalf.
+[Assembly Validation](#assembly-validation) checks compatibility before the
+factory creates a session. Host Core has three coordination responsibilities
 — startup, one execution opportunity and teardown. A native runner, existing
 firmware and a deterministic test driver can all drive that session.
 
@@ -218,6 +219,14 @@ dependency direction and [RFC-016](rfc-016-observable-model-authoring-api.md)
 covers authoring. ITERATION-004 does not depend on the later authoring API.
 Current ADRs, Specs and iteration gates remain in force.
 
+### Platform execution amendment — 2026-12-23
+
+The maintainer selected [option C for Platform Execution](../reviews/rfc-013/q03/platform-execution.md#6-варианты-контракта).
+Participants report Service Requirements. Host Core returns a Service Plan
+and the platform delivers a signal when the owner must reconsider its wait.
+This settles the interaction model for Q03. Public Swift types and adapter
+qualification remain open. Existing ADRs, Specs and iteration gates still apply.
+
 ## Scope and Decision Boundary
 
 Review the Host from first screen through component substitution, target validation, release and maintenance. These activities share one architectural dependency: the configured assembly must identify its components, their responsibilities and the configuration for which a claim holds. Lifecycle and ownership are part of that contract. Shutdown during an outstanding transfer exercises one edge case of the porter's contract.
@@ -286,15 +295,15 @@ They carry no module, allocation or public type requirement.
 | Contract | Provider → consumer | Observable guarantee | Review |
 | --- | --- | --- | --- |
 | C01 | Product or preset → assembly | Same typed inputs for either path. Bind a client-declared UI and its requirements, device, overrides and authority. No domain factories or client dependency graph. | Q03 |
-| C02 | Validator → factory | First ordered failure or immutable admission report. Construct only after success. | Q02–04 |
-| C03 | Profile and resource owners → assembly | Match requirements to supplied backing and evidence. Keep ownership and last access explicit. | Q03, Q06 |
+| C02 | Assembly Validation → factory → Host Core | First ordered failure or immutable report for the checked inputs. Construct only after success. Deliver the matching assembly to Host Core after checking the actual bindings. | Q02–04 |
+| C03 | Profile and resource owners → assembly | Use [owner-specific contracts](#resource-provision-and-ownership) to match requirements to actual provision and evidence. Check permitted use, lifetime and last access. | Q03, Q06 |
 | C04 | Providers → GiftUICapabilities → clients | Resolve the stack once. Check each screen against the frozen result and its admitted workload. | Q04 |
 | C05 | Startup → product | Activate UI infrastructure once. Leave initial UI work pending without building a UI graph or starting product acquisition. Retire partial effects including those of a failing call before returning failure. | Q01–02 |
 | C06 | Client UI update or input → Execution → platform | Preserve SPEC-009 category order, ordering within categories and first-fact timing. Coalesce notifications without losing a pending initial invalidation or a control request. | Q01–03 |
-| C07 | Environment → session → runtime | Check binding, phase, reentry, control and time before acknowledging ordinary work. Finalize each admitted portion once. | Q01–02 |
-| C08 | Target and input → Execution | Carry eligibility at observation through submission and seal. Cancel an ambiguous sequence. | Q03 |
+| C07 | Environment → session → runtime and back | Check binding, phase, reentry, control and time before acknowledging ordinary work. Finalize each admitted portion once. Return the outcome and [Service Plan](#opportunity-and-device-progress) to the owner. | Q01–03 |
+| C08 | Input → Host and target-gated observations → Execution | Report sampling needs separately from facts. Carry eligibility at observation through submission and seal. Cancel an ambiguous sequence. | Q03 |
 | C09 | Execution → endpoint → execution owner | Offer once within the borrow. Preserve mutation, publication and transfer as distinct facts. | Q01–02 |
-| C10 | Backend → transport and scheduler | State who retains bytes, who advances outstanding work and what permits reuse. | Q02–03, Q06 |
+| C10 | Backend → transport and Host | Report Service Requirements for device progress, who retains bytes, who advances outstanding work and what permits reuse. | Q02–03, Q06 |
 | C11 | Session and suppliers → product | Host services a required shutdown even without another UI step. Completion guarantees no further access to retired state or returned loans. The product keeps its services. | Q02, Q06 |
 | C12 | Detecting owner → Host and product | Preserve cause, progress, containment and permitted responses with diagnostics disabled. Close normal admission immediately on session-wide failure. | Q01–02 |
 | C13 | External test driver → same session | Inject time, input and completions through supported bindings. Identify the level of each observation. | Q03, Q05 |
@@ -562,10 +571,11 @@ stride and transport seams belong inside that raster family. This does not
 promise a command backend or arbitrary component interchangeability.
 
 The product composition root binds a compatible Frontend and runtime profile,
-Backend, execution/input binding and resource provision. A preset chooses
-these on its behalf and publishes permitted overrides. Host coordination
-validates, activates and retires the delegated session; a preset is neither
-a new runtime nor authority to initialize every supplied device. A concrete
+Backend, a required Platform Execution Binding, applicable input sources
+and resource provision. A preset chooses
+these on its behalf and publishes permitted overrides. Assembly Validation
+checks the selection. Host Core activates, services and retires the resulting
+session. A preset grants no implicit device initialization rights. A concrete
 Static composition may specialize these responsibilities without registries,
 reflection, heap closures or one runtime object per box.
 
@@ -573,7 +583,8 @@ reflection, heap closures or one runtime object per box.
 | --- | --- | --- | --- |
 | Application/product | Root UI, declared state and actions, workload, resources and session authority | Chooses preset or assembly, authorizes startup, can request orderly stop and rebuilds for replacement | Owns product navigation and lifecycle beyond the session |
 | Preset/BSP | Defaults, wiring, allowed variants, shared-bus arbitration binding | Initializes only resources for which initialization authority is granted | Borrowing an initialized bus does not permit reset/deinitialization |
-| Execution/input binding | Clock, normalized input, wake and serialized opportunities | Product loop or native runner drives it | Input routing authority is distinct from bus and display ownership |
+| Platform Execution Binding | Monotonic time, wake delivery, safe waiting and access to the authorized context | Product loop, native runner or test driver supplies serialized service opportunities | Required infrastructure even without input. Only Host admits a session step. |
+| Input binding | Normalized observations and their provenance | Bind declared sources independently of the execution mechanism | Input routing authority is distinct from execution, bus and display ownership |
 | Frontend | Declarative UI, state and actions, layout, semantic publication and ordered frame production | Composition binds an application and runtime profile before activation | Keeps UI graph state private. Offers frame work directly to the Backend through the runtime. |
 | Backend (presentation subsystem) | Existing endpoint plus raster realization and admitted resource/configuration values | Composition chooses before activation | Consumes operations synchronously; only permitted lower-owned derived bytes survive |
 | Display adapter/transport | Device protocol, region contract, completion and transport | Adapter vendor supports transport constraints; product injects implementation | Bus lease does not grant presentation authority; stop retires only session accesses |
@@ -592,6 +603,76 @@ operation. Passing a scoped sink during an offer is a call argument. Audit
 the real required inputs at each constructor, then independently test
 installation, rollback and retirement. An acyclic graph cannot prove that
 the correct requester survived through the last callback.
+
+### Assembly Validation
+
+**Q03 maintainer decision · 2026-12-23.** Assembly Validation is a distinct
+mechanism at the composition boundary, outside Host Core. Presets and custom
+assemblies use the same rules. This separation is logical and requires no
+additional runtime object, package or lifecycle phase.
+
+1. **Prepare.** Owners supply configuration, requirements and local evidence
+   for the selected bindings. An authorized platform owner performs any
+   necessary probe separately and cleans up its provisional effects. Missing
+   mandatory evidence blocks dependent construction.
+2. **Validate.** Assembly Validation compares the supplied facts across
+   owners. Preserve [SPEC-015 ordering](../specs/spec-015-host-configuration.md#construction-and-validation),
+   bounded execution, one capability resolution at its designated stage and
+   the first failing stage and cause. No driver calls, live construction or
+   callbacks occur here. Failure exposes no instance. Success produces an
+   immutable report tied to the checked configuration.
+3. **Construct and verify.** The factory uses the checked inputs and report.
+   The assembly path checks actual owners and endpoint against the validated
+   configuration. Preserve the binding to the probed device, storage and
+   granted access until use. A matching report alone cannot authorize a
+   different device or renew a revoked grant. If the evidence no longer
+   applies, retire partial effects and require fresh evidence and validation
+   before dependent use.
+4. **Activate and service.** Host Core receives the verified composition.
+   Startup still requires explicit authority. Host Core enforces session
+   identity, phase, admission and retirement as conditions change. It never
+   reruns assembly validation or capability resolution in the frame loop.
+   A runtime fault follows the owning failure contract.
+
+Build tools, simulators and tests can check the same rules for the facts
+they possess without starting a UI session. Their reports establish no
+live access rights. The Swift representation that keeps a report associated
+with its checked inputs remains open under Q03.
+
+### Resource provision and ownership
+
+**Q03 maintainer decision · 2026-12-23.** Use specialized resource contracts
+for each participant with shared rules for requirements, provision, ownership
+and lifetime ([resource option C](../reviews/rfc-013/q03/resource-provision.md)).
+The rules apply at each boundary without a mandatory public Resource Provider
+or common resource record. A general GiftUI Resource Manager is outside this
+iteration. Preserve the [discovery boundary](../discovery/giftui-host-architecture-working-paper-v17.md#2410-scope-deferred-work-and-next-investigation).
+A product may use its existing allocator, bus arbiter or platform resource
+manager behind a supplied binding. A preset can provide defaults. No common
+registry, allocator or new runtime participant is required.
+
+The [Q03 review](../reviews/rfc-013/q03/resource-provision.md) distinguishes
+three checks in the existing contracts. The product binds the exact
+[UI assets](#replaceable-input-and-application-resource-bindings). Storage
+owners supply [capacity and lifetime evidence](#memory--binary-size).
+The platform grants specific rights over shared devices. Assembly Validation
+checks compatibility. Host Core retires only session effects on failed
+startup or stop. Access to an initialized device alone grants no permission
+to reset it. A service requirement can request progress on a transfer.
+Return a loan only after every consumer has finished accessing it.
+
+**Resource checks at assembly.** Each owner checks internal invariants
+and supplies the evidence needed by its consumers. Use existing typed inputs
+such as the profile audit, text validation result and endpoint constraints.
+[Assembly Validation](#assembly-validation) checks relationships across owners in the existing
+[SPEC-015 order](../specs/spec-015-host-configuration.md#construction-and-validation).
+For example, the workload must fit the supplied limits, whereas the selected
+endpoint projection must match exactly. A larger physical allocation can
+back the selected region when its owner permits that use. Private layout
+and allocator details stay local unless required to prove a shared constraint.
+Keep an owner failure distinguishable from an incompatible combination.
+Verify continuity of the actual binding before use as described under
+[independent endpoint validation](#independent-endpoint-validation).
 
 ### Frontend subsystem
 
@@ -708,7 +789,7 @@ amendment (Q02); they are not admitted by the recommended baseline.
 
 | Transition | Recommended owner action | Lifetime, failure and release observation |
 | --- | --- | --- |
-| Configure / validate | Composition validates inert graph/resources with existing owner precedence before live construction | Failure produces no usable session; no hardware probe is hidden in pure validation |
+| Configure / validate | Assembly Validation checks inert inputs in owner order. The factory constructs only on success. | No live construction on validation failure. Retire a mismatched instance before exposing it. |
 | Attach / activate | Record provisional effects before foreign calls. Install required infrastructure bindings. Account for any facts actually admitted. | Success leaves initial work pending. Failure contains and retires acquired effects synchronously, preserving the original cause. |
 | Active / request work | Signal the authorized context. Keep control and device progress possible while UI work is blocked. | A callback records bounded signals. It cannot recursively enter the session or mutate models. |
 | Active / update | Admit one serialized runtime opportunity, including the first frame, only when permitted | Preserve admitted facts across coalescing. Expose pending work, applicable deadlines and failures. |
@@ -732,14 +813,58 @@ handover. A stalled driver has no finite teardown-duration guarantee. Admitted
 bindings must establish safe access and completion progress; a cancellation
 request or timeout alone cannot prove quiescence.
 
-The execution binding has a bounded pending-completion mechanism and explicit
-overflow/failure behavior. It retains **exactly one SPEC-009 canonical wake
-reason set and outstanding bit**, under ADR-038/SPEC-015. Driver completion
+The Platform Execution Binding provides a bounded pending-completion mechanism and explicit
+overflow/failure behavior. Runtime owns **exactly one SPEC-009 canonical wake
+reason set and outstanding bit**, with one requester bound to the platform
+under ADR-038/SPEC-015. Driver completion
 records do not create another runtime admission or scheduler authority. Preserve
 fact timing, coalescing, pacing, deadlines and non-reentry. Exact public outcome
 and work bounds stay Q01; no arbitrary driver wall-clock bound is promised.
 
 ### Opportunity and device progress
+
+**Platform Execution Binding (Q03, maintainer direction).** Every session
+requires an independently replaceable infrastructure contract for execution.
+The product or its runner owns scheduling. The binding connects that owner
+to the session clock and wake path, including changes to an existing wait.
+Host decides which work a call may admit. This division requires neither a
+GiftUI scheduler nor a separate object, thread or timer per session. A
+manually driven loop must meet the same progress and timing obligations.
+The binding supplies one monotonic time scale for the session. Convert local
+device ticks to this scale with known precision or signal a change. The
+external owner accounts for clock resolution and dispatch latency.
+
+**Service Requirements.** Each participant reports the conditions for its
+own next action. These can coexist — work due now, an absolute next check,
+an applicable latest start and a signal or independent source of progress.
+An idle participant needs no scheduled check. An outstanding operation needs
+a credible path to progress even when its completion time is unknown.
+Shared semantics require no common Swift protocol or dynamic collection.
+
+| Contributor | Source of the requirement | What stays local |
+| --- | --- | --- |
+| Frontend and Runtime | Pending UI demand and accepted facts. The integration timestamps acceptance even behind an outstanding wake. | Graph state, ordering and the single Runtime acknowledgement. Invalidation alone starts no fact deadline. |
+| Host Core | Session control, profile pacing and the first accepted fact after seal determine when each action can or must start. | Control takes priority. Device readiness cannot extend a fact deadline. |
+| Backend | Report required polls, completion signals or independent progress after handoff and service. | Driver policy, last buffer access and readiness for new output. A poll or timeout proves no release. |
+| Input, when present | Report sampling times or signal observations from an event source. | A due poll authorizes no action. Preserve C08 provenance, admission and seal checks. |
+
+**Service Plan.** Successful activation and each completed authorized service
+turn return an outcome and the conditions for the next call. Host Core
+retains each action's constraints and projects immediate work, the next
+absolute check if any, applicable deadlines and outstanding signal paths.
+Compute the earliest required revisit across participants. At each call,
+recheck control, time and eligibility separately for each action. An early
+device poll consumes no UI wake. A rejected foreign or recursive call cannot
+replace the owner's plan. Completed retirement ends service for that session.
+
+**Signal.** Install wake delivery before the first possible notification.
+If asynchronous work makes the current wait unsafe, preserve a signal until
+the owner revisits the plan. This includes earlier deadlines behind a
+coalesced Runtime wake and shutdown while UI work is blocked. A signal
+requests reconsideration without synchronously entering Host or granting a
+UI step. Recheck time after long work and before waiting. A signal racing
+with sleep must prevent sleep or wake the owner. The product combines this
+plan with its own timers and other sessions outside Host.
 
 C06–07 bind the requester, runtime, scheduler and backing for the lifetime
 of one live session. An equal configuration report proves compatibility only.
@@ -1151,8 +1276,11 @@ These are logical responsibilities. Product boundaries and public type names rem
 | --- | --- | --- |
 | Client application, outside GiftUI | Construct and wire application dependencies, own subscriptions and domain actions | Depends on public UI contracts. Reusable modules have no reverse dependency. |
 | Frontend (GiftUI and UI runtime) | Portable declarations, state, actions, layout, publication and frame production | Portable views depend only on GiftUI. Host consumes work and outcomes without inspecting UI storage. |
-| Host composition | Select and validate components, drive lifecycle, expose the configured stack | Depends on component contracts. Core has no dependency on board presets. |
-| Platform services and BSP | Clock, scheduler wakeup, wiring and arbitration | Existing firmware may supply services and retain hardware authority. |
+| Host composition and factory | Select components, construct from validated inputs and check the actual bindings | Own the handoff to Host Core and discard mismatched instances. |
+| Assembly Validation | Check compatibility across owners and return the ordered result | Depends on owner contracts and supplied evidence. Can run without an active session. |
+| Host Core | Start, service and retire the verified session | No board preset dependency or repeated assembly checks. |
+| Platform Execution Binding | Connect monotonic time, wake delivery and serialized service to the external scheduler | Required independently of Input. A preset can supply it. |
+| BSP and other platform services | Wiring, device services and arbitration | Existing firmware may supply services and retain hardware authority. |
 | Input binding and target gate | Normalize source observations, establish presentation eligibility and retire sequences | Replace independently of the display transport. Execution checks provenance and the runtime dispatches actions. |
 | Execution and endpoint | Own the step and the one-shot handoff respectively | A concrete binding joins the two. The runtime has no board dependency. |
 | Product diagnostics and tools | Explain bounded outcomes and compare configuration evidence | Removing the observer preserves mandatory failure handling and the next legal actions. |
@@ -1195,9 +1323,9 @@ The following names illustrate responsibilities under Q01–Q03.
 
 | Candidate operation | Responsibility |
 | --- | --- |
-| `start()` | Product or runner executes one controlled activation and observes its result before any frame. |
-| `onWorkAvailable` | Signal the bound owner for control, device progress or ordinary demand, including `onDirty`. Preserve the single runtime wake binding. A notification grants no execution authority. |
-| `service()` | Check control first. Complete required retirement at a safe boundary, advance device work or admit at most one permitted runtime opportunity. Expose pending conditions, deadlines, exact outcome and completion. |
+| `start()` | Product or runner executes one controlled activation and observes its result before any frame. Success includes the initial Service Plan. |
+| `onWorkAvailable` | Prompt the bound owner to reconsider its wait for control, input, device progress or ordinary demand, including `onDirty`. Preserve the single runtime wake binding. A notification grants no execution authority. |
+| `service()` | Check control first. Complete required retirement at a safe boundary, advance device work or admit at most one permitted runtime opportunity. Return the exact outcome and updated Service Plan, including completed stop when applicable. |
 | `requestStop()` | Product requests orderly shutdown. The Host can require shutdown independently. Keep servicing until completion. |
 
 A demo `run()` can hide the explicit startup turn. A runner may deliver
@@ -1413,6 +1541,9 @@ same backing persists.
 | -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | Preset factories or explicit typed assembly        | Factories simplify known boards. Explicit assembly fits product-owned firmware.                                                           | Compare both using the same application-substitution scenario and adapter. Prefer shared lifecycle machinery if it keeps setup smaller and supports component replacement. |
 | Host runner or application-driven service | A runner simplifies desktop integration. Firmware retains scheduler authority. | Both use the same activation, runtime and teardown. Check responsiveness during transfers. |
+| Periodic polling, Host-issued timer commands or plan plus signal | Polling fits continuously serviced loops. Timer commands suit a dedicated runner. | Choose plan plus signal. Firmware can combine deadlines and a runner can arm timers. Either must handle newly urgent work during a wait. |
+| Validate inside Host Core or at assembly | Core could check inputs at activation. A separate validator can also check inert inputs in tests and tools. | Choose Assembly Validation. Keep checks for actual binding identity at construction and access validity during use. |
+| Common resource provider, independent local contracts or local contracts with shared rules | A provider centralizes discovery. Local contracts preserve specialized constraints. | Choose local contracts with shared rules. Two locally valid components can still disagree on capacity, identity or the lifetime of a shared allocation. Check those relationships at assembly. |
 | Build UI at startup, in ordinary execution or through a separate mount | Eager construction exposes UI failures earlier. Ordinary execution reuses derivation. A separate mount could enable independent replacement. | Choose ordinary execution. Require a concrete replacement or prewarming need before adding another lifecycle. |
 | Host tracks graph presence or consumes owner outcomes | A flag exposes first construction but duplicates publication state. Scoped outcomes preserve the actual reason to act. | Test first failure, a published empty screen and publication without display. Use Frontend outcomes. Reject a Host graph-presence flag. |
 | Explicit synchronous start or authorized first service (earlier option B) | Direct start separates setup cost and failure from scheduling. B needs fewer calls if registration itself grants authority and guarantees the first turn. | Prefer explicit start for controlled bring-up. B is equivalent if its authorized turn returns before any opportunity. An early poll of a dormant registration distinguishes the two. |
@@ -1472,6 +1603,44 @@ and sequencing; they do not define the general substitution test.
 | Configured Host obligations | Keep the controller fixed and build a fresh assembly per adapter. Compare pending and completed probe observations with the configuration tool. On the region-only assembly reject required scroll, admit permitted redraw when it fits and keep an independent screen eligible. Test pointer races and cancellation, resource identity, a borrowed alias and unknown driver cost. Reproduce component versions and board revision from a clean checkout. |
 
 Label results by source revision, compiler, flags and configuration. Record host rehearsal, target compilation and connected-device observations separately. Capture logical ordering under deterministic replay and label physical observations with their device configuration. These are planned checks. No qualifying runs for this revision are supplied.
+
+### Assembly Validation checks
+
+Run the same inputs through a preset and explicit assembly. Compare the
+ordered failure or report. Count zero factory calls on rejection and one
+construction and audit on success. Introduce a mismatch after construction
+and check cleanup before exposure. Separately replace a device with an
+identically described one or revoke access between probe and use. Require
+the binding owner to catch the change even when report equality succeeds.
+
+### Resource substitution checks
+
+1. Keep the preset and workload fixed. Substitute an endpoint with a
+   different declared in-flight byte limit. Reject a mismatch in either
+   direction at the endpoint stage. Repeat with an earlier text error and
+   preserve the first failing stage. No driver starts during validation.
+2. Keep the declared limits equal and invalidate the underlying binding.
+   Detect loss of the validated backing before use. Verify that changing
+   private storage behind an otherwise conforming adapter requires no
+   change to Host logic. Recheck affected resource and lifetime evidence.
+3. Give two consumers individually sufficient views of one reservation.
+   Reject conflicting access without a valid lifetime or arbitration proof.
+   Count a permitted shared reservation once. Exercise rollback and stop
+   with the other client still using the platform service.
+
+### Service Plan checks
+
+1. Replay identical grants on a manual loop and a sleeping runner. With
+   an Input sample due at 20 ms, a Backend poll at 50 ms and a UI window
+   of 250–251 ms, make the sample yield no observation. Verify both polls
+   leave the UI wake and deadline intact. Check a configuration without Input.
+2. Keep the display busy until 400 ms. Verify timely UI admission and
+   retention of the latest intent under backpressure. Reject a configuration
+   that cannot meet the admitted workload. Require no spin or action replay.
+3. Inject stop or an earlier deadline between plan publication and sleep.
+   Verify timely service despite coalescing, including when a long call
+   consumed part of the wait. Reject stale notifications after replacement.
+   Measure dispatch latency separately on each target.
 
 ### Client independence checks
 
@@ -1659,7 +1828,7 @@ formal RFC approval. Simulated outcomes do not close evidence gates.
 | --- | --- | --- | --- | --- | --- |
 | Q01 — What execution and failure contract bounds an opportunity and retires callbacks? | EI-004/005 | Maintainer chose C. First and later frames use ordinary grants. Preserve readiness and latest intent on busy. Keep one wake owner, exact outcomes and F-01–06. | Review model attachment, no-root failure, transfer evidence, combined faults and F-04/F-05 client boundary. | Contrast busy, counted refusal, partial mutation and failure after acceptance with diagnostics off. | **First-frame direction answered. Failure mapping open** under RFC-005 amendment. |
 | Q02 — Which uncancellable operations satisfy synchronous teardown? | EI-004/006/007 | Host closes ordinary admission on terminal fault and completes shutdown through service. Retire all accesses synchronously or prove independent ownership. | Confirm control delivery, startup cancellation, reentry and last-access proof. Two-phase retirement needs separate review. | Inject partial registration, idle fault, competing stop and late DMA. Check presentation authority after storage reuse. | **Stop direction answered. Startup interface open.** Adapter qualification remains Q06. |
-| Q03 — What public assembly/bindings serve independent client applications and integration authors? | EI-001/002/003/007 | Client assembles all application dependencies. Frontend exposes declarative state, observation and actions. Typed assembly binds UI services, input, wake and exact resources. | RFC-002/003 draft amendments; ADR-038 edge inventory and minimal export closure remain review work | Separately built client application uses a preset, substitutes input, reaches the same screen action via standard wake and binds exact resources; review every changed construction edge | **Direction answered; companion boundary/graph review open**; no ADR or Spec change |
+| Q03 — What public assembly/bindings serve independent client applications and integration authors? | EI-001/002/003/007 | Client assembles all application dependencies. Frontend exposes declarative state, observation and actions. Platform Execution uses Service Requirements, a Service Plan and a signal independently of Input. Assembly Validation checks compatibility before the factory supplies Host Core with verified bindings. | RFC-002/003 draft amendments; ADR-038 edge inventory and minimal export closure remain review work | Separately built client application uses a preset, substitutes input, reaches the same screen action via standard wake and binds exact resources; review every changed construction edge | **Direction answered; companion boundary/graph review open**; no ADR or Spec change |
 | Q04 — How are stack capabilities and screen requirements kept separate? | EI-006 and Host publication | Bounded typed façade; single GiftUICapabilities resolver; facts acquired outside pure validation; immutable Host snapshot; owner-defined requirement/fallback evaluation independently before each screen workload starts | RFC-006 and RFC-002 placement amendment review; exact minimal scrolling vocabulary/representation remains open | Same region-only Host rejects required-scroll A, admits explicit-redraw B and independent C within validated capacities; test probe cleanup | **Direction answered; companion owner review open**. No global scrollMode or module re-export |
 | Q05 — What rules govern support claims, and who makes actual commitments? | EI-005/006/008 | Named reproducible configurations/verified overrides and scoped evidence; configuration owner maintains checks, release owner publishes claim, possibly same person | Named assignments, supported variants and evidence remain release decisions; explicit I4 scope approval for expansion | Review override evidence applicability and successor release rehearsal | **Architecture direction answered**; individual support commitments are downstream, not RFC approval blockers |
 | Q06 — What evidence qualifies each borrowed/foreign route and strict Static resource guarantee? | EI-004/007, resource and lifetime decisions | Explicit reservation ledger and unknowns; P08 S1–S3 restrictions remain; replace or resolve actual adopted path | Actual-path ownership, allocation/stack and target evidence plus independent safety review | RP-01/03/04/08/09 checks scoped to selected routes; no restart of stopped P08 campaigns | **Implementation/adoption blocker**; becomes RFC blocker if no feasible selected route is evidenced |
@@ -1670,9 +1839,9 @@ formal RFC approval. Simulated outcomes do not close evidence gates.
 
 | Register | Proposed resolution to review | Distinguishing evidence or judgement |
 | --- | --- | --- |
-| Q01 | Reconcile [first work after activation](#first-frame-after-startup) with snapshot delivery, the first seal and the no-root failure route. Preserve [post-transfer evidence](#direct-frame-offer) and select one disposition for combined device and producer faults. | SPEC-001/009/010/013/014/015 owners check initial state, active-only execution, first routing, false acceptance and both error orders. RFC-005 checks F-01–06 without diagnostics. |
+| Q01 | Reconcile [first work after activation](#first-frame-after-startup) with snapshot delivery, the first seal and the no-root failure route. Preserve [post-transfer evidence](#direct-frame-offer) and select one disposition for combined device and producer faults. Specify incompatible timing windows, missed deadlines and clock failures. | SPEC-001/009/010/013/014/015 owners check initial state, active-only execution, first routing, false acceptance and both error orders. RFC-005 checks F-01–06 without diagnostics. |
 | Q02 | Confirm [service delivery](#opportunity-and-device-progress), [controlled startup](#startup-authority-and-service) and [cleanup-only access](#failed-start-cleanup-ownership-and-failure-delivery). Decide cancellation before active and nested entry outcomes. | SPEC-015 and ADR-038/039 review authority and lifetime. Qualify actual adapters under Q06, including queued callbacks and blocked executors. |
-| Q03 | Specify the minimal work and outcome contracts for the selected [Frontend subsystem](#frontend-subsystem). Remove domain roles from the proposed reusable interface. Review scoped access, UI workload, modeled eligibility, input and assets. | RFC-002/003 review exports and constructor edges. Demonstrate that equal reports cannot redirect work and stale contacts cannot activate a new binding. |
+| Q03 | Specify the minimal work and outcome contracts for the selected [Frontend subsystem](#frontend-subsystem). Keep domain roles outside the reusable interface. Define Swift representations for the selected [Platform Execution Binding](#opportunity-and-device-progress) and verify [plan delivery](#service-plan-checks) independently of Input. Specify how [Assembly Validation](#assembly-validation) results stay bound to the checked inputs. Review scoped access, UI workload, modeled eligibility, input and assets. | RFC-002/003 review exports and constructor edges. Demonstrate that equal reports cannot redirect work and stale contacts cannot activate a new binding. |
 | Q04 | Separate optional variants from the mandatory manifest and expose probe progress. Review [independent endpoint constraints](#independent-endpoint-validation) and per-screen workload admission. | RFC-006 and SPEC-015 owners check precedence, resolution count and same-description device replacement. Reject over-budget redraw without losing the independent screen. |
 
 Q05 keeps release assignments downstream. Q06 can reopen feasibility.
