@@ -70,6 +70,9 @@ related_future_work:
   - FW-044
   - FW-045
   - FW-047
+  - FW-048
+  - FW-049
+  - FW-050
 related_explorations:
   - EXP-002
 related_spikes:
@@ -297,7 +300,7 @@ They carry no module, allocation or public type requirement.
 | C01 | Product or preset → assembly | Same typed inputs for either path. Bind a client-declared UI and its requirements, device, overrides and authority. No domain factories or client dependency graph. | Q03 |
 | C02 | Assembly Validation → factory → Host Core | First ordered failure or immutable report for the checked inputs. Construct only after success. Deliver the matching assembly to Host Core after checking the actual bindings. | Q02–04 |
 | C03 | Profile and resource owners → assembly | Use [owner-specific contracts](#resource-provision-and-ownership) to match requirements to actual provision and evidence. Check permitted use, lifetime and last access. | Q03, Q06 |
-| C04 | Providers → GiftUICapabilities → clients | Resolve the stack once. Check each screen against the frozen result and its admitted workload. | Q04 |
+| C04 | Contributors → Assembly Validation → GiftUICapabilities → consumers | [Resolve the stack once](#capabilities-impact). Evaluate each screen independently against the frozen result. Admit only a variant with matching validated resources and workload. | Q03–04 |
 | C05 | Startup → product | Activate UI infrastructure once. Leave initial UI work pending without building a UI graph or starting product acquisition. Retire partial effects including those of a failing call before returning failure. | Q01–02 |
 | C06 | Client UI update or input → Execution → platform | Preserve SPEC-009 category order, ordering within categories and first-fact timing. Coalesce notifications without losing a pending initial invalidation or a control request. | Q01–03 |
 | C07 | Environment → session → runtime and back | Check binding, phase, reentry, control and time before acknowledging ordinary work. Finalize each admitted portion once. Return the outcome and [Service Plan](#opportunity-and-device-progress) to the owner. | Q01–03 |
@@ -675,6 +678,13 @@ Verify continuity of the actual binding before use as described under
 [independent endpoint validation](#independent-endpoint-validation).
 
 ### Frontend subsystem
+
+**Scope clarification · 2026-12-23.** Frontend independence separates
+responsibilities inside the current stack. Public contracts for adding
+platform-specific UI semantics to this Frontend ([FW-048](../future-work/fw-048-frontend-semantic-extensions.md))
+and supplying a replacement Frontend at assembly ([FW-049](../future-work/fw-049-replaceable-frontend.md))
+are compatible future directions. Current clients can compose supported
+views without either mechanism.
 
 **Maintainer decision for RFC-013 · 2026-12-22.** Frontend is an independent
 logical subsystem alongside Backend, as outlined in [discovery §25.1](../discovery/giftui-host-architecture-working-paper-v17.md#251-responsibilities-and-consumers).
@@ -1286,7 +1296,7 @@ These are logical responsibilities. Product boundaries and public type names rem
 | Product diagnostics and tools | Explain bounded outcomes and compare configuration evidence | Removing the observer preserves mandatory failure handling and the next legal actions. |
 | Renderer, surface and buffering | Produce agreed pixels and identify storage owner, limits and reuse rules | Consume render operations and presentation constraints. |
 | Presentation adapter and transport | Submit regions and report failure, completion and release | The adapter takes its transport from composition and remains reusable across boards. |
-| GiftUICapabilities | Resolve contributions and requirements | Hosts and tools consume a shared vocabulary and resolution behavior. |
+| GiftUICapabilities | Own Capability Resolution and Requirement Evaluation | Assembly Validation invokes resolution. Host Core and tools consume results without duplicating decision rules. |
 | Presets and Test Host | Supply production defaults or deterministic substitutes | Assemble lower-level modules through the public integration path. |
 
 ## Support Claims and Responsibilities
@@ -1346,9 +1356,25 @@ Use direct conformance for existing components when semantics match. A thin lang
 
 ## Capabilities Impact
 
-Use the single `GiftUICapabilities` resolver; components contribute evidence,
-not independently authoritative application feature flags. Structural/resource
-validation precedes publication. Existing ADR-017/019 and SPEC-004 require one
+**Q03/Q04 maintainer direction · 2026-12-23.** Keep
+[two operations](rfc-006-capability-system-architecture.md#resolution-and-evaluation-amendment--2026-12-23)
+in the independent `GiftUICapabilities` module.
+
+- **Capability Resolution.** Each participant supplies its own typed facts.
+  Assembly Validation alone invokes the resolver for the configured stack,
+  once at its designated stage. An earlier failure skips resolution. The
+  factory supplies independent constraints and verifies the actual binding.
+  Publish only after all mandatory checks succeed.
+- **Requirement Evaluation.** Before admitting a screen, apply its declared
+  requirements and permitted alternatives to that same snapshot. Match the
+  candidate to its validated workload and resources. A local rejection
+  leaves other screens eligible. Host Core performs no capability selection.
+
+The [general declaration and composition model](../reviews/rfc-013/q03/capability-composition.md)
+under review applies to GiftUI-defined families. A supplier can contribute
+through known roles. Assembly accepts no provider-defined family or change
+to the official vocabulary or rules ([FW-050](../future-work/fw-050-provider-defined-capability-families.md)).
+Existing ADR-017/019 and SPEC-004 require one
 immutable effective snapshot before the first run cycle; operational health
 changes do not renegotiate it. A changed component, policy, extent or resource
 configuration requires fresh validation and a fresh Host. Selecting a different
@@ -1359,21 +1385,24 @@ usable snapshot reaches an active runtime. The recommended candidate is a
 separate, explicitly fallible probe/attachment phase that establishes required
 facts, followed by existing pure resolution and reconciliation before admitting
 work. This requires review against SPEC-015 construction order (Q04); it must
-not introduce side effects into its pure validator. Missing mandatory stack capability prevents Host activation. Proposed
-per-screen requirements are evaluated against the frozen result before that
-screen/workload is activated: unavailable required behavior produces a screen diagnostic;
-optional behavior permits an explicit valid fallback selected before workload
-activation. The published choice is immutable for that active workload. All admitted screens and
-fallbacks must fit the prevalidated workload/resource envelope. A run-time device
-fault goes to health/failure handling, not mutation of the snapshot.
+not introduce side effects into its pure validator. Missing mandatory stack
+capability prevents Host activation. An unmet screen requirement yields a
+local diagnostic. The selected variant stays fixed for its active workload.
+Device faults follow the health and failure contracts.
 
 ### Independent endpoint validation
 
-The current Pi [assembly](../../Sources/SignalAnalyzerTargetHost/DynamicSignalAnalyzerPiAssembly.swift)
-obtains an effective value when preparing its endpoint input. The [common validator](../../Sources/GiftUIHostConfiguration/CheckedMVPHostConfigurationValidator.swift)
-also invokes the resolver. These are source locations. The full-path call count
-has not been measured. Removing the first call without replacing its input
-would leave the equality check without an independent expectation.
+The [Pi](../../Sources/SignalAnalyzerTargetHost/DynamicSignalAnalyzerPiAssembly.swift)
+and [nRF](../../Sources/SignalAnalyzerTargetHost/StaticSignalAnalyzerNRFAssembly.swift)
+assemblies obtain an effective value when preparing the endpoint input.
+The [common validator](../../Sources/GiftUIHostConfiguration/CheckedMVPHostConfigurationValidator.swift)
+also invokes the resolver. An [isolated check](../reviews/rfc-013/q03/capability-system.md#проверка-числа-вызовов)
+with synthetic storage audits counted two invocations on success for each
+assembly. With both an invalid graph and a missing display contribution,
+the preliminary call caused a capability failure before the graph check.
+Production startup on the targets remains unmeasured. Removing the first
+call without replacing its input would leave the equality check without
+an independent expectation.
 
 Propose the following change to the input of [SPEC-015 construction](../specs/spec-015-host-configuration.md#construction-and-validation)
 under Q04. Preserve its order and first-failure precedence.
@@ -1852,6 +1881,9 @@ successful unit test constitutes an architecture decision.
 
 | Existing record | Disposition and revisit trigger |
 | --- | --- |
+| [FW-048](../future-work/fw-048-frontend-semantic-extensions.md) | Extend the standard Frontend when a platform team demonstrates missing UI semantics that existing composition and equivalent Backend work cannot express. |
+| [FW-049](../future-work/fw-049-replaceable-frontend.md) | Revisit replacement at assembly when a second Frontend needs to reuse the stack and a translation or local extension cannot preserve its behavior. |
+| [FW-050](../future-work/fw-050-provider-defined-capability-families.md) | Revisit provider-defined families when an actual operation and consumer need a guarantee beyond GiftUI-defined contributions. |
 | FW-016, FW-030 | Distribution topology and integration experience feed this RFC. Revisit broader packaging once clean-consumer results justify additional products. The minimal public consumption path stays in scope. |
 | EXP-002, SPIKE-014 | Existing preparation and external-access baseline. Refresh applicable evidence when source, visibility, toolchain or configuration changes. |
 | SPIKE-068 | Retain the transfer-bound finding as candidate-specific evidence. Revisit its applicability when a materially different transfer strategy or a verified target configuration is available. |

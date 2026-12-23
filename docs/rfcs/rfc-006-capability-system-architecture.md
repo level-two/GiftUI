@@ -35,6 +35,7 @@ related_future_work:
   - FW-014
   - FW-015
   - FW-018
+  - FW-050
 related_explorations: []
 related_spikes:
   - SPIKE-001
@@ -45,6 +46,47 @@ target_milestone: MVP
 ---
 
 # RFC-006: GiftUI Capability System Architecture
+
+## Resolution and evaluation amendment — 2026-12-23
+
+**Maintainer direction for RFC-013, Q03 and Q04.** Keep
+`GiftUICapabilities` as the independent owner of the vocabulary and rules
+for two operations. The [Host contract](rfc-013-external-application-and-backend-integration.md#capabilities-impact)
+owns when they are invoked and which validated inputs reach them.
+
+| Operation | Inputs and decision | Lifetime |
+| --- | --- | --- |
+| **Capability Resolution** | Apply mandatory stack requirements to owner contributions and explicit policy. Check technical compatibility before preferences. Produce an effective selection with bounds or a typed reason for absence. | Assembly Validation is the single caller during Host assembly. An earlier validation failure makes zero calls. A successful selection stays fixed for the assembled session. |
+| **Requirement Evaluation** | Evaluate a consumer's declared alternatives against that snapshot. Only explicitly permitted alternatives are eligible. Admission also requires the matching workload and resources to have passed validation. | Repeat for independent screens without probing, changing the stack or selecting a different realization. Keep the chosen variant fixed for the active workload. |
+
+Each component declares its own facts through an adapter. No contributor
+can establish an end-to-end guarantee alone. Host Core consumes the validated
+configuration and handles operational outcomes. Busy, disconnection and
+failure leave the capability snapshot unchanged. A screen rejection alone
+does not invalidate the session or reject unrelated workloads.
+
+**Maintainer decision on supplier scope · 2026-12-23.** GiftUI owns the
+capability catalogue and each family's definition. A supplier can implement
+a defined role and provide values through its existing contract. A provider
+package cannot add or extend a family, introduce a field or role, change
+resolution rules or register entries in the official snapshot. Adding a
+family requires a GiftUI vocabulary decision supported by fixtures.
+Supplier-defined families are deferred to [FW-050](../future-work/fw-050-provider-defined-capability-families.md).
+
+**Composition direction for review.** Seek one declaration and composition
+model across GiftUI-defined typed families. A family defines its roles, multiplicities,
+compatibility rules, effective bounds and reasons for absence. A component
+may supply several roles. A new implementation of an existing role should
+require no change to the resolver. The [composition review](../reviews/rfc-013/q03/capability-composition.md)
+tests whether independent facts can be combined without claiming support
+across incompatible paths.
+
+These are post-MVP design decisions and a proposal for the general mechanism.
+The four roles of `rasterPresentation` remain the only implemented catalogue
+under SPEC-004. The representation, cross-family constraints and public API
+remain open. [FW-008](../future-work/fw-008-generalized-component-traits.md)
+continues to cover generalized discovery and extensibility. This amendment
+does not change accepted ADRs or Specs.
 
 ## Capability scope clarification — 2026-12-23
 
@@ -72,7 +114,7 @@ PROPOSAL-007, not an expansion of the historical MVP milestone below.
 
 ### Immutable stack capabilities and independent screen requirements
 
-Recommend a bounded typed application façade and the smallest fixture-driven
+Consider a bounded typed application façade and the smallest fixture-driven
 extension for required hardware scrolling and explicitly permitted redraw.
 `GiftUICapabilities` remains the sole owner of capability resolution and the
 rules applying screen requirements/fallback policy. GiftUI does not re-export
@@ -82,7 +124,7 @@ Concrete façade placement/types require coordinated SPEC-002/004/015 review.
 
 Acquire needed platform facts outside pure Host validation. The product/platform
 binding owns side effects and synchronous cleanup; pass owned immutable facts
-to the existing ordered validator. Resolve the assembled stack once before Host
+to Assembly Validation. Resolve the assembled stack once before Host
 activation. Unresolved required facts prevent activation; operational health and
 busy status do not mutate the frozen snapshot. Record configured inputs separately
 from physical unit/probe/session observations. No live re-resolution is introduced.
@@ -803,6 +845,9 @@ catalogue and resolution need are established.
   general measured realization planner.
 - [FW-008](../future-work/fw-008-generalized-component-traits.md) preserves an
   open generalized Trait subsystem.
+- [FW-050](../future-work/fw-050-provider-defined-capability-families.md)
+  covers supplier-defined families. Revisit when a concrete consumer and
+  implementation require a guarantee outside the existing vocabulary.
 - [FW-014](../future-work/fw-014-replayable-operation-delivery.md) preserves a
   possible replayable operation contract for a future measured raster need;
   it does not add another MVP payload-lifetime mode.

@@ -1,5 +1,9 @@
 # Q03 · состав GiftUI Host и границы ответственности
 
+**Решение Q04 · 23 декабря.** Поставщик может реализовать известную роль. Семейства, состав полей и правила разрешения определяет GiftUI. По итогам [исследования](external-capability-families.md) отдельно сохранены [расширяемый Frontend](../../../future-work/fw-048-frontend-semantic-extensions.md), [заменяемый Frontend](../../../future-work/fw-049-replaceable-frontend.md) и [семейства от поставщиков](../../../future-work/fw-050-provider-defined-capability-families.md).
+
+**Решение по возможностям от 23 декабря.** [GiftUICapabilities](capability-system.md) владеет правилами выбора возможностей стека и проверки требований экранов. Только Assembly Validation вызывает resolver при сборке. [Общий механизм декларации и композиции](capability-composition.md) вынесен на обсуждение. Изолированная проверка Pi и nRF выявила расхождение с требуемым порядком вызовов.
+
 **Решение по ресурсам от 23 декабря.** Выбран [вариант C для ресурсов](resource-provision.md). Участники используют специализированные контракты с общими правилами описания требований, предоставления, владения и времени жизни. Общий Resource Provider не требуется. Полноценный Resource Manager в текущий этап не входит. [Assembly Validation](../../../rfcs/rfc-013-external-application-and-backend-integration.md#assembly-validation) проверяет совместимость отдельно от Host Core. Открыта форма передачи проверенной конфигурации и привязок.
 
 **Решение по границе от 23 декабря.** [Platform Execution](platform-execution.md) — обязательная инфраструктурная зависимость с самостоятельным контрактом. Её можно заменить независимо от Input. Выбран [вариант C](platform-execution.md#6-варианты-контракта). Участники сообщают Service Requirements, Host Core возвращает Service Plan, а сигнал требует пересмотреть ожидание. Конкретный Swift API и проверки адаптеров остаются открытыми.

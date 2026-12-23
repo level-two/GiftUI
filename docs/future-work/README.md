@@ -22,6 +22,17 @@ FW-034 is reserved in the [preparation archive](../iterations/iteration-003-revi
 
 - [FW-047: Independent Host and Application Lifetimes](fw-047-independent-host-and-application-lifetimes.md) asks when a product needs to preserve an initialized Host across application changes.
 
+## Platform-specific graphics and UI
+
+These are independent questions. The current Host accepts contributions for
+GiftUI-defined roles. The catalogue remains under GiftUI ownership.
+
+| Capture | Question preserved |
+| --- | --- |
+| [FW-048 · Frontend semantic extensions](fw-048-frontend-semantic-extensions.md) | Can a platform team add an operation to the standard Frontend while preserving layout, publication and input guarantees? |
+| [FW-049 · Replaceable Frontend](fw-049-replaceable-frontend.md) | Can a different Frontend reuse Host Core, Input and Backend through a checked assembly contract? |
+| [FW-050 · Provider-defined capability families](fw-050-provider-defined-capability-families.md) | When would suppliers need to introduce a new semantic guarantee into the official resolution process? |
+
 ## Vision-related opportunities
 
 These captures originated in the [long-term vision](../VISION.md) discussion.
