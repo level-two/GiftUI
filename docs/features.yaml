@@ -31,6 +31,11 @@ features:
   # Prior approved baseline 87490c93 retained in each RFC; accepted ADRs/Specs unchanged.
   # November answers and companion amendments: docs/reviews/rfc-013/answers-and-companion-amendments.md.
   external-application-integration:
+    # 2026-12-26 RFC-006 / RFC-013 Q04 option A fixes component choices at Host assembly. Live reselection deferred to FW-051.
+    # 2026-12-26 SPIKE-076 feeds RFC-013 Q04 with evidence on bounded type discovery and conditional workload admission. No production change.
+    # 2026-12-26 Q04 component choice, Body hints and shared hardware limits under review in RFC-002/006/013. See docs/reviews/rfc-013/q04/public-contract.md.
+    # 2026-12-26 RFC-013 / RFC-006 Q04 maintainer decisions and RFC-002 façade review. See docs/reviews/rfc-013/q04/public-contract.md.
+    # 2026-12-23 RFC-006 / RFC-013 Q04 review of endpoint provenance, variant admission and mixed failures. See docs/reviews/rfc-013/q04/README.md.
     # 2026-12-23 RFC-013 Q03 composition direction settled. Public access, graph and consumer proof remain open. See docs/reviews/rfc-013/q03/conclusion.md.
     # 2026-12-23 RFC-013 / RFC-006 Q03–04 distinguish one stack resolution from per-screen requirement evaluation. See docs/reviews/rfc-013/q03/capability-composition.md.
     # 2026-12-23 RFC-013 Q03 separates Assembly Validation from Host Core. See C02 and docs/reviews/rfc-013/q03/resource-provision.md.

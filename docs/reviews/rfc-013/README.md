@@ -18,6 +18,22 @@ is [RFC-013 Open Questions](../../rfcs/rfc-013-external-application-and-backend-
 
 ## Current handoff
 
+**26 December 2026 · Q04 timing.** Option A fixes each implementation at
+Host assembly. [FW-051](../../future-work/fw-051-component-reselection.md)
+records the trigger for reconsidering live reselection.
+
+**26 December 2026 · [Q04 maintainer decisions](q04/README.md#четыре-решения-для-rfc).**
+Retain the complete checked endpoint projection, take the first eligible
+variant in client order, allow explicit safe exclusion of an unprobed optional
+path and keep the ranked primary failure with a separate policy explanation.
+The [public screen contract](q04/public-contract.md) remains a proposal.
+
+**23 December 2026 · [Q04 review](q04/README.md).** The draft links the
+selected endpoint to the complete validated projection and tests each
+screen alternative against its own workload. Isolated checks reproduced
+a bootstrap mismatch and the mixed policy/capacity outcome. SPEC-015
+input changes, SPEC-004 precedence and variant preference were open at that review.
+
 **23 December 2026 · [Q03 closing review](q03/conclusion.md).** The draft
 settles subsystem responsibilities and the common composition path. Three
 independent reviews checked the client, porting and maintainer perspectives.

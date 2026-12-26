@@ -6,7 +6,7 @@ status: draft
 authors:
   - codex
 created: 2026-10-05
-updated: 2026-12-23
+updated: 2026-12-26
 proposal:
   - PROPOSAL-007
 related_rfcs:
@@ -52,6 +52,7 @@ related_specs:
   - SPEC-003
   - SPEC-004
   - SPEC-005
+  - SPEC-006
   - SPEC-008
   - SPEC-009
   - SPEC-010
@@ -73,11 +74,13 @@ related_future_work:
   - FW-048
   - FW-049
   - FW-050
+  - FW-051
 related_explorations:
   - EXP-002
 related_spikes:
   - SPIKE-014
   - SPIKE-068
+  - SPIKE-076
 supersedes: []
 superseded_by: []
 target_milestone: ITERATION-004
@@ -1394,10 +1397,17 @@ in the independent `GiftUICapabilities` module.
   once at its designated stage. An earlier failure skips resolution. The
   factory supplies independent constraints and verifies the actual binding.
   Publish only after all mandatory checks succeed.
-- **Requirement Evaluation.** Before admitting a screen, apply its declared
-  requirements and permitted alternatives to that same snapshot. Match the
-  candidate to its validated workload and resources. A local rejection
-  leaves other screens eligible. Host Core performs no capability selection.
+- **Requirement Evaluation.** During assembly, apply the declared requirements
+  and permitted alternatives to that same snapshot. Match each candidate to
+  its validated workload and resources. A local rejection leaves other screens
+  eligible. Host Core performs no capability selection.
+
+**Maintainer decision · 2026-12-26 · Option A.** Fix the implementation
+for each declared component use when assembling the Host, before startup.
+Independent screens can retain different choices. Admission checks current
+authority against the recorded choice. Opening a screen, taking a different
+branch or drawing a frame never reselects an implementation. Changing that
+choice requires fresh assembly.
 
 The [general declaration and composition model](../reviews/rfc-013/q03/capability-composition.md)
 under review applies to GiftUI-defined families. A supplier can contribute
@@ -1413,13 +1423,17 @@ Probe-dependent facts remain unresolved **before activation**. No partially
 usable snapshot reaches an active runtime. The recommended candidate is a
 separate, explicitly fallible probe/attachment phase that establishes required
 facts, followed by existing pure resolution and reconciliation before admitting
-work. This requires review against SPEC-015 construction order (Q04); it must
-not introduce side effects into its pure validator. Missing mandatory stack
+work. Review this against SPEC-015 construction order without introducing
+side effects into its pure validator. Missing mandatory stack
 capability prevents Host activation. An unmet screen requirement yields a
-local diagnostic. The selected variant stays fixed for its active workload.
+local diagnostic. The selected variant stays fixed for the assembled Host.
 Device faults follow the health and failure contracts.
 
 ### Independent endpoint validation
+
+**Q04 maintainer decisions · 2026-12-26.** The [joint review and checks](../reviews/rfc-013/q04/README.md)
+cover the validator and preset bootstrap together. This changes proposed
+inputs and the handoff to construction. Current SPEC-015 remains in force.
 
 The [Pi](../../Sources/SignalAnalyzerTargetHost/DynamicSignalAnalyzerPiAssembly.swift)
 and [nRF](../../Sources/SignalAnalyzerTargetHost/StaticSignalAnalyzerNRFAssembly.swift)
@@ -1433,7 +1447,7 @@ Production startup on the targets remains unmeasured. Removing the first
 call without replacing its input would leave the equality check without
 an independent expectation.
 
-Propose the following change to the input of [SPEC-015 construction](../specs/spec-015-host-configuration.md#construction-and-validation)
+Use the following direction for the draft amendment to [SPEC-015 construction](../specs/spec-015-host-configuration.md#construction-and-validation)
 under Q04. Preserve its order and first-failure precedence.
 
 1. Before validation the platform owner exposes a bounded preparation
@@ -1443,7 +1457,13 @@ under Q04. Preserve its order and first-failure precedence.
    The authorized platform owner supplies any required probe result with
    binding identity and validity. It owns provisional cleanup. Missing
    mandatory facts prevent dependent activation. The pure validator performs
-   no probe, foreign callback or live construction.
+   no probe, foreign callback or live construction. Pending evidence and
+   failed acquisition are preparation outcomes. A completed negative
+   observation is a fact the resolver can use. The product may explicitly
+   exclude an optional path before validation only when the remaining stack
+   is demonstrably safe without that probe. Preserve "not checked" separately from "checked
+   and absent". A fact needed for shared resource safety is mandatory.
+   A late result cannot amend a live snapshot.
 2. Validate the graph, selected profile and storage audit, exact text
    resources and complete mandatory workload. In the proposed extension
    below, also check optional screen alternatives independently against
@@ -1462,6 +1482,40 @@ under Q04. Preserve its order and first-failure precedence.
    probed device and the actual shared health owner. A reopen that invalidates
    the proof requires retirement and fresh validation even if all descriptor
    values match. This construction check performs no second resolution.
+
+**Keep the checked projection through construction.** The current
+[validator input](../specs/spec-015-host-configuration.md#types--apis)
+and [preset bootstrap](../../Sources/GiftUIHostConfiguration/HostPresetBootstrap.swift)
+both expect an endpoint that already contains an effective value. Replace
+both requirements in the proposed contract. Before validation supply
+inert factory data, with one entry for a fixed preset. If multiple paths
+are supported, the selection must identify exactly one matching entry.
+Check required operations and stream lifetime against independent owner
+facts. Do not copy requirements into evidence of producer support.
+
+Stage 6 retains the full checked projection together with the stage 5
+selection. Release this binding to construction only after stage 9 succeeds.
+The factory must account for the same configuration, evidence, owners and
+access grants. Compare the constructed endpoint to the retained projection,
+including limits outside the effective snapshot. No caller-supplied second
+expectation can replace it. A mismatch retires the partial instance before
+publication. The public report can remain smaller and read-only.
+
+In an [isolated bootstrap check](../reviews/rfc-013/q04/README.md#передача-конфигурации-фабрике),
+validation used a tile-visit limit of 80. The factory audit reported 79.
+Bootstrap rejected that change when the separate expectation remained 80,
+but returned a constructed instance when the expectation also became 79.
+The proposed contract must reject both changes.
+
+**First failure.** For inputs that reach pure validation, preserve the
+stage order through the assembly wrapper. Carry fallible preparations such
+as the storage audit to their owning checks. A bad graph precedes an audit
+failure or a missing contribution. A bad mandatory workload precedes a
+factory descriptor mismatch. Do not collapse descriptor construction
+failure into a capability invariant error. A raw adapter rejection before
+typed insertion is distinct from a missing role in a representable buffer.
+See [RFC-006 on precedence](rfc-006-capability-system-architecture.md#q04-mixed-failure-precedence)
+for the separate question within the resolver.
 
 For example, a full-surface realization needing up to 240 damaged rows in
 one payload cannot use a target capped at 16 regions per payload. Where the
@@ -1490,14 +1544,17 @@ closed raster-presentation vocabulary, and portable `GiftUI` does not re-export
 RFC-006/ADR-018–020/SPEC-004 owner amendment (Q04), not a new flag inserted by
 this RFC. An independent screen continues on the **same Host**, as required by the
 accepted Proposal. Screen admission reads the same immutable snapshot; it does
-not rerun resolution or change the graph. Q04 must specify this distinction
-from the existing required raster family startup gate. A screen outside the
+not rerun resolution or change the graph. This leaves the existing required raster family startup gate intact. A screen outside the
 prevalidated envelope needs a new composition, not a hidden capacity increase.
 
-Check the first-screen case as well: rejection of screen A's requirements occurs
-before its workload is admitted and is not an attempted initial-root derivation.
-B can still be selected for the same configured Host, with activation performed
-once after valid selection. Under current SPEC-015 an initial-root failure
+Screen admission is independent of session startup. A product can check A
+against the validated composition before startup, choose B if A is rejected,
+and activate once. In the proposed split it can also request A after startup.
+Reject A before running its body. Preserve an existing admitted workload or
+the initial pending UI intent. The client can select an eligible B in the
+same application without restarting the session. A rejection alone neither
+requests a retry nor authorizes repeated service. A's rejection is not an
+attempted initial-root derivation. Under current SPEC-015 an initial-root failure
 during activation still requires cleanup and a fresh Host. Review the
 [proposed runtime handling](#first-frame-after-startup) separately.
 Never call activate again on a failed instance.
@@ -1520,14 +1577,25 @@ binding must correlate each allowed choice with its validated workload,
 resources and limits before admitting it. No optional screen rule weakens
 the required Analyzer profile.
 
+Use [the selected order of alternatives](rfc-006-capability-system-architecture.md#q04-composing-requirements)
+for each screen. Correlate the validated composition, screen, variant,
+workload and resources. A semantic pass for one and a workload pass for
+another cannot authorize either. Check structural identity, action and
+input bounds, exact text resources and capacities. If old and new content
+can coexist, validate the combined peak or forbid that overlap. Two
+separately valid six-operation workloads can exceed a ten-operation limit
+during a transition. A malformed shared manifest or missing mandatory
+resource remains a composition failure. A well-formed optional alternative
+outside the provision is locally ineligible.
+
 For each result expose the requirement, effective supported behavior, limiting
 component and configuration identity. Separate declared configuration,
 probe observation, selected policy, operational health and evidence of support.
 Host and tools use identical resolver inputs/results. The façade supplies
 portable typed requirements/read-only results without re-exporting
 GiftUICapabilities; the separate capability-owner amendment defines resolution
-for required hardware scrolling and explicitly permitted redraw. Q04 retains
-this recommendation pending maintainer and owner approval. A Static device needs
+for required hardware scrolling and explicitly permitted redraw. The public
+façade and exact vocabulary remain open for review. A Static device needs
 the bounded effective values and failure facts required for execution. Full
 provenance, explanatory strings, dependency graph and evidence can be emitted
 at build time, joined by configuration identity. Keep that reproducible identity separate
@@ -1545,6 +1613,71 @@ both vendors honored their local contracts. Resolve only end-to-end exposed
 behavior, invalidate affected evidence, and require Q04 vocabulary review.
 A capability pass cannot certify memory fit when the new driver's cost is
 unknown; QA replay and a commercial shipping decision need different evidence.
+
+### Public screen contract
+
+**Proposal for discussion · 2026-12-26.** The [four Q04 decisions](../reviews/rfc-013/q04/README.md#четыре-решения-для-rfc)
+determine selection and validation. They leave the declaration site and
+the [shape of the public result](rfc-006-capability-system-architecture.md#q04-public-result-proposal)
+open. The proposed unit is a bounded UI workload. A screen is an example,
+with no requirement for GiftUI to own navigation or maintain a screen registry.
+
+1. **Express intent through components.** In the maintainer's
+   [component proposal](../reviews/rfc-013/q04/public-contract.md)
+   the UI author picks an adaptive or specialized component. Frontend
+   can use compiler-inferred `Body` and component type parameters to
+   identify possible uses without evaluating a view. Keep concurrent
+   siblings distinct from alternative branches. Unknown structure needs
+   explicit evidence before any guarantee depending on it. A manually
+   authored screen plan remains an alternative, with no requirement to
+   repeat every component's policy at the application boundary.
+2. **Bind before validation.** The composition supplies the declaration
+   as data and binds each variant to its own workload, assets and capacities.
+   Capture a single immutable value for this assembly. Do not read a computed
+   property again during validation or rely on a type name for identity.
+3. **Request and admit.** The application requests a declared workload.
+   Check its applicable constraints against the frozen selection. Before
+   admitting it, verify the live composition, declaration and workload binding
+   and the session phase. Only a current, eligible choice may enter ordinary
+   UI work. A preflight result or a client-constructed variant value alone
+   cannot authorize execution.
+4. **Build within the admitted choice.** Frontend supplies the selected
+   behavior to each component on a permitted UI opportunity. Updates within
+   its bounds require no new choice. A change outside those bounds needs
+   another declared and admitted workload, or fresh assembly if the
+   configuration must change. Preserve the current admissible workload
+   on local rejection. No undeclared fallback, service loop or second start.
+
+**Shared constraint.** Two simultaneous scroll regions may each be
+eligible for the only hardware scroll window when considered separately.
+Check the combined workload. A strict vertical region plus an adaptive
+one may fit with hardware for the first and redraw for the second. Two
+strict regions cannot both claim that window. Mutually exclusive uses
+need no simultaneous reservation if the old access is proven retired.
+Selection must not depend on traversal order. The tie rule for equal
+adaptive requests and the point at which layout-dependent conditions
+can safely be decided remain open. No global resource manager is assumed.
+
+**Static discovery review · 2026-12-26.** [SPIKE-076](../spikes/spike-076-static-requirement-discovery.md)
+found that inferred types can supply conservative bounds without executing
+a body. Prepare bounded data before pure validation. A public static member
+can run arbitrary client code. Limit both depth and total work, keep
+occurrence multiplicity and distinguish unknown structure from zero demand.
+No generated occurrence graph, active branch or client callback becomes a
+validator input. Runtime retains topology and enforces actual limits.
+
+Verify one compatible assignment across all supported states of the
+assembly. A different feasible assignment for each state is insufficient
+if a shared component would need to switch. Live reselection is deferred
+to [FW-051](../future-work/fw-051-component-reselection.md). The discovery mechanism, trust boundary
+and handling of unresolved geometry remain open for owner review.
+
+Exercise the [authoring cases](../reviews/rfc-013/q04/public-contract.md)
+with a portable client and an integration adapter. Reject a result from
+another assembly even for identical screen types and configuration values.
+Check that a rejected variant never executes its body or Canvas closure.
+This contract requires no additional lifecycle phase or separate public
+screen protocol.
 
 ## Backend Impact
 
@@ -1890,7 +2023,7 @@ formal RFC approval. Simulated outcomes do not close evidence gates.
 | Q01 — What execution and failure contract bounds an opportunity and retires callbacks? | EI-004/005 | Maintainer chose C. First and later frames use ordinary grants. Preserve readiness and latest intent on busy. Keep one wake owner, exact outcomes and F-01–06. | Review model attachment, no-root failure, transfer evidence, combined faults and F-04/F-05 client boundary. | Contrast busy, counted refusal, partial mutation and failure after acceptance with diagnostics off. | **First-frame direction answered. Failure mapping open** under RFC-005 amendment. |
 | Q02 — Which uncancellable operations satisfy synchronous teardown? | EI-004/006/007 | Host closes ordinary admission on terminal fault and completes shutdown through service. Retire all accesses synchronously or prove independent ownership. | Confirm control delivery, startup cancellation, reentry and last-access proof. Two-phase retirement needs separate review. | Inject partial registration, idle fault, competing stop and late DMA. Check presentation authority after storage reuse. | **Stop direction answered. Startup interface open.** Adapter qualification remains Q06. |
 | Q03 — What public assembly/bindings serve independent client applications and integration authors? | EI-001/002/003/007 | Client assembles all application dependencies. Frontend exposes declarative state, observation and actions. Platform Execution uses Service Requirements, a Service Plan and a signal independently of Input. Assembly Validation checks compatibility before the factory supplies Host Core with verified bindings. | RFC-002/003 draft amendments; ADR-038 edge inventory and minimal export closure remain review work | Separately built client application uses a preset, substitutes input, reaches the same screen action via standard wake and binds exact resources; review every changed construction edge | **[Composition decision recorded](#q03-composition-decision).** Public access, graph review and running consumer proof remain open. No ADR or Spec change. |
-| Q04 — How are stack capabilities and screen requirements kept separate? | EI-006 and Host publication | Bounded typed façade; single GiftUICapabilities resolver; facts acquired outside pure validation; immutable Host snapshot; owner-defined requirement/fallback evaluation independently before each screen workload starts | RFC-006 and RFC-002 placement amendment review; exact minimal scrolling vocabulary/representation remains open | Same region-only Host rejects required-scroll A, admits explicit-redraw B and independent C within validated capacities; test probe cleanup | **Direction answered; companion owner review open**. No global scrollMode or module re-export |
+| Q04 — How are stack capabilities and screen requirements kept separate? | EI-006 and Host publication | Bounded typed façade; single GiftUICapabilities resolver; facts acquired outside pure validation; immutable Host snapshot; per-use implementation choices fixed at assembly and checked at admission | RFC-006 and RFC-002 placement amendment review; exact minimal scrolling vocabulary/representation remains open | Same region-only Host rejects required-scroll A, admits explicit-redraw B and independent C within validated capacities; test probe cleanup | **[Four decisions recorded](../reviews/rfc-013/q04/README.md#четыре-решения-для-rfc).** Public contract and owner review open. No global scrollMode or module re-export |
 | Q05 — What rules govern support claims, and who makes actual commitments? | EI-005/006/008 | Named reproducible configurations/verified overrides and scoped evidence; configuration owner maintains checks, release owner publishes claim, possibly same person | Named assignments, supported variants and evidence remain release decisions; explicit I4 scope approval for expansion | Review override evidence applicability and successor release rehearsal | **Architecture direction answered**; individual support commitments are downstream, not RFC approval blockers |
 | Q06 — What evidence qualifies each borrowed/foreign route and strict Static resource guarantee? | EI-004/007, resource and lifetime decisions | Explicit reservation ledger and unknowns; P08 S1–S3 restrictions remain; replace or resolve actual adopted path | Actual-path ownership, allocation/stack and target evidence plus independent safety review | RP-01/03/04/08/09 checks scoped to selected routes; no restart of stopped P08 campaigns | **Implementation/adoption blocker**; becomes RFC blocker if no feasible selected route is evidenced |
 | Q07 — What executable matched control demonstrates setup reduction on each configuration? | EI-003 | Existing SPIKE-014 proves access gaps, not setup reduction. Compare existing reference assembly and candidate with same behavior/toolchain | Reproducible controls, action and maintained-file counts; generated inputs/prerequisites inventory | Reproduce controls on all four configurations before reporting improvement | **Downstream acceptance evidence gate**; no current improvement claim |
@@ -1903,7 +2036,7 @@ formal RFC approval. Simulated outcomes do not close evidence gates.
 | Q01 | Reconcile [first work after activation](#first-frame-after-startup) with snapshot delivery, the first seal and the no-root failure route. Preserve [post-transfer evidence](#direct-frame-offer) and select one disposition for combined device and producer faults. Specify incompatible timing windows, missed deadlines and clock failures. | SPEC-001/009/010/013/014/015 owners check initial state, active-only execution, first routing, false acceptance and both error orders. RFC-005 checks F-01–06 without diagnostics. |
 | Q02 | Confirm [service delivery](#opportunity-and-device-progress), [controlled startup](#startup-authority-and-service) and [cleanup-only access](#failed-start-cleanup-ownership-and-failure-delivery). Decide cancellation before active and nested entry outcomes. | SPEC-015 and ADR-038/039 review authority and lifetime. Qualify actual adapters under Q06, including queued callbacks and blocked executors. |
 | Q03 | Specify the minimal work and outcome contracts for the selected [Frontend subsystem](#frontend-subsystem). Keep domain roles outside the reusable interface. Define Swift representations for the selected [Platform Execution Binding](#opportunity-and-device-progress) and verify [plan delivery](#service-plan-checks) independently of Input. Specify how [Assembly Validation](#assembly-validation) results stay bound to the checked inputs. Review scoped access, UI workload, modeled eligibility, input and assets. | RFC-002/003 review exports and constructor edges. Demonstrate that equal reports cannot redirect work and stale contacts cannot activate a new binding. |
-| Q04 | Separate optional variants from the mandatory manifest and expose probe progress. Review [independent endpoint constraints](#independent-endpoint-validation) and per-screen workload admission. | RFC-006 and SPEC-015 owners check precedence, resolution count and same-description device replacement. Reject over-budget redraw without losing the independent screen. |
+| Q04 | Review [public screen declarations](#public-screen-contract) against the selected [endpoint handoff](#independent-endpoint-validation), safe optional probe exclusion and [ordered alternatives](rfc-006-capability-system-architecture.md#q04-composing-requirements). | Reconcile [mixed failure precedence](rfc-006-capability-system-architecture.md#q04-mixed-failure-precedence) with SPEC-004. Verify one resolution, reject a changed projection or device and isolate an over-budget redraw. |
 
 Q05 keeps release assignments downstream. Q06 can reopen feasibility.
 Q07 requires matched controls. Neither an unrun integration check nor a
@@ -1913,6 +2046,8 @@ successful unit test constitutes an architecture decision.
 
 | Existing record | Disposition and revisit trigger |
 | --- | --- |
+| [FW-051](../future-work/fw-051-component-reselection.md) | Revisit component reselection only when a required application scenario on a concrete target cannot fit a fixed assignment. |
+| [SPIKE-076](../spikes/spike-076-static-requirement-discovery.md) | Completed type and branch probes. Recheck before selecting a public discovery hook, changing branch allocation or claiming Embedded cost bounds. |
 | [FW-048](../future-work/fw-048-frontend-semantic-extensions.md) | Extend the standard Frontend when a platform team demonstrates missing UI semantics that existing composition and equivalent Backend work cannot express. |
 | [FW-049](../future-work/fw-049-replaceable-frontend.md) | Revisit replacement at assembly when a second Frontend needs to reuse the stack and a translation or local extension cannot preserve its behavior. |
 | [FW-050](../future-work/fw-050-provider-defined-capability-families.md) | Revisit provider-defined families when an actual operation and consumer need a guarantee beyond GiftUI-defined contributions. |

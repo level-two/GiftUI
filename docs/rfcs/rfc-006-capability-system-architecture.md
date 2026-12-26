@@ -6,7 +6,7 @@ status: draft
 authors:
   - Yauheni Lychkouski
 created: 2026-08-15
-updated: 2026-12-23
+updated: 2026-12-26
 proposal:
   - PROPOSAL-007
   - PROPOSAL-004
@@ -36,6 +36,7 @@ related_future_work:
   - FW-015
   - FW-018
   - FW-050
+  - FW-051
 related_explorations: []
 related_spikes:
   - SPIKE-001
@@ -57,7 +58,7 @@ owns when they are invoked and which validated inputs reach them.
 | Operation | Inputs and decision | Lifetime |
 | --- | --- | --- |
 | **Capability Resolution** | Apply mandatory stack requirements to owner contributions and explicit policy. Check technical compatibility before preferences. Produce an effective selection with bounds or a typed reason for absence. | Assembly Validation is the single caller during Host assembly. An earlier validation failure makes zero calls. A successful selection stays fixed for the assembled session. |
-| **Requirement Evaluation** | Evaluate a consumer's declared alternatives against that snapshot. Only explicitly permitted alternatives are eligible. Admission also requires the matching workload and resources to have passed validation. | Repeat for independent screens without probing, changing the stack or selecting a different realization. Keep the chosen variant fixed for the active workload. |
+| **Requirement Evaluation** | Evaluate explicitly permitted alternatives against the snapshot and their validated workloads and resources. | During Host assembly, retain the choice or local rejection for each declared use. Later screen requests read the result and check admission. |
 
 Each component declares its own facts through an adapter. No contributor
 can establish an end-to-end guarantee alone. Host Core consumes the validated
@@ -87,6 +88,134 @@ under SPEC-004. The representation, cross-family constraints and public API
 remain open. [FW-008](../future-work/fw-008-generalized-component-traits.md)
 continues to cover generalized discovery and extensibility. This amendment
 does not change accepted ADRs or Specs.
+
+### Q04 composing requirements
+
+**Maintainer decision · 2026-12-26.** Client order determines preference
+among explicitly permitted alternatives. Select the first matching both the
+semantic requirements and its own validated workload. The [four decisions](../reviews/rfc-013/q04/README.md#четыре-решения-для-rfc)
+also settle the endpoint handoff, optional probes and mixed failure priority
+for the draft. Existing ADRs and specifications remain in force.
+
+The [Q04 review](../reviews/rfc-013/q04/README.md) distinguishes three
+decisions. Their ordering has different meanings.
+
+| Decision | Who supplies the order | What may change |
+| --- | --- | --- |
+| Resolve a configured stack | GiftUI applies the family rules and the product's permitted set and preferences | Select a technically complete path once. Contributor registration order is immaterial. |
+| Evaluate one screen | Client policy orders acceptable variants. Choosing an adaptive component can adopt its documented order. | Choose the first complete, jointly admissible variant for this workload. Never rank unrelated screens against one another. |
+| Explain a rejection | The owner of the failed check supplies the reason | Preserve the first mandatory failure. For a rejected screen keep the reason for each permitted variant in client order. |
+
+**Stack selection.** A condition that must influence the winning realization
+belongs in the mandatory inputs before applying preferences. Consider full
+and tiled output. If only tiled can meet a required submission bound, a
+preference for full output cannot make it eligible. An optional screen
+cannot constrain this selection merely by being declared first. If the
+current vocabulary cannot express a restriction, [Host validation](rfc-013-external-application-and-backend-integration.md#independent-endpoint-validation)
+must reject a mismatched endpoint. It cannot try another realization.
+
+**Screen selection.** Use a finite ordered list of alternatives. Every
+condition within one alternative must hold on the same compatible path and
+the same validated workload. In particular, "hardware scroll" and "touch"
+may both be available separately while the binding cannot map touches to
+the scrolled region. Such a path fails a combined request. For this fixture,
+express the requested scroll region, hardware behavior and any required
+pointer-coordinate agreement together. Redraw is a separately declared UI
+implementation with its own workload, never a capability inferred from
+missing hardware. This exercise introduces no public scrolling API.
+
+For this example keep the joint guarantee with the scroll behavior. The
+adapter describes the addressable region and available translation. The
+input binding supplies evidence that observations can be mapped to that
+region at the eligible revision. The family can then distinguish display-only
+scroll from scroll with consistent pointer mapping. Neither a coordinate
+transform nor a capability result can authorize an input event. The target
+gate and Execution still enforce SPEC-009. If a second behavior needs the
+same joint rule, review shared ownership with a second fixture before
+generalizing. No supplier-defined family is required.
+
+The capability owner checks the semantic conditions and applies the declared
+order. The assembly owner checks capacities and resources, supplying bounded
+eligibility evidence for the corresponding variants. Keep runtime objects
+and device handles outside `GiftUICapabilities` per ADR-019. A valid choice
+requires both answers for the **same** variant. Skip a preferred but
+over-budget variant if a later permitted one passes. Return no choice if
+none passes. Missing or stale evidence never counts as success. The
+application decides which screen to request.
+
+An alternative returns all eligible variants and leaves the final choice to
+the client. This supports a late product preference but requires the client
+and tools to repeat a selection step and recheck the selected identity.
+The selected order makes the choice reproducible. A fixed-size scan visits at most
+the declared variants and their conditions. Validate separately any permitted
+overlap during transitions. No general combination search or dynamic registry
+is needed for these fixtures. Static storage and execution costs require
+measurement before approval.
+
+### Q04 mixed failure precedence
+
+Keep the raw-input adapter, the typed resolver and the Host's nine validation
+stages separate. For constructible inputs follow [SPEC-004 Error Handling](../specs/spec-004-capability-contribution-and-resolution.md#error-handling),
+including insufficient workspace before producer mismatch. The overview in
+[Behavior](../specs/spec-004-capability-contribution-and-resolution.md#behavior)
+lists those checks in the opposite order. Align the overview in owner review.
+
+**Maintainer decision · 2026-12-26.** With full output one byte short and technically
+valid tiled output forbidden by policy, Behavior points to a policy error.
+The ranked reasons, current resolver and existing tests return raster
+capacity. [The mixed failure experiment](../reviews/rfc-013/q04/README.md#смешанный-отказ)
+reproduces both orders. Keep raster capacity as the primary reason per
+Error Handling. Explain the excluded tiled path separately in diagnostic
+evidence. With only a technically valid but disallowed tiled candidate,
+the primary reason remains policy. Align Behavior with this distinction
+during SPEC-004 review. Diagnostics never change the typed outcome. The alternative gives
+policy precedence whenever a technical path exists. That changes a typed
+outcome and requires explicit review of fixtures and downstream failure
+mapping. Neither interpretation permits selecting a forbidden path.
+
+### Q04 adaptive and strict components
+
+**Maintainer decision · 2026-12-26 · Option A.** Select component
+implementations once at Host assembly. The same choice holds for each
+declared use throughout that Host's lifetime. Different uses can have
+different choices. Changing an implementation requires a new assembly.
+
+**Maintainer proposal · 2026-12-26.** In the scroll fixture, a generic
+`ScrollView` offers ordered, behaviorally equivalent implementations.
+The component can prefer hardware scrolling where the whole path supports
+the requested region, axis, clipping and pointer mapping. Otherwise it can
+use a permitted redraw implementation within its own validated budget.
+Adopting the component adopts this documented policy. The client need not
+reconstruct it for every screen. "Best" means first eligible under the
+policy. Measured cost optimization remains outside this rule.
+
+`HardwareScroll` would require hardware support. A specialized
+`VerticalHardwareScroll` would additionally make the axis visible in the
+type. An incompatible request rejects that use without silent redraw.
+These are different constraints on one behavior. They do not each create
+a capability family, resolver, supplier extension or platform import.
+Frontend describes the alternatives. GiftUICapabilities evaluates them
+against the frozen snapshot and matching eligibility evidence. Backend
+realizes the admitted behavior. No view interrogates drivers or reruns
+stack resolution. See the [shared limit case](rfc-013-external-application-and-backend-integration.md#public-screen-contract).
+
+### Q04 public result proposal
+
+Keep three different questions visible through the [application projection](rfc-002-giftui-mvp-layered-architecture.md#portable-screen-declarations).
+
+| Question | Bounded answer | Authority |
+| --- | --- | --- |
+| What does this stack support? | Effective behavior and bounds or a typed reason for absence | A read-only observation. A single supported behavior cannot admit a workload. |
+| Which declared variant fits? | The first eligible variant in client order or rejection with reasons tied to the permitted variants | Evaluation of the declaration against the checked composition. A saved answer grants no right to execute. |
+| Can this workload run now? | Admission or a rejection for this request, including stale bindings or an invalid session phase | The [session boundary](rfc-013-external-application-and-backend-integration.md#public-screen-contract) checks current authority. No resolver call. |
+
+These are distinct meanings. They need not be three public methods.
+An adaptive component can consume the selected implementation internally
+without requiring application code to switch on it. The client can act on a
+rejection without inspecting driver types. Preserve the limiting role,
+configuration and detailed per-variant causes for integration and tooling.
+A stale request cannot be reported as missing hardware. This proposal
+does not add an ambient capability lookup to view evaluation.
 
 ## Capability scope clarification — 2026-12-23
 
@@ -129,9 +258,9 @@ activation. Unresolved required facts prevent activation; operational health and
 busy status do not mutate the frozen snapshot. Record configured inputs separately
 from physical unit/probe/session observations. No live re-resolution is introduced.
 
-Before activating a screen workload, apply its declared requirements and fallback
-policy to that same snapshot, using capability-owner rules. Freeze the choice for
-that active workload. On a region-write-only adapter behind a scroll-capable
+During assembly apply each declared screen's requirements and fallback
+policy to that same snapshot using capability-owner rules. Activation
+uses the recorded result. On a region-write-only adapter behind a scroll-capable
 controller, hardware scroll resolves unavailable. Screen A requiring it is rejected
 before its workload starts. Screen B explicitly permitting redraw activates on
 **the same Host** if its prevalidated resource envelope permits it; an independent
@@ -848,6 +977,8 @@ catalogue and resolution need are established.
 - [FW-050](../future-work/fw-050-provider-defined-capability-families.md)
   covers supplier-defined families. Revisit when a concrete consumer and
   implementation require a guarantee outside the existing vocabulary.
+- [FW-051](../future-work/fw-051-component-reselection.md) defers live
+  reselection until a required target scenario cannot fit a fixed assignment.
 - [FW-014](../future-work/fw-014-replayable-operation-delivery.md) preserves a
   possible replayable operation contract for a future measured raster need;
   it does not add another MVP payload-lifetime mode.

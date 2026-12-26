@@ -6,7 +6,7 @@ status: draft
 authors:
   - Yauheni Lychkouski
 created: 2026-08-14
-updated: 2026-12-23
+updated: 2026-12-26
 proposal:
   - PROPOSAL-007
   - PROPOSAL-003
@@ -133,7 +133,7 @@ inputs before implementation. No new role or upward edge is approved.
 | Normalized input | external adapter → standard admission operation | Call-time submit is operational if arguments supplied only at call time; required bound callback/backing remains a constructor input and needs explicit edge review |
 | Wake integration | platform binding → wakeRequester, runtime admission notification | Keep one typed binding; distinguish installation/construction from operational notifications, exact identity/lifetime through quiescence |
 | Source bridge/display | product-owned handle/transport → selected adapter/endpoint factory | Trace all required handle, callback, staging and configuration origins; external resource not representable in existing role model is an amendment question, not an omitted edge |
-| Capability façade | immutable effective result → approved read-only application projection | Review module placement and retained snapshot lifetime; no concrete driver import into resolver, no second graph registry |
+| Capability façade | portable declarations → integration adapter → capability owner, then read-only results → client | Review [projection and import direction](#portable-screen-declarations). Retain snapshot lifetime and binding checks on the integration side. |
 
 Acceptance evidence: a separately built consumer first assembles a preset,
 then substitutes an input source through public APIs, keeps the same screen,
@@ -152,6 +152,37 @@ respective acceptance gates.
 record the current review scope. The retained sections below describe the
 prior design; where this amendment proposes a difference, it remains a candidate
 until RFC review, ADR acceptance and the affected Spec gates.
+
+### Portable screen declarations
+
+**Q04 proposal · 2026-12-26.** Preserve the [SPEC-002 public contract](../specs/spec-002-portable-foundation.md#public-contract)
+for portable presentation. Portable code imports only `GiftUI` and can
+express adaptive or strict behavior through component choice. Frontend
+may derive structural hints from compiler-inferred `Body` and typed child
+positions. Containers with `Body == Never` still need explicit rules
+for their children. A type cannot establish instance arguments, current
+branch, final geometry or resource entitlement.
+
+The [isolated Swift experiment](../reviews/rfc-013/q04/public-contract.md#опыт-со-структурой-типов)
+used a static protocol requirement with a default implementation. It
+demonstrates type-directed access without running a body. It does not
+prove compile-time generation or authorize a change to the `View` protocol.
+Compare a framework witness with generated metadata under SPEC-006,
+including opaque returns, unknown wrappers and Static costs.
+
+An adapter at the integration boundary can see the portable projection
+and `GiftUICapabilities`. It translates the declaration and projects the
+outcome without reimplementing selection. Neither module needs to import
+the other. Keep snapshot access, validated workload bindings, raw probe
+observations and diagnostic provenance out of the portable types. Do not
+re-export resolver types through aliases or generic constraints.
+
+An integration-only declaration avoids new portable values but splits
+the authoring of behavior from the UI that relies on it. Compare both
+using the [screen contract review](../reviews/rfc-013/q04/public-contract.md)
+and verify compiled dependencies, public signatures and adapter round trips.
+Placement, exact exposure and any new dependency edge remain subject to
+SPEC-002/004/006/015 review. No target or dependency is added here.
 
 ## Summary
 
