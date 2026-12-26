@@ -6,10 +6,11 @@ status: captured
 authors:
   - Yauheni Lychkouski
 created: 2026-08-15
-updated: 2026-08-19
+updated: 2026-12-26
 source:
   - RFC-006
   - ADR-019
+  - RFC-013
 related_future_work: []
 related_explorations: []
 related_spikes:
@@ -79,6 +80,13 @@ its cost or failure modes.
 
 Captured. Promotion requires triage into an Exploration or Proposal; this item
 does not add configuration generation to the MVP.
+
+**26 December 2026.** [RFC-013 Q05](../rfcs/rfc-013-external-application-and-backend-integration.md#configuration-and-support-model)
+separates fixed and derived inputs from the complete HostConfiguration.
+Composition can compute values through ordinary typed code. The generator,
+source format and build integration described here remain optional future
+work under the existing triggers. Computing a parameter confers no authority
+to bypass Assembly Validation or run a second capability resolution.
 
 ## References
 

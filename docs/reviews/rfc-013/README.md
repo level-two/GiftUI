@@ -18,6 +18,19 @@ is [RFC-013 Open Questions](../../rfcs/rfc-013-external-application-and-backend-
 
 ## Current handoff
 
+**26 December 2026 · [Q05 resource sizing](q05/README.md#проверка-одной-конфигурации).**
+The maintainer selected option A. Validate one supplied or derived
+configuration, evaluate its permitted alternatives and explain rejection.
+[FW-052](../../future-work/fw-052-configuration-and-resource-advice.md) captures
+option B for developer tools. Identity and evidence after overrides are next.
+
+**26 December 2026 · [Q05 Configuration and Support Model](q05/README.md).**
+The maintainer selected a distinct infrastructure-only HostConfiguration,
+separate Application Requirements and mixed fixed and derived parameters.
+The [RFC amendment](../../rfcs/rfc-013-external-application-and-backend-integration.md#configuration-and-support-model)
+defines the GiftUI Target Integration Package and the boundary between
+composition and validation. No release commitment or approval changed.
+
 **26 December 2026 · Q04 timing.** Option A fixes each implementation at
 Host assembly. [FW-051](../../future-work/fw-051-component-reselection.md)
 records the trigger for reconsidering live reselection.

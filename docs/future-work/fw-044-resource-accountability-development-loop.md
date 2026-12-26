@@ -6,7 +6,7 @@ status: captured
 authors:
   - codex
 created: 2026-11-08
-updated: 2026-11-28
+updated: 2026-12-26
 source:
   - RFC-013
   - docs/VISION.md
@@ -14,6 +14,7 @@ related_future_work:
   - FW-045
   - FW-007
   - FW-022
+  - FW-052
 related_explorations: []
 related_spikes: []
 promoted_to: []
@@ -76,9 +77,10 @@ use existing build and hardware evidence without waiting for that simulator.
 [FW-045](fw-045-frontend-neutral-migration-platform.md) could use such evidence
 for a selected migration case without depending on a general reporting product.
 
-Optimization advice, constraint solving, and an agent-driven feedback loop
-remain possible consumers of this evidence, not deliverables bundled into a
-first assessment.
+[FW-052](fw-052-configuration-and-resource-advice.md) captures how a developer
+could use this evidence to find a configuration that fits. Configuration
+advice, constraint solving and an agent-driven feedback loop remain outside
+the first reporting assessment.
 
 ## Current Non-goals
 

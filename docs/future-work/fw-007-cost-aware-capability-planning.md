@@ -6,7 +6,7 @@ status: captured
 authors:
   - Yauheni Lychkouski
 created: 2026-08-15
-updated: 2026-11-08
+updated: 2026-12-26
 source:
   - docs/VISION.md
   - RFC-006
@@ -14,6 +14,7 @@ source:
   - docs/implementation-designs/spec-015-p08-structured-operations.md
 related_future_work:
   - FW-044
+  - FW-052
 related_explorations: []
 related_spikes: []
 promoted_to: []
@@ -116,3 +117,7 @@ and attribute predictions, built-image costs, and runtime observations for one
 workload. The configuration-estimation evidence above can inform that assessment.
 Automatic realization selection remains this item's separate question and does
 not become a prerequisite for reporting.
+
+[FW-052](fw-052-configuration-and-resource-advice.md) covers developer advice
+across different configurations. It can compare explicit changes even when
+each configuration uses a fixed preference order.

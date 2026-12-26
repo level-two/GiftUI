@@ -62,6 +62,7 @@ related_specs:
   - SPEC-014
   - SPEC-015
 related_future_work:
+  - FW-006
   - FW-016
   - FW-030
   - FW-035
@@ -75,6 +76,7 @@ related_future_work:
   - FW-049
   - FW-050
   - FW-051
+  - FW-052
 related_explorations:
   - EXP-002
 related_spikes:
@@ -99,8 +101,9 @@ Frontend and Backend are independent logical subsystems. Frontend owns UI
 derivation and publication. Backend realizes accepted output. Host coordinates
 the session using work signals and outcomes without tracking UI graph state.
 
-A product chooses an application, a runtime profile, input, presentation and
-platform bindings. A preset can make the same choices on its behalf.
+The client supplies [Application Requirements](#configuration-and-support-model).
+Composition uses a preset or explicit inputs to produce a fully determined
+`HostConfiguration` describing the UI infrastructure.
 [Assembly Validation](#assembly-validation) checks compatibility before the
 factory creates a session. Host Core has three coordination responsibilities
 — startup, one execution opportunity and teardown. A native runner, existing
@@ -233,6 +236,27 @@ and the platform delivers a signal when the owner must reconsider its wait.
 This settles the interaction model for Q03. Public Swift types and adapter
 qualification remain open. Existing ADRs, Specs and iteration gates still apply.
 
+### Configuration amendment — 2026-12-26
+
+The [Q05 review](../reviews/rfc-013/q05/README.md) records the maintainer's
+choice of infrastructure-only configuration and mixed parameter sizing.
+The earlier assembly model at `b74897d7642e640be12dd54970f343f6020bb7cc`
+in this file kept preset and custom inputs together to ensure equal checks.
+It left unclear what survives an application change. Counter and Analyzer
+require different storage even on the same board. Preserve the shared path
+and distinguish configuration inputs, concrete infrastructure and evidence
+for one application. This affects C01–02, composition, support and testing.
+ADR-038 and SPEC-004/013/015 still govern their respective boundaries.
+No approval, implementation or iteration commitment changes.
+
+**Q05 follow-up · 26 December 2026.** The first pass left open how to
+size resources when implementations differ. The [shared-budget examples](../reviews/rfc-013/q05/README.md#проверка-на-общем-бюджете)
+show how a global maximum can exclude a valid path and independent minima
+can combine incompatible paths. The maintainer chose to check the supplied
+configuration and explain rejection. The sizing rules and checks below
+preserve the Q03–04 decision order. [FW-052](../future-work/fw-052-configuration-and-resource-advice.md)
+captures developer advice across configurations.
+
 ## Scope and Decision Boundary
 
 Review the Host from first screen through component substitution, target validation, release and maintenance. These activities share one architectural dependency: the configured assembly must identify its components, their responsibilities and the configuration for which a claim holds. Lifecycle and ownership are part of that contract. Shutdown during an outstanding transfer exercises one edge case of the porter's contract.
@@ -300,8 +324,8 @@ They carry no module, allocation or public type requirement.
 
 | Contract | Provider → consumer | Observable guarantee | Review |
 | --- | --- | --- | --- |
-| C01 | Product or preset → assembly | Same typed inputs for either path. Bind a client-declared UI and its requirements, device, overrides and authority. No domain factories or client dependency graph. | Q03 |
-| C02 | Assembly Validation → factory → Host Core | First ordered failure or immutable report for the checked inputs. Construct only after success. Deliver the matching assembly to Host Core after checking the actual bindings. | Q02–04 |
+| C01 | Product and optional preset → composition | Produce a complete HostConfiguration. Keep Application Requirements, the client UI and actual grants separate. No domain factories or client dependency graph. | Q03, Q05 |
+| C02 | Assembly Validation → factory → Host Core | Check the configuration against requirements, provision and owner facts. Return the first ordered failure or an immutable report for those inputs. Construct only after success and verify the actual bindings before delivery. | Q02–05 |
 | C03 | Profile and resource owners → assembly | Use [owner-specific contracts](#resource-provision-and-ownership) to match requirements to actual provision and evidence. Check permitted use, lifetime and last access. | Q03, Q06 |
 | C04 | Contributors → Assembly Validation → GiftUICapabilities → consumers | [Resolve the stack once](#capabilities-impact). Evaluate each screen independently against the frozen result. Admit only a variant with matching validated resources and workload. | Q03–04 |
 | C05 | Startup → product | Activate UI infrastructure once. Leave initial UI work pending without building a UI graph or starting product acquisition. Retire partial effects including those of a failing call before returning failure. | Q01–02 |
@@ -563,6 +587,95 @@ A generic integration supplies defaults for a first screen with a virtual displa
 
 The composition records board and display revision, component versions, toolchain and flags, runtime, peripheral wiring, variant and buffering. Components contribute capabilities and reservations. Resolve known facts and required probe results before activation; never amend an active effective snapshot (Q04). Expose these facts to client code, tooling and the Test Host. Bind test evidence, limitations and maintainer to the selected configuration. After an override or dependency update, compare the profiles and identify affected checks before extending a support claim.
 
+### Configuration and Support Model
+
+**Q05 maintainer direction · 26 December 2026.**
+A **GiftUI Target Integration Package** (short **Target Package**, or **Target** in an
+unambiguous package discussion) is an optional distribution unit. It can
+provide board definitions, bindings to an existing BSP, adapters, presets
+and evidence for named combinations. Use the longer name around SwiftPM
+targets, display targets and physical devices. The BSP supplies board
+services and arbitration under the product's authority. Installing a
+package grants no access to a device. A product can assemble a virtual or
+physical stack without a Target Package or a preset.
+
+**Description and computation.** A preset describes defaults and permitted
+overrides. An integrator can supply equivalent inputs directly. Composition
+computes the effective infrastructure configuration from those inputs,
+platform constraints and any required workload bounds. The maintainer
+selected **A3**. Some parameters are fixed, others are derived. For a
+parameter supporting both modes, derivation is the default and an explicit
+fixed value is binding. For example, an integrator can fix a storage limit
+instead of deriving it from the workload. Preserve that value for checking,
+even when it will cause rejection. If a necessary input is missing, the
+description is incomplete. Never publish an unresolved automatic setting.
+
+**HostConfiguration** is a distinct, immutable object describing the fully
+determined infrastructure. It records the runtime profile, selected stack
+components and their connections, platform bindings as configured, policies
+and concrete limits. It contains the resulting values. Keep their origins
+available to the construction audit and tools. The object can be inspected
+without a live session. It carries no application, device grant, probe
+transcript, validation verdict or support commitment. Static composition
+can express choices through types and bounded values without a heap object,
+runtime registry or second copy of the owners' storage.
+
+**Application Requirements** is a separate description of the UI's required
+behavior, permitted alternatives, input needs, resource requirements and
+bounded workload. It can inform sizing without becoming part of the resulting
+infrastructure object. The client owns the application. Traversing the
+compiler-known type structure before UI graph creation is one possible
+source of [structural hints](#public-screen-contract). Q05 leaves the
+mechanism and the stage at which those hints are computed open.
+
+**Validation.** Assembly Validation consumes the complete configuration,
+Application Requirements, actual resource provision and owner evidence.
+An authorized owner obtains any facts needed for computation before that
+computation can finish. Other required observations must be available for
+the dependent checks. A fully determined policy can permit several paths.
+Only [Capability Resolution](#capabilities-impact) selects the effective
+stack behavior at its ordered stage. Parameter computation never invokes
+the resolver or evaluates a UI body. Keep per-use choices with the checked
+assembly under Q04 option A. A workload change requires a fresh check even
+when every infrastructure value stays equal.
+
+The [current MVP preset](../specs/spec-015-host-configuration.md#terminology)
+includes the workload. Its existing contract and exact limits remain in
+force. The [Q05 review](../reviews/rfc-013/q05/README.md) compares alternatives
+and identifies the remaining identity and evidence questions.
+
+#### Resource sizing and configuration validation
+
+**Q05 option A.** Check one configuration supplied by the integrator or
+derived by the documented composition rules. Evaluate the alternatives
+allowed within that configuration. A failure explains why the requested
+assembly or variant could not be admitted. It says nothing about whether
+a different configuration could work. Host never changes fixed inputs,
+redistributes budgets or retries resolution to repair a rejection.
+
+| Point in assembly | Responsibility |
+| --- | --- |
+| Before composition | Frontend can use static UI structure to identify possible uses and alternatives. Supplement incomplete hints with declared bounds. Keep unknown costs explicit. |
+| Composition | Derive independent parameters. For costs that depend on the winning path, fix the available limits in HostConfiguration. Keep each variant's requirements associated with that variant. |
+| Before resolution | Owners establish provision, placement, lifetimes and simultaneous demand. Assembly Validation checks mandatory workload and obtains resource evidence for individual alternatives. Preserve the existing profile audit and exact limits. |
+| Capability Resolution | GiftUICapabilities evaluates the declared stack candidates once at stage 5. It computes family-specific requirements such as [raster bytes](../specs/spec-004-capability-contribution-and-resolution.md#byte-bound-and-region-arithmetic) and applies preferences only after compatibility checks. |
+| Requirement Evaluation | GiftUICapabilities uses the frozen result and matching workload evidence to select the first jointly eligible UI variant for each use. Composition never repeats either choice. |
+| Construction | Bind the selected use within the verified provision. Check the exact endpoint and actual grants. A narrower use of a pool leaves its audited capacity unchanged. |
+
+A resource owner may reserve the maximum for alternatives sharing a
+compatible pool when lifetimes exclude overlap and the reservation fits.
+Concurrent consumers require a joint peak check. A mandatory constraint
+that changes stack eligibility must reach the candidate checks before
+ranking. If the owner contracts cannot express it, reject an unverified
+combination without a second resolution. Preserve local rejection for
+optional uses and the [existing structural checks](../adrs/adr-031-bounded-canvas-failure-and-startup-gate-integration.md#decision).
+
+Keep the first typed failure and its stage. Make the affected configuration,
+limiting owner or requirement, and required versus available amounts
+inspectable where known. Distinguish missing evidence from proven shortage.
+Detailed explanations can live in tools. Static execution retains bounded
+facts and the same failure behavior with diagnostics disabled.
+
 ### Q03 composition decision
 
 The [closing review](../reviews/rfc-013/q03/conclusion.md) settles the
@@ -607,7 +720,8 @@ reflection, heap closures or one runtime object per box.
 | Participant | Supplies/configures | Starts and replaces | Ownership constraint |
 | --- | --- | --- | --- |
 | Application/product | Root UI, declared state and actions, workload, resources and session authority | Chooses preset or assembly, authorizes startup, can request orderly stop and rebuilds for replacement | Owns product navigation and lifecycle beyond the session |
-| Preset/BSP | Defaults, wiring, allowed variants, shared-bus arbitration binding | Initializes only resources for which initialization authority is granted | Borrowing an initialized bus does not permit reset/deinitialization |
+| Preset | Infrastructure defaults, sizing rules and permitted overrides | Supplies composition inputs before validation | Carries no implicit initialization authority |
+| BSP | Board facts, wiring, peripheral access and arbitration | Initializes only resources for which initialization authority is granted | Borrowing an initialized bus does not permit reset/deinitialization |
 | Platform Execution Binding | Monotonic time, wake delivery, safe waiting and access to the authorized context | Product loop, native runner or test driver supplies serialized service opportunities | Required infrastructure even without input. Only Host admits a session step. |
 | Input binding | Normalized observations and their provenance | Bind declared sources independently of the execution mechanism | Input routing authority is distinct from execution, bus and display ownership |
 | Frontend | Declarative UI, state and actions, layout, semantic publication and ordered frame production | Composition binds an application and runtime profile before activation | Keeps UI graph state private. Offers frame work directly to the Backend through the runtime. |
@@ -1316,7 +1430,7 @@ These are logical responsibilities. Product boundaries and public type names rem
 | --- | --- | --- |
 | Client application, outside GiftUI | Construct and wire application dependencies, own subscriptions and domain actions | Depends on public UI contracts. Reusable modules have no reverse dependency. |
 | Frontend (GiftUI and UI runtime) | Portable declarations, state, actions, layout, publication and frame production | Portable views depend only on GiftUI. Host consumes work and outcomes without inspecting UI storage. |
-| Host composition and factory | Select components, construct from validated inputs and check the actual bindings | Own the handoff to Host Core and discard mismatched instances. |
+| Host composition and factory | Composition computes HostConfiguration. The factory constructs from validated inputs and checks the actual bindings. | Own the handoff to Host Core and discard mismatched instances. |
 | Assembly Validation | Check compatibility across owners and return the ordered result | Depends on owner contracts and supplied evidence. Can run without an active session. |
 | Host Core | Start, service and retire the verified session | No board preset dependency or repeated assembly checks. |
 | Platform Execution Binding | Connect monotonic time, wake delivery and serialized service to the external scheduler | Required independently of Input. A preset can supply it. |
@@ -1333,9 +1447,11 @@ These are logical responsibilities. Product boundaries and public type names rem
 
 ## Support Claims and Responsibilities
 
-The RFC establishes claim rules, not a declaration that a particular variant
-is supported. Each claim names preset/revision, runtime profile, relevant
-component and hardware revisions, workload, performed checks, limitations and
+The RFC establishes claim rules. A claim covers a named, reproducible
+configuration and identifies its workload separately. For a preset-based
+assembly record the preset and revision. How to identify the origin of a
+custom assembly in a claim remains open under Q05. Record the runtime profile, relevant
+component and hardware revisions, performed checks, limitations and
 responsible owners. Distinguish configuration identity from unit/session probe
 observations. An override carries forward only evidence whose assumptions still
 hold; rerun affected checks before extending the claim.
@@ -1797,6 +1913,21 @@ Label results by source revision, compiler, flags and configuration. Record host
 
 ### Assembly Validation checks
 
+Use the [Q05 budget cases](../reviews/rfc-013/q05/README.md#проверка-на-общем-бюджете)
+to check that resource evidence stays with the same variant. Reject an
+over-budget required path with its limiting amount. Reject an optional
+variant locally and preserve an independent screen. Check that neither
+case changes the supplied limits or invokes a second resolver. Withhold
+placement evidence and verify that the cause differs from insufficient bytes.
+
+Compare a derived limit with an explicit equal limit. Expect equal values
+and distinct derivation records. Under the current SPEC-015 workload rules,
+derive zero model-capture banks for Counter and one for Analyzer. Pin zero
+for Analyzer and require rejection without resizing or construction. Repeat
+with missing derivation inputs and verify that no incomplete configuration
+reaches validation. With equal configuration values, change only an input
+requirement and check that the previous verdict cannot admit the new workload.
+
 Run the same inputs through a preset and explicit assembly. Compare the
 ordered failure or report. Count zero factory calls on rejection and one
 construction and audit on success. Introduce a mismatch after construction
@@ -2024,7 +2155,7 @@ formal RFC approval. Simulated outcomes do not close evidence gates.
 | Q02 — Which uncancellable operations satisfy synchronous teardown? | EI-004/006/007 | Host closes ordinary admission on terminal fault and completes shutdown through service. Retire all accesses synchronously or prove independent ownership. | Confirm control delivery, startup cancellation, reentry and last-access proof. Two-phase retirement needs separate review. | Inject partial registration, idle fault, competing stop and late DMA. Check presentation authority after storage reuse. | **Stop direction answered. Startup interface open.** Adapter qualification remains Q06. |
 | Q03 — What public assembly/bindings serve independent client applications and integration authors? | EI-001/002/003/007 | Client assembles all application dependencies. Frontend exposes declarative state, observation and actions. Platform Execution uses Service Requirements, a Service Plan and a signal independently of Input. Assembly Validation checks compatibility before the factory supplies Host Core with verified bindings. | RFC-002/003 draft amendments; ADR-038 edge inventory and minimal export closure remain review work | Separately built client application uses a preset, substitutes input, reaches the same screen action via standard wake and binds exact resources; review every changed construction edge | **[Composition decision recorded](#q03-composition-decision).** Public access, graph review and running consumer proof remain open. No ADR or Spec change. |
 | Q04 — How are stack capabilities and screen requirements kept separate? | EI-006 and Host publication | Bounded typed façade; single GiftUICapabilities resolver; facts acquired outside pure validation; immutable Host snapshot; per-use implementation choices fixed at assembly and checked at admission | RFC-006 and RFC-002 placement amendment review; exact minimal scrolling vocabulary/representation remains open | Same region-only Host rejects required-scroll A, admits explicit-redraw B and independent C within validated capacities; test probe cleanup | **[Four decisions recorded](../reviews/rfc-013/q04/README.md#четыре-решения-для-rfc).** Public contract and owner review open. No global scrollMode or module re-export |
-| Q05 — What rules govern support claims, and who makes actual commitments? | EI-005/006/008 | Named reproducible configurations/verified overrides and scoped evidence; configuration owner maintains checks, release owner publishes claim, possibly same person | Named assignments, supported variants and evidence remain release decisions; explicit I4 scope approval for expansion | Review override evidence applicability and successor release rehearsal | **Architecture direction answered**; individual support commitments are downstream, not RFC approval blockers |
+| Q05 — What rules govern support claims, and who makes actual commitments? | EI-005/006/008 | [Validate one configuration and explain rejection](#resource-sizing-and-configuration-validation). Configuration owner maintains checks for named configurations and verified overrides. Release owner publishes scoped claims. One person may hold both roles. | Named assignments, supported variants and evidence remain release decisions. I4 expansion needs explicit scope approval. | Review custom assembly identity, override evidence and successor release rehearsal. | **Sizing and validation direction recorded.** Advice across configurations is FW-052. Evidence applicability remains under review. Individual commitments stay downstream. |
 | Q06 — What evidence qualifies each borrowed/foreign route and strict Static resource guarantee? | EI-004/007, resource and lifetime decisions | Explicit reservation ledger and unknowns; P08 S1–S3 restrictions remain; replace or resolve actual adopted path | Actual-path ownership, allocation/stack and target evidence plus independent safety review | RP-01/03/04/08/09 checks scoped to selected routes; no restart of stopped P08 campaigns | **Implementation/adoption blocker**; becomes RFC blocker if no feasible selected route is evidenced |
 | Q07 — What executable matched control demonstrates setup reduction on each configuration? | EI-003 | Existing SPIKE-014 proves access gaps, not setup reduction. Compare existing reference assembly and candidate with same behavior/toolchain | Reproducible controls, action and maintained-file counts; generated inputs/prerequisites inventory | Reproduce controls on all four configurations before reporting improvement | **Downstream acceptance evidence gate**; no current improvement claim |
 | Q08 — Is later Proposal acceptance verified? | EI-001–008 and resources | Accepted repository revision and explicit 28 November record supersede older local sketch and work-plan warning | No missing authority for this Proposal revision | Preserve accepted component ceilings separately from deferred new consumer ceilings | **Closed**, [acceptance record](../iterations/iteration-003-review/proposal-007-acceptance.md#revision-acceptance--2026-11-28) |
@@ -2046,6 +2177,8 @@ successful unit test constitutes an architecture decision.
 
 | Existing record | Disposition and revisit trigger |
 | --- | --- |
+| [FW-052](../future-work/fw-052-configuration-and-resource-advice.md) | Search across configurations and suggest changes to a developer. Revisit when a reproducible rejection has a known working alternative that developers struggle to discover. |
+| [FW-006](../future-work/fw-006-generated-target-configuration.md) | A3 requires concrete parameter values. Revisit a build generator or source format when repeated composition causes drift or measurements justify specialization. |
 | [FW-051](../future-work/fw-051-component-reselection.md) | Revisit component reselection only when a required application scenario on a concrete target cannot fit a fixed assignment. |
 | [SPIKE-076](../spikes/spike-076-static-requirement-discovery.md) | Completed type and branch probes. Recheck before selecting a public discovery hook, changing branch allocation or claiming Embedded cost bounds. |
 | [FW-048](../future-work/fw-048-frontend-semantic-extensions.md) | Extend the standard Frontend when a platform team demonstrates missing UI semantics that existing composition and equivalent Backend work cannot express. |

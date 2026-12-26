@@ -44,6 +44,7 @@ building the whole platform vision first.
 | --- | --- |
 | [FW-022: Target simulator](fw-022-contract-accurate-embedded-target-simulator.md) | Can production owners support useful target previews and reproducible interaction/capture comparisons? |
 | [FW-044: Resource accountability](fw-044-resource-accountability-development-loop.md) | Can predictions, build costs, and runtime observations be compared and attributed for one workload? |
+| [FW-052 · Configuration and Resource Advice](fw-052-configuration-and-resource-advice.md) | Which permitted changes could make a configuration fit, and how can a developer verify the suggestion? |
 | [FW-007: Realization planning](fw-007-cost-aware-capability-planning.md) | When do measured trade-offs justify more than explicit target policy? |
 | [FW-045: Frontends and migration](fw-045-frontend-neutral-migration-platform.md) | What can a representative existing UI or alternate frontend express through GiftUI, and where are the gaps? |
 | [FW-035: Generated graphs](fw-035-generated-view-graph-for-interchangeable-frontends.md) | Does a concrete frontend consumer actually need graph generation? |

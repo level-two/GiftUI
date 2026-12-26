@@ -31,6 +31,8 @@ features:
   # Prior approved baseline 87490c93 retained in each RFC; accepted ADRs/Specs unchanged.
   # November answers and companion amendments: docs/reviews/rfc-013/answers-and-companion-amendments.md.
   external-application-integration:
+    # 2026-12-26 RFC-013 Q05 resource review: docs/reviews/rfc-013/q05/README.md and docs/future-work/fw-052-configuration-and-resource-advice.md
+    # 2026-12-26 RFC-013 Q05 review and FW-006 boundary: docs/reviews/rfc-013/q05/README.md
     # 2026-12-26 RFC-006 / RFC-013 Q04 option A fixes component choices at Host assembly. Live reselection deferred to FW-051.
     # 2026-12-26 SPIKE-076 feeds RFC-013 Q04 with evidence on bounded type discovery and conditional workload admission. No production change.
     # 2026-12-26 Q04 component choice, Body hints and shared hardware limits under review in RFC-002/006/013. See docs/reviews/rfc-013/q04/public-contract.md.
