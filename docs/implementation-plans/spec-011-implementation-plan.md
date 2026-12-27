@@ -6,7 +6,7 @@ status: active
 owners:
   - codex
 created: 2026-09-09
-updated: 2026-11-08
+updated: 2026-12-27
 related_design_notes:
   - ../implementation-designs/spec-015-p08-scoped-storage-ownership.md
   - ../implementation-designs/spec-011-target-bound-dispatch.md
@@ -24,46 +24,13 @@ superseded_by: null
 
 # SPEC-011 Implementation Plan
 
-## Current iteration allocation — 2026-11-08
+## Delivery allocation
 
-[ITERATION-004 revision 12](../iterations/iteration-004-backend-and-application-integration.md)
-limits I4-07 delivery to all dependencies of supported counter/adapter/analyzer
-compositions, including actual analyzer dispatcher/factory compatibility. It still
-requires complete B1–B4 and ownership-criterion residual classification. Exact
-non-integration residuals are preserved under [FW-046](../future-work/fw-046-non-integration-scoped-storage-residuals.md)
-with dependency evidence and owner; full Spec tasks/criteria remain open until
-all required coverage is met. Earlier full-RFC iteration-4 scheduling is superseded
-only as delivery allocation. Contracts, task IDs and prior evidence are unchanged.
-Core-wide research remains FW-037; RFC-016 authoring belongs to iteration 5.
-
-## P08 freeze allocation — 2026-11-08
-
-The [approved P08 freeze](../iterations/iteration-003-review/p08-freeze-and-certification-transfer.md)
-keeps P08/R07/T8.1 and incomplete SO-09 UNMET. Shared safety blockers and retained
-validation stay binding; composition-specific counter certification and dependent
-adoption move to ITERATION-004 I4-03/04/07 / I4-AC-013. Earlier full-P08 entry
-prerequisites are replaced by reviewed freeze classification and human handoff,
-not by a conformance PASS. Every original criterion still needs retained or
-replacement evidence; this does not mark any owner task or Spec complete.
-
-
-## Delivery allocation — approved 2026-11-08
-
-The [approved transfer and criterion map](../iterations/iteration-003-review/analyzer-delivery-transfer.md)
-keeps P08 and framework/counter P10–P12 in ITERATION-003 revision 6 and assigns
-analyzer P09–P12 to ITERATION-004 revision 9 alongside reusable-host adoption.
-All acceptance mappings and owner checkpoints below remain required; shared
-criteria retain separate framework/counter and analyzer dispositions. No task is
-completed by transfer. Earlier P09 dependencies apply to the analyzer branch;
-framework/counter P10 follows P08. Full Spec completion awaits all its obligations.
-
-
-The [RFC-015 handoff](../iterations/iteration-003-review/rfc-015-p08-handoff.md)
-is adopted under [explicit acceptance/application](../iterations/iteration-003-review/rfc-015-contract-acceptance.md).
-ADR-039 and the exact owner amendments are authoritative. Full delivery belongs
-to ITERATION-004 I4-07; P08 includes only necessary dependencies and complete
-applicable safety/fit evidence. All new criteria remain unmet; existing tasks,
-active status and closed validation budgets are preserved.
+[ITERATION-004 revision 14](../iterations/iteration-004-backend-and-application-integration.md#preparation-before-host-implementation)
+withdraws the earlier extraction and certification sequence. I4-11 removes
+the obsolete infrastructure before Host implementation. I4-06 defines the
+new guarantees. Retain the applicable [Analyzer outcomes](../iterations/iteration-003-review/analyzer-delivery-transfer.md#acceptance-transfer-map).
+Earlier task records below confer no authority to resume closed work.
 
 ## RFC-014 implementation readiness — 2026-10-10
 

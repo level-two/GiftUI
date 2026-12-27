@@ -21,9 +21,10 @@ is [RFC-013 Open Questions](../../rfcs/rfc-013-external-application-and-backend-
 **27 December 2026 · [Q06.1 supplier trust](q06/README.md).** The maintainer
 selected contract-based trust, type constraints, targeted validation and
 verification of actual integrations. [FW-060](../../future-work/fw-060-reusable-component-verification.md)
-defers shared tools. The [I4/P08 scope proposal](q06/p08-scope-review.md)
-is for discussion only. Revision 13 and the restricted reuse register
-remain in force. Q06.2–4 still need review.
+defers shared tools. [I4-11](../../iterations/iteration-004-backend-and-application-integration.md#preparation-before-host-implementation)
+is the required cleanup before Host implementation. I4-06 covers new
+ownership, lifetime and Static guarantees. Earlier checkpoint observations
+describe their original baseline only. Q06.2–4 still need review.
 
 **27 December 2026 · [Q05 support scope](q05/README.md#generic-reference-integrations).**
 The maintainer chose the framework plus three Generic Reference Integrations.
@@ -154,7 +155,7 @@ formatting edits, as preparation history; it is not the current question status.
 | Q04 capability façade and owner extension | Bounded typed façade plus minimal required-scroll/explicit-redraw resolver amendment, versus integration-only exposure                         | Confirm one resolver, no re-export, pre-workload choice and immutable result; preserve independent screens on same Host; reconcile probe order with pure validation |
 | Q05 supported configurations and evidence | Named variants/overrides with exact configuration plus unit/session observation lineage, versus wider unsupported claims                       | Name support/release owners and accepted evidence envelope; any I4 delivery expansion needs separate scope disposition                                              |
 
-Q06 is an explicit adoption/feasibility gate for actual foreign/P08 and strict
+Q06 is an explicit adoption/feasibility gate for actual foreign and strict
 Static routes; infeasibility reopens architecture. Q07 requires matched controls
 before claiming EI-003 improvement. No runtime, target, device or setup-improvement
 proof was produced by this documentation task. FW-022/044/045 remain independently
@@ -213,7 +214,6 @@ device result is claimed. No external-framework analogy is used as proof.
 | E01 Authority | `git show 572614e --` [Proposal](../../proposals/proposal-007-external-application-integration.md) and [acceptance](../../iterations/iteration-003-review/proposal-007-acceptance.md#revision-acceptance--2026-11-28) | Explicit maintainer acceptance includes EI-006–008 and revised policy | Proposal authority only; Q08 closed, I4 delivery not automatically enlarged |
 | E02 External access | [DisplayContracts.swift](../../../Sources/GiftUIDisplayCore/DisplayContracts.swift), `DisplayTarget`; [HostPresetBootstrap.swift](../../../Sources/GiftUIHostConfiguration/HostPresetBootstrap.swift), enum; [OneShotRasterBackendEndpoint.swift](../../../Sources/GiftUIBackendIntegration/OneShotRasterBackendEndpoint.swift), struct | All three are package access at baseline | Confirms named barriers, not a fresh complete product inventory or compiler result; Q03 |
 | E03 Historical consumer | [SPIKE-014](../../spikes/spike-014-external-consumer-access-baseline.md), Results/Limitations | Historical native/Embedded declaration objects compiled; live Host/display access failed | No current full consumer, setup reduction, firmware or hardware proof; Q03/Q07 |
-| E04 Counter trace | [CounterHostProbe](../../../Tests/ContractFixtures/SPEC015/RuntimeDerived/CounterHostProbe.swift) → [CounterHostOwner](../../../Tests/ContractFixtures/SPEC015/RuntimeDerived/CounterHostOwner.swift) / [CounterHostAssembly](../../../Tests/ContractFixtures/SPEC015/RuntimeDerived/CounterHostAssembly.swift) → [CounterPipelineOwner](../../../Tests/ContractFixtures/SPEC015/RuntimeDerived/CounterPipelineOwner.swift) / [CounterTiledRaster](../../../Tests/ContractFixtures/SPEC015/RuntimeDerived/CounterTiledRaster.swift) → common endpoint | Assembly selects synchronous borrowed tiled RGB565 and 800-byte slot; endpoint offer delegates once | Fixture privileges do not establish external access or safe asynchronous borrowing; Q02/Q03 |
 | E05 Analyzer trace | [Pi entry](../../../Sources/SignalAnalyzerRaspberryPiARMv6/main.swift), validation/process loop → [presentation pipeline](../../../Sources/SignalAnalyzerTargetHost/DynamicSignalAnalyzerPresentationPipeline.swift), offer → [Pi endpoint](../../../Sources/SignalAnalyzerTargetHost/DynamicSignalAnalyzerPiEndpoint.swift), factory → [PiScreen target](../../../Sources/GiftUIPlatformRaspberryPi/PiScreenDisplayTarget.swift) | Reuses session/common endpoint; domain and platform wiring still present | Reuse observed structurally, not new runtime conformance; Q03/Q06 |
 | E06 Native gap | [Dynamic entry](../../../Sources/SignalAnalyzerMacOSDynamic/main.swift), [Static entry](../../../Sources/SignalAnalyzerMacOSStatic/main.swift) | Both call HardwareFreePresetRunner | Cannot claim proposed native application Host already demonstrated |
 | E07 Lifetime | [SPEC-014](../../specs/spec-014-backend-integration.md), lines 590–629 and [SPEC-009](../../specs/spec-009-execution-cycle-and-frame-handoff.md), synchronous offer | No retained operation/resource borrow; queued/transfer payload only zero-or-one full-surface | Async tiled borrow needs amendment; Q02 |
@@ -221,7 +221,6 @@ device result is claimed. No external-framework analogy is used as proof.
 | E09 Capabilities | [SPEC-004](../../specs/spec-004-capability-contribution-and-resolution.md), Public Contract and State/Lifecycle; [resolver](../../../Sources/GiftUICapabilities/GiftUICapabilities.swift), evaluateCandidate | Closed raster family, immutable snapshot; code intersects encodings/lifetimes and rejects incompatibility | Hardware-scroll/application façade not implemented by these facts; Q04 |
 | E10 Pure validation | [SPEC-015](../../specs/spec-015-host-configuration.md), Construction and validation, lines 1240–1278 | Nine ordered pure stages, no live owners until success | Operational probe/cleanup stage must be reconciled explicitly; Q04 |
 | E11 Graph | [ADR-038](../../adrs/adr-038-construction-graph-and-operational-contracts.md), Decision | Exact 18-role direct construction graph includes borrowed inputs and derived origins; callbacks cannot hide edges | Generic coordination diagram is no graph amendment; Q03 |
-| E12 P08 | [restricted-use disposition](../../iterations/iteration-003-review/p08-unmet-safety-closeout-disposition.md), S1–S3; [I4 receipt](../../iterations/iteration-004-backend-and-application-integration.md) | Affected routes frozen/unmet until resolution/replacement and independent validation | Source inspection cannot close owner joins or authorize stopped experiments; Q06 |
 | E13 Resource policy | [SPEC-004](../../specs/spec-004-capability-contribution-and-resolution.md), Performance Requirements; [SPEC-013](../../specs/spec-013-runtime-profiles.md), storage audit / Static; accepted Proposal Constraints | Inherited bounds remain; zero heap covers construction and later phases; aliases need lifetime evidence | Unknown driver cost cannot count as zero; new consumer ceilings deferred only; Q06 |
 | E14 Arithmetic | `240 * 320 * 2 / 1024` | 150 KiB tightly packed RGB565 buffer | Exact calculation, excludes padding, copies, metadata, stack and other live reservations; not measured RAM |
 
@@ -239,7 +238,7 @@ review are required before changing accepted contracts.
 | [RFC-008](../../rfcs/rfc-008-observable-reference-state-architecture.md), scope; ADR-024–026                                                                                    | Model registration, mutation/publication and retirement                                                 | Preserve; teardown may not bypass registration owner                                                                                                                                        |
 | [RFC-009](../../rfcs/rfc-009-canvas-path-stroke-drawing-architecture.md), requirements 3/15 and Backend Impact                                                                  | Synchronous nonescaping Canvas and operation payloads                                                   | Preserve; async derived bytes do not extend these borrows                                                                                                                                   |
 | [RFC-011](../../rfcs/rfc-011-bounded-application-actions.md), Requirements/Constraints                                                                                          | Exactly-once current-model synchronous action dispatch and immutable handler graph                      | Preserve; driver callback never dispatches application actions; replacements use fresh assembly                                                                                             |
-| [RFC-014](../../rfcs/rfc-014-runtime-derived-records-and-scoped-model-access.md), Scope and P08 graph amendment; ADR-038                                                        | Derived identity/scoped access and explicit direct construction dependencies                            | Preserve approved architecture separately from unqualified affected source paths; no circular draft dependency                                                                              |
+| [RFC-014](../../rfcs/rfc-014-runtime-derived-records-and-scoped-model-access.md), Scope and graph amendment; ADR-038                                                        | Derived identity/scoped access and explicit direct construction dependencies                            | Preserve approved architecture separately from unqualified affected source paths; no circular draft dependency                                                                              |
 | [ADR-010](../../adrs/adr-010-synchronous-one-shot-frame-handoff.md), Decision; SPEC-009/014                                                                                     | One-shot synchronous handoff, post-acceptance operational failure                                       | Preserve; no late refusal or replay                                                                                                                                                         |
 | [RFC-006](../../rfcs/rfc-006-capability-system-architecture.md), ADR-017–020 / SPEC-004                                                                                         | Single typed bounded resolver, closed vocabulary, immutable active snapshot                             | Q04 proposes minimal owner amendment for publication/vocabulary, not a second resolver                                                                                                      |
 | [SPEC-005](../../specs/spec-005-text-resources.md), Public/Module Contract; ADR-023                                                                                             | Exact asset package/realization and lifetime through last consumer; package-only resource SPI           | Q03 includes external validated binding; preserve identities and review access amendment                                                                                                    |
@@ -315,12 +314,9 @@ from this task's uncommitted diff, and does not change the pinned source claims.
 | R6 — consequential: completion queue might duplicate wake authority | ADR-038 and SPEC-015 Opportunity and pacing require one reason set/outstanding bit | Explicitly retained one runtime wake authority and mandatory fact timing/pacing/deadline behavior |
 | R7 — consequential: FW-041 side-link does not disposition required failure ownership | I4-AC-009 and FW-041 F-01–06 require applicability and boundary review | Added all six applicable classifications, preserved exact rejection/context and mandatory partial-mutation/publication/handoff containment; final public mapping stays Q01 approval blocker |
 
-The independent reviewer traced the external counter to package-access barriers,
-and a failed/partially installed session to its missing cleanup owner. It checked
-all four candidate ADR clusters, EI-001–008/resource authority, three Hosts/four
-configurations, capability owners, exact P08 S1–S3 restrictions and evidence
-labels. No compiler, target, device, external source or stopped P08 run was
-performed. Public API/Static feasibility and target retirement remain unproven.
+The independent reviewer traced public access barriers and partial startup
+cleanup across the three Hosts. Public API feasibility, Static costs and
+target retirement remain unproven.
 
 **New independent role experiment T7 (prediction).** QA controls the Stop-button
 interaction on physically presented revision A; a porter controls a touch ISR
@@ -452,9 +448,7 @@ review/validation outcomes above apply to their recorded revision.
 Generalized RFC-013's architectural obligations to client applications and
 integration authors within supported contracts. Its Requirements table now
 separates each obligation from the accepted Proposal's named validation evidence.
-Clarified external client terminology and labelled the counter-first sequence
-as reference-application migration. Updated the work plan to preserve this
-distinction in later passes. Reviewed the companion amendments: their client
+Clarified external client terminology. Reviewed the companion amendments: their client
 contracts are already general; named resource/scrolling cases remain focused
 validation. Historical source observations, accepted Proposal criteria and
 application-specific failure behavior retain their concrete names.

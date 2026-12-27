@@ -6,7 +6,7 @@ status: captured
 authors:
   - codex
 created: 2026-10-19
-updated: 2026-10-20
+updated: 2026-12-27
 source:
   - ADR-035
   - docs/iterations/iteration-003-review/complexity-and-efficiency-checkpoint.md
@@ -78,7 +78,7 @@ planning, not a prerequisite for current scope.
 ## Disposition
 
 The [2026-10-20 improvement sequence](../iterations/iteration-003-review/complexity-and-efficiency-checkpoint.md)
-places this under step 8's selective follow-up, not mandatory P08 or iteration-4
+places this under step 8's selective follow-up, outside mandatory iteration-4
 implementation. Compare the final runtime baseline first; invoke the earlier
 trigger only when profiling identifies a material traversal/temporary/invariant
 cost. Report expected runtime/stack benefit together with flash/RAM, compiler and

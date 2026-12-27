@@ -6,7 +6,7 @@ status: accepted
 authors:
   - codex
 created: 2026-10-05
-updated: 2026-11-28
+updated: 2026-12-27
 proposal: []
 related_rfcs:
   - RFC-013
@@ -59,7 +59,7 @@ The preparation study found that a separately named consumer could compile porta
 
 ## Motivation
 
-The counter and Signal Analyzer answer two adoption questions. The counter demonstrates that a new consumer can start from a clean Swift package. Migrating Signal Analyzer exercises the same public integration with state, input, rendering and target-specific resource constraints. The MVP stack-validation objective is to run the same Signal Analyzer through the public Host entry point on all four target configurations while preserving its observable behavior.
+A clean Swift package establishes public access independently of application code. Signal Analyzer exercises the public Host with state, input, rendering and target-specific resource constraints on all four configurations. The [integration scope](../iterations/iteration-004-backend-and-application-integration.md#preparation-before-host-implementation) separates these checks.
 
 ## Users / Use Cases
 
@@ -117,10 +117,10 @@ EI-001–005 carry the accepted outcomes forward. EI-006–008 were accepted on 
 
 | ID | Observable outcome |
 | --- | --- |
-| EI-001 | A separately named counter/status application, including its Canvas variant, builds through focused public products. Its portable presentation imports only `GiftUI`. It requires neither privileged package access nor copied framework source lists or an analyzer dependency. |
+| EI-001 | A separately named clean package builds portable presentation through focused public products. It imports only `GiftUI` and needs no privileged access, copied framework source lists or Analyzer dependency. |
 | EI-002 | An external recording display adapter replaces presentation through the same Host lifecycle and reuses the supplied endpoint, session and raster machinery. Capture shows what was submitted and when the adapter returned the buffer. |
 | EI-003 | For each target, the supported path requires fewer manual actions and fewer user-maintained infrastructure files than a reproduced equivalent control. Inventory generated inputs and hidden prerequisites. Eliminate copied analyzer bootstrap and handwritten framework storage offsets. |
-| EI-004 | Both the counter and Signal Analyzer use the supported Host. Retire analyzer-specific framework assembly while preserving justified application adapters. Verify identity, state/action meaning, layout, render order, frame abort, publication and one-shot handoff semantics, typed failures and resource guarantees on the four configurations below. |
+| EI-004 | Signal Analyzer uses the supported Host. Retire analyzer-specific framework assembly while preserving justified application adapters. Verify identity, state/action meaning, layout, render order, frame abort, publication and one-shot handoff semantics, typed failures and resource guarantees on the four configurations below. |
 | EI-005 | An application author and an adapter author can follow their respective guides to reproduce setup, customize the stack, diagnose an incompatibility and identify migration and support obligations. Record the evidence, limitations and disposition for each outcome. |
 | EI-006 | From a clean consumer checkout, build Signal Analyzer with a board vendor's preset and a separately supplied display adapter. Run the documented defaults, then apply a documented peripheral override. Identify the board revision, wiring, generic or optimized variant, and which configuration has verification evidence. Replay the analyzer trace off-board. Update one dependency, rebuild, and compare the profiles, effective capabilities and resource limits. Rerun affected checks and record which support claims carry forward or need device verification. |
 | EI-007 | Run the same device adapter with two transport implementations supplied by the composition. Submit the same test region through each and compare pixel layout, completion and buffer release against the adapter contract. Both runs must use the same adapter and portable application source. Document transport-specific wiring and the bridge’s declared copy and allocation behavior, and the configurations the adapter author can support. |

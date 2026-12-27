@@ -6,7 +6,7 @@ status: captured
 authors:
   - Yauheni Lychkouski
 created: 2026-08-15
-updated: 2026-12-26
+updated: 2026-12-27
 source:
   - docs/VISION.md
   - RFC-006
@@ -75,10 +75,8 @@ Proposal gate; it does not expand the MVP capability system.
 
 The maintainer asked whether enabled capabilities could produce accountable
 memory estimates interactively, after compilation, and after exercising the
-application. The [P08 construction evidence](../implementation-designs/spec-015-p08-structured-operations.md)
-shows why these should be separate evidence levels: target storage layouts were
-measurable, while source ownership and noncopyability did not prevent physical
-stack copies. The final stack rejection is only a lower bound, not a peak estimate.
+application. Distinguish the three evidence levels. Physical stack use
+can include copies that source-level ownership alone cannot predict.
 
 A candidate report could combine immediate capacity/backend/layout formulas,
 exact linked static storage and flash, conservatively bounded compiled call paths,
@@ -102,9 +100,7 @@ This reporting layer could precede automatic realization selection and complemen
 maintainer authorizes a bounded resource-tooling exploration or a configuration UI
 needs budget feedback. First assess feasibility on one pinned Embedded target and
 real application, preserving unknowns and distinguishing reserved from used memory.
-No estimator implementation, new experiment, P08 repair allowance, resource waiver,
-or automatic planner is authorized by this capture; P08's existing fit blocker stays
-current rather than being deferred here.
+No estimator, experiment, resource waiver or automatic planner is authorized.
 
 ## References
 

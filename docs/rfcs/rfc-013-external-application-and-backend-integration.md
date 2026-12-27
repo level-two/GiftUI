@@ -16,7 +16,6 @@ related_rfcs:
   - RFC-003
   - RFC-005
   - RFC-014
-  - RFC-015
   - RFC-002
   - RFC-008
   - RFC-009
@@ -43,9 +42,6 @@ related_adrs:
   - ADR-020
   - ADR-023
   - ADR-038
-  - ADR-039
-  - ADR-040
-  - ADR-041
 related_specs:
   - SPEC-001
   - SPEC-002
@@ -134,9 +130,9 @@ connects each requirement to a design section and a way to challenge it.
 
 ## Context
 
-[Accepted PROPOSAL-007](../proposals/proposal-007-external-application-integration.md) defines three starting points: a virtual display, known hardware with a maintained preset, and product firmware with existing drivers. The existing counter fixture has local Host and pipeline owners. Signal Analyzer has its own target Host and firmware wiring. Access to fixture internals does not demonstrate that a separately named package can build the same application.
+[Accepted PROPOSAL-007](../proposals/proposal-007-external-application-integration.md) defines three starting points: a virtual display, known hardware with a maintained preset, and product firmware with existing drivers. Signal Analyzer has its own target Host and firmware wiring. A clean consumer package must demonstrate access through documented products.
 
-Existing runtime, endpoint, session and raster machinery provide the extraction baseline. RFC-014 owns runtime-derived identity and scoped model access. Restricted P08 callback and ownership paths still require resolution or replacement and independent review before affected reuse. A new module boundary alone cannot establish their safety.
+Review existing runtime, endpoint, session and raster contracts with their owners. RFC-014 owns runtime-derived identity and scoped model access. The Host design starts from participant responsibilities and public integration needs.
 
 ### Review baseline and authority — 2026-11-28
 
@@ -193,7 +189,7 @@ that a recording target was sufficient to replay input, and that the ordinary
 retry path covered the first frame. The limits of the two model schemas,
 presentation eligibility rules and active-only opportunities contradict those
 assumptions. This revision separates substitution from qualification, identifies
-the owner of a scoped session, and proposes explicit first-offer, control,
+the session owner, and proposes explicit first-offer, control,
 failure and test-target rules. The affected decisions remain [Q01–Q04](#owner-decisions-needed-before-approval).
 All owner changes below are proposals. Existing ADRs and Specs still govern.
 
@@ -250,7 +246,7 @@ The [Q05 review](../reviews/rfc-013/q05/README.md) records the maintainer's
 choice of infrastructure-only configuration and mixed parameter sizing.
 The earlier assembly model at `b74897d7642e640be12dd54970f343f6020bb7cc`
 in this file kept preset and custom inputs together to ensure equal checks.
-It left unclear what survives an application change. Counter and Analyzer
+It left unclear what survives an application change. Different workloads can
 require different storage even on the same board. Preserve the shared path
 and distinguish configuration inputs, concrete infrastructure and evidence
 for one application. This affects C01–02, composition, support and testing.
@@ -316,13 +312,13 @@ premature. FW-058 and FW-059 preserve the follow-up work.
 
 ### Q06 trust boundary amendment — 2026-12-27
 
-The foreign bridge and P08 sections at `cefbfcf6` require evidence about
-actual integrations. A synchronous tile interface cannot tell whether a
-C driver retains its pointer. The maintainer chose [contract-based trust](#supplier-trust-boundary)
+A synchronous tile interface cannot tell whether a C driver retains its
+pointer. The maintainer chose [contract-based trust](#supplier-trust-boundary)
 for ordinary composition and targeted verification for adoption. This
-clarifies C03, C10, C11 and EI-004/007 without importing P08 infrastructure
-into the public API. The [scope proposal](../reviews/rfc-013/q06/p08-scope-review.md)
-requires a separate decision. Existing contracts and iteration gates apply.
+clarifies C03, C10, C11 and EI-004/007. [ITERATION-004](../iterations/iteration-004-backend-and-application-integration.md#preparation-before-host-implementation)
+requires removal of obsolete infrastructure before Host implementation.
+I4-06 will define ownership, lifetime and Static guarantees for the selected
+integrations. Q06 remains open on the scope and evidence for those guarantees.
 
 ## Scope and Decision Boundary
 
@@ -335,19 +331,19 @@ The Host consumes frame semantics from the runtime, scheduling services from the
 These obligations apply to client applications and integrations within the
 supported contracts, profiles and validated resource limits. Host and integration
 infrastructure must be reusable when the client application changes.
-Test that general property by substitution. For delivery also collect the
-[named reference evidence](#reference-applications-and-driver-evidence)
-required by the accepted Proposal and applicable iteration criteria.
+For I4 collect [public access, Analyzer and adapter evidence](#reference-applications-and-driver-evidence).
+Confirm reuse across applications by substitution when a second consumer
+is available. A successful package build alone cannot establish that claim.
 Here, an **external client application** is built in a separately named package
 using public products, without privileged package access, copied framework
 sources or a dependency on reference-application bootstrap code.
 
 | Proposal outcome | Architectural obligation | Required validation evidence |
 | --- | --- | --- |
-| EI-001 | Client applications build against public products without privileged package access or copied framework sources. Portable presentation imports only `GiftUI`; platform-specific assembly may import integration products. | Replace one client application with another using currently supported features and fitting the configured resource limits. Change only application-owned presentation, state, behavior and documented assembly inputs; build and run through public contracts without modifying Core, Host internals or reusable adapters. |
+| EI-001 | Client applications build against public products without privileged package access or copied framework sources. Portable presentation imports only `GiftUI`; platform-specific assembly may import integration products. | Build portable presentation in a separately named clean package on all four configurations. Check public imports, dependencies and build inputs. |
 | EI-002 | Integration authors can replace the display-output adapter through public contracts while reusing the supported raster and session infrastructure. | Substitute an independently implemented adapter without modifying the application’s portable presentation, Host internals or raster/session implementation. Verify submitted output, failure handling and buffer-reuse timing against the selected adapter contract. |
 | EI-003 | Application authors can assemble the supported stack with fewer manual setup steps and fewer application-maintained infrastructure files than the existing integration path. Required tools, generated files and generation steps are documented. | For each reference configuration, reproduce the existing path and the proposed path with equivalent application behavior, workload and toolchain. Count manual actions and maintained infrastructure files separately; both counts must decrease. List generated inputs and prerequisites so generation does not hide setup work. |
-| EI-004 | Using the Host preserves the behavior defined by existing runtime and rendering contracts: view/model identity, state changes and action dispatch, layout and drawing order, frame cancellation, publication of committed state, transfer of presentation responsibility, typed failure results and resource lifetimes/limits. | Run the original and replacement applications on all four reference configurations. Check each application against its own expected output and actions, including failed startup, refused submission, frame abort and shutdown with a transfer in progress. Confirm the same lifecycle and resource guarantees without changing reusable framework assembly; application-owned bindings may differ. |
+| EI-004 | Using the Host preserves the behavior defined by existing runtime and rendering contracts: view/model identity, state changes and action dispatch, layout and drawing order, frame cancellation, publication of committed state, transfer of presentation responsibility, typed failure results and resource lifetimes/limits. | Exercise Signal Analyzer on the four reference configurations. Check output and actions, failed startup, refused submission, frame abort and shutdown during transfer. Verify release after the last access. |
 | EI-005 | Separate guides explain how to build a client application and how to implement an adapter. Each covers setup, supported customization, diagnosis of incompatible configurations, upgrade steps and how to identify the responsible support owner and tested configurations. | An independent developer follows the application guide; an adapter author follows the adapter guide. Record the steps performed, whether each documented result was reproduced, any missing instructions or failed steps, and known limitations. |
 | EI-006 | An application can use a vendor’s preset with a separately supplied adapter, change a documented peripheral setting, and run repeatable interaction tests without the target board. After a dependency changes, the integration identifies which capabilities, resource limits and verification results must be checked again. | From a clean client checkout, run the documented preset/adapter combination, apply a supported peripheral override, and replay the same recorded input/time sequence off-board. Update one dependency and rebuild. Compare the selected components, board revision, wiring, variant, effective capabilities and resource limits; rerun affected checks and identify which claims still need device verification. |
 | EI-007 | A device adapter can use different compatible transport implementations supplied when the stack is assembled. Changing the transport does not require changes to the device adapter or portable application code. | Submit the same test region through the unchanged adapter using two transport implementations. Check pixel layout, completion reporting and when storage becomes safe to reuse against the adapter contract. Document transport-specific wiring and any language bridge’s copying and allocation behavior, together with the verified configurations. |
@@ -435,11 +431,10 @@ to observe data and start acquisition, including when UI work is delayed.
    firmware can reuse its loan and another client can use the bus. Surface
    ownership can pass only once old writes cannot affect the new UI.
 
-Replace only the application with Counter in a fresh assembly. It supplies
-its own model, actions, resources and workload. A requirement for a dummy
-Analyzer source or a change to the shared step falsifies reuse. Replace only
-the output with a recording target in a separate run. A second lifecycle,
-different admission path or privileged import falsifies external substitution.
+Build portable presentation from a clean package without an Analyzer
+source or private import. With Analyzer, replace only the display with a
+recording target in a fresh assembly. A second lifecycle, different admission
+path or privileged import falsifies external substitution.
 
 ### Design from the role requirements
 
@@ -1005,23 +1000,18 @@ the concrete serialization, bounded admission, UI action and model target,
 resource, wake and lifetime guarantees that cross the boundary.
 
 Validate declared UI workload, bindings and capacities independently of
-whether the client uses a repository. A local counter can require pointer
+whether the client uses a repository. A settings screen can require pointer
 input with no domain source. An analyzer may run acquisition before or
 after opening its UI. Both use the same UI assembly procedure. Empty
 placeholders and silently skipped validation steps are forbidden. Review
 ADR-001/027/038 and SPEC-001/009/010/011/013/015 for the exact migration
 and preserve their requirements until separately authorized.
 
-The **backing owner** encloses the lifetime of a scoped instance. A firmware
-loop may advance it many times within that scope. A callback signals through
-a valid binding and never saves the borrowed instance for a later tick.
-Every exit, including partial start, retires dependent access before the scope
-ends. An event loop that must return to its caller between independent ticks
-needs a qualified owning composition or a separately proven enclosing owner
-scope. A factory cannot turn a scoped value into an escaping handle.
-Preserve [ADR-039](../adrs/adr-039-scoped-storage-ownership.md) restricted
-factories and the compiler-checked dependence required by SPEC-015. Reject
-escape, overlapping access and early destruction in the consumer checks.
+For each integration, identify which participant keeps storage alive
+between calls, what callbacks can retain and when the provider can reclaim
+it. Include partial startup and pending work at stop. I4-06 must settle
+these guarantees for both profiles before implementation. This proposal
+leaves the physical representation and enforcement mechanism open.
 
 ### Startup authority and service
 
@@ -1052,8 +1042,8 @@ never acquire hardware implicitly.
 
 Starting before the loop does not authorize an executor change. Prove any
 handoff preserves affinity, exclusive access, connection identity, clocks
-and the entire loan scope. Otherwise keep one owner. A scoped Host cannot
-escape into a scheduler registration. If no timely owner can take over,
+and the entire loan scope. Otherwise keep one owner. A scheduler registration cannot
+outlive the access it relies on. If no timely owner can take over,
 defer activation or provide initial service on the authorized context.
 
 **Cancellation proposal.** A stop that wins before activation prevents any
@@ -1492,7 +1482,7 @@ the retired pointer fails this test.
 ### Replaceable input and application resource bindings
 
 Require Input for the sources and actions declared by the UI workload and
-profile. A local counter can need touch without an application data source.
+profile. A settings screen can need touch without an application data source.
 A physical button can require Input without a pointer. A profile omitting
 Input altogether would need neither platform observations nor actions
 dependent on them. It would still require Platform Execution. This is a
@@ -1986,8 +1976,7 @@ Compose a bounded stack with explicit buffer capacities and backing lifetime. Sp
 Bounded progress matters to an application that shares its scheduler with the UI. Review whether an update can yield while presentation is pending and whether a completion can wake the scheduler. Trace-based tests can demonstrate these behaviors. Update duration, transfer throughput and bridge overhead are useful future measurements. Selecting benchmarks and setting numerical targets belongs to optimization work once workloads and instrumentation are available.
 
 The optimization work above leaves the existing [iteration gates](../iterations/iteration-004-backend-and-application-integration.md#success-criteria-and-validation)
-intact. Qualify the reusable counter under I4-AC-013 before dependent
-Analyzer adoption. Under I4-AC-012 the final Analyzer must sustain at least
+intact. Under I4-AC-012 the final Analyzer must sustain at least
 30 continuous seconds at 80 events/s with a four-FPS target cadence, without
 loss, reordering, duplicates, stale facts or capacity rejection. Retain the
 SPEC-001 timing, coalescing, state and frame checks. Device claims require
@@ -2010,15 +1999,10 @@ pending intent without requiring a second queue or a retained frame.
 Driver-private cost may be unknown for generic bring-up; unknown allocation
 behavior cannot establish strict Static zero-heap or target fit (Q06).
 
-Apply [ADR-040](../adrs/adr-040-counter-physical-sram-budget.md#decision)
-only to its specific finite P08 counter. Its 262,144-byte SRAM allowance
-does not transfer to a new external Counter or Analyzer. Preserve the normal
-196,608-byte aggregate ceiling where applicable. Requalify each newly linked
-image with complete main and interrupt paths, guards, alignment and all
-other RAM counted once. Under [ADR-041](../adrs/adr-041-native-static-typed-model-backing.md)
-charge Native Static typed backing setup, failed construction and destruction,
-preserving the caller's ownership ledger across repeated attempts where the
-same backing persists.
+Use the applicable target budget, including the 196,608-byte aggregate
+ceiling where required. Account for construction, failure and destruction,
+main and interrupt paths, guards, alignment and all other RAM once for
+the actual linked image. I4-06 defines the Static guarantee and its evidence.
 
 ## Alternatives
 
@@ -2071,18 +2055,17 @@ application through the public boundary while keeping Core, Host internals and
 reusable adapters unchanged. Document permitted assembly inputs; changing them
 must not require handwritten framework storage offsets or copied bootstrap code.
 
-Map prior evidence to reuse with justification, refresh or unmet. Resolve or
-replace any restricted P08 route and qualify the actual public integration
-before dependent adoption. Application substitution does not by itself establish
-safety of that route. Historical migration records retain their named applications
-and sequencing; they do not define the general substitution test.
+Use the public package and Analyzer checks for I4. Qualify the actual
+integration against the new owner contracts. The application-substitution
+check below is available when a second application exists. It is not an
+I4 prerequisite.
 
 ## Testing Strategy
 
 | Workload | Checks and evidence |
 | --- | --- |
-| Application substitution and external adapter integration (EI-001–003) | Build and run two independently named client applications through the same public integration on all four target configurations. Change only application code and documented assembly inputs. The runner checks application-visible state and actions through supported observations. The recording adapter captures submitted pixels and buffer release. Equal pixels alone cannot prove state equivalence. Count setup actions and files against a matched control. |
-| Lifecycle preservation across application substitution (EI-004) | Inject startup failure after partial acquisition, submission refusal, delayed completion, frame abort and stop during DMA. Check storage release, callback quiescence and subsequent use of the shared bus. Exercise external and platform-driven execution. Qualify both application entry points. |
+| Public access and external adapter integration (EI-001–003) | Build portable presentation from a clean package across the four configurations. Exercise Analyzer and substitute the recording adapter through documented inputs. The runner checks state and actions. The adapter captures submitted pixels and buffer release. Compare setup actions and files with a matched control. |
+| Analyzer lifecycle (EI-004) | Inject startup failure after partial acquisition, submission refusal, delayed completion, frame abort and stop during DMA. Check storage release, callback quiescence and subsequent use of the shared bus. Exercise external and platform-driven execution. Qualify the actual application entry points. |
 | Usability and release reconstruction (EI-005–006) | Have another developer follow each guide, replay pause/resume with scripted input and test clock, capture at fixed logical times and locate the first device divergence. Apply a peripheral override and update one dependency. Compare profiles, capabilities, cost and support claims. |
 | Transport reuse and handover (EI-007–008) | Send the same region via two transports using unchanged adapter and view sources. Record wiring, declared copy behavior and completion. Give an independent maintainer the package, release authority and checks. Have a separately built client application adopt the resulting version. A local release rehearsal is sufficient. |
 | Configured Host obligations | Keep the controller fixed and build a fresh assembly per adapter. Compare pending and completed probe observations with the configuration tool. On the region-only assembly reject required scroll, admit permitted redraw when it fits and keep an independent screen eligible. Test pointer races and cancellation, resource identity, a borrowed alias and unknown driver cost. Reproduce component versions and board revision from a clean checkout. |
@@ -2112,10 +2095,9 @@ placement evidence and verify that the cause differs from insufficient bytes.
 
 Compare equal derived and explicit limits. Reapply the original product
 inputs after a workload change and verify that the fixed limit stays fixed
-while the owner recomputes the derived one. Under SPEC-015 workload rules,
-derive zero model-capture banks for Counter and one for Analyzer. Pin zero
-for Analyzer and require rejection without resizing or construction. Repeat
-with missing derivation inputs and verify that no incomplete configuration
+while the owner recomputes the derived one. Use an Analyzer workload requiring
+model capture. Pin its capacity to zero and require rejection without
+resizing or construction. Repeat with missing derivation inputs and verify that no incomplete configuration
 reaches validation. With equal configuration values, change only an input
 requirement and check that the previous verdict cannot admit the new workload.
 
@@ -2181,7 +2163,7 @@ and [iteration sequencing](../iterations/iteration-004-backend-and-application-i
 
 | Claim | Required observation |
 | --- | --- |
-| EI-001/002/004 | Start with the external Counter/status package, including changing text, typed actions, a disabled Button and small Canvas. Substitute only the external recording display adapter, retaining the endpoint implementation. Revalidate capabilities and reservations in a fresh session. Then exercise actual Analyzer entry points with runtime-derived graphs for both applications on all four configurations. Audit source and build dependencies for removal of duplicate framework assembly. Keep application-specific domain services. |
+| EI-001/002/004 | Build portable presentation in a clean external package. Exercise actual Analyzer entry points with runtime-derived graphs on all four configurations. Replace only the display with an external recording adapter through the same assembly. Revalidate capabilities and reservations in a fresh session. Audit dependencies and removal of duplicated framework setup. Keep domain services in the application. |
 | EI-006 | Build Analyzer from a clean checkout with a vendor preset and independent adapter. Run defaults and one documented peripheral override. Reproduce the trace off-board, then change one dependency and reassess evidence. Delivery allocation remains separate. |
 | Foreign driver | Connect a real, already opened foreign-language driver through the public path. Exercise an admitted layout with padded rows or translate from it at the bridge. Compare row contents and sentinel bytes. Record copies, allocations, handle authority and completion context. Reject a hidden reopen or destruction of the caller's handle. |
 | EI-007 | Run the same region through two compatible transports with unchanged adapter and portable code. Disable or instrument the first transport during the second run. Any access to the first transport fails the substitution check. Two same-language transports alone cannot prove the foreign bridge. |
@@ -2255,9 +2237,8 @@ while both miss an error.
 Pin the GiftUI revision, Host implementation, reusable adapters, toolchain,
 runtime profile, target constraints and rules for deriving limits. Within
 those constraints regenerate each application's workload, exact limits,
-backing and storage audit through documented inputs. SPEC-015 requires zero
-model-capture banks for the finite Counter and one for Analyzer. A stale
-Counter manifest presented with Analyzer must fail before dependent work.
+backing and storage audit through documented inputs. Reject stale inputs
+that understate the new workload before dependent work.
 Report an application-specific exception separately and demonstrate common
 fit where the comparison claims identical budgets. Use fresh sessions.
 
@@ -2281,7 +2262,7 @@ All checks below are **proposed validation**, not results of this editing pass.
 The [evidence ledger](../reviews/rfc-013/README.md#evidence-ledger) records the
 actual source/document inspection and historical result limitations.
 
-| Host / configuration | Application-substitution evidence required | What current preparation does not prove |
+| Host / configuration | Public integration evidence required | What current preparation does not prove |
 | --- | --- | --- |
 | macOS Native Application / Dynamic | Clean package plus native application lifecycle, input, wake, first frame, failed start and stop | Current executable enters HardwareFreePresetRunner; that does not prove native window integration |
 | macOS Native Application / Static | Same behavior and native lifecycle with qualified finite zero-heap path | Native Static fixture is not Embedded compiler or complete resource evidence |
@@ -2302,7 +2283,6 @@ owned effects, then exercise the second peripheral client. RP-01 checks supplied
 backing; RP-08 rejects sufficient-looking but unsuitable/undersized capacity;
 RP-09 audits construction, bridge, operation and teardown allocation behavior.
 Select applicable existing fixtures before commissioning new bounded probes.
-Do not rerun stopped P08 experiments as part of this plan.
 
 A logical replay controls time, input and completion and compares state,
 ordered operations, encoded regions and release events at named boundaries.
@@ -2310,18 +2290,6 @@ It does not certify visible output, DMA timing, interrupt latency or opaque
 driver costs. A future Hardware Validation Lab may pressure-test a continuously
 consumed buffer or transfer-complete-but-display-busy endpoint; these are design
 predictions, not added supported devices or a requirement to build the lab.
-
-### P08 affected-path qualification
-
-The [restricted reuse register](../iterations/iteration-003-review/p08-unmet-safety-closeout-disposition.md)
-retains S1 foreign callback/callee, alias/lifetime/reentry questions; S2
-Endpoint → Session/temporary Target → offer/render/emitter and
-`Control.backend.write` identity/lifetime joins; and S3 `submitPayload`/nested
-Stroke callback-owner joins. Frozen/unmet evidence and SO-09 remain unchanged.
-Resolve or replace each actually adopted route, validate negative alias,
-lifetime, failure/refusal and reentry cases, and obtain independent safety
-review across applicable configurations. Moving it to a public module is no
-qualification. Unrelated design work can proceed; Q06 tracks adoption.
 
 ## Risks
 
@@ -2348,7 +2316,7 @@ formal RFC approval. Simulated outcomes do not close evidence gates.
 | Q03 — What public assembly/bindings serve independent client applications and integration authors? | EI-001/002/003/007 | Client assembles all application dependencies. Frontend exposes declarative state, observation and actions. Platform Execution uses Service Requirements, a Service Plan and a signal independently of Input. Assembly Validation checks compatibility before the factory supplies Host Core with verified bindings. | RFC-002/003 draft amendments; ADR-038 edge inventory and minimal export closure remain review work | Separately built client application uses a preset, substitutes input, reaches the same screen action via standard wake and binds exact resources; review every changed construction edge | **[Composition decision recorded](#q03-composition-decision).** Public access, graph review and running consumer proof remain open. No ADR or Spec change. |
 | Q04 — How are stack capabilities and screen requirements kept separate? | EI-006 and Host publication | Bounded typed façade; single GiftUICapabilities resolver; facts acquired outside pure validation; immutable Host snapshot; per-use implementation choices fixed at assembly and checked at admission | RFC-006 and RFC-002 placement amendment review; exact minimal scrolling vocabulary/representation remains open | Same region-only Host rejects required-scroll A, admits explicit-redraw B and independent C within validated capacities; test probe cleanup | **[Four decisions recorded](../reviews/rfc-013/q04/README.md#четыре-решения-для-rfc).** Public contract and owner review open. No global scrollMode or module re-export |
 | Q05 — What rules govern support claims, and who makes actual commitments? | EI-005/006/008 | [Generic Reference Integrations and minimum commitments](#support-claims-and-responsibilities). Configuration owner handles integration reports and verification. Release owner publishes scoped claims and changes. | Named assignments, supported variants and evidence remain release decisions. I4 expansion needs explicit scope approval. | For a future claim, review the covered overrides, reporting route and successor release rehearsal. | **Design direction answered.** [Minimal composition](#composition-inputs-and-effective-configuration) and six conditional commitments. No current support declaration. FW-058 and FW-059 defer organizational work. |
-| Q06 — What evidence qualifies each borrowed/foreign route and strict Static resource guarantee? | EI-004/007, resource and lifetime decisions | [Trust the declared contract](#supplier-trust-boundary), constrain access, check available facts and qualify the actual adopted path. | Static scope, unknown costs and exact path evidence remain under review. Existing S1–S3 restrictions apply. | RP-01/03/04/08/09 and independent review where required. No restart of stopped P08 campaigns. | **Q06.1 working direction recorded.** Adoption remains blocked on missing required evidence. Infeasibility reopens RFC design. [Scope proposal](../reviews/rfc-013/q06/p08-scope-review.md) pending. |
+| Q06 — What evidence qualifies each borrowed/foreign route and strict Static resource guarantee? | EI-004/007 and I4-06 | [Trust the declared contract](#supplier-trust-boundary), constrain access, check available facts and verify the actual integration. | Redesign ownership, last access and Static guarantees for the selected participants. | RP-01/03/04/08/09 and review of the proposed owner contracts. | **Q06.1 working direction recorded.** Guarantee boundaries and verification remain open. |
 | Q07 — What executable matched control demonstrates setup reduction on each configuration? | EI-003 | Existing SPIKE-014 proves access gaps, not setup reduction. Compare existing reference assembly and candidate with same behavior/toolchain | Reproducible controls, action and maintained-file counts; generated inputs/prerequisites inventory | Reproduce controls on all four configurations before reporting improvement | **Downstream acceptance evidence gate**; no current improvement claim |
 | Q08 — Is later Proposal acceptance verified? | EI-001–008 and resources | Accepted repository revision and explicit 28 November record supersede older local sketch and work-plan warning | No missing authority for this Proposal revision | Preserve accepted component ceilings separately from deferred new consumer ceilings | **Closed**, [acceptance record](../iterations/iteration-003-review/proposal-007-acceptance.md#revision-acceptance--2026-11-28) |
 
@@ -2389,7 +2357,7 @@ successful unit test constitutes an architecture decision.
 | SPIKE-068 | Retain the transfer-bound finding as candidate-specific evidence. Revisit its applicability when a materially different transfer strategy or a verified target configuration is available. |
 | [FW-047](../future-work/fw-047-independent-host-and-application-lifetimes.md) | Independent application attachment and replacement within a live Host. Revisit when a concrete consumer needs to preserve the same session across roots. |
 | FW-035 | Generated frontends concern application authoring. Revisit if a concrete alternative frontend requires a generated graph. |
-| FW-038 | Review shared fixture ownership at extraction. Retire duplicate orchestration only after equivalent coverage is demonstrated. |
+| FW-038 | Revisit validation cost if a retained consumer exhibits a measured bottleneck. |
 | FW-041 | Public Host failure ownership is an **open blocker** above. Resolve it before adopting dependent public interfaces. |
 
 Registry operation, third-party certification and separate release pipelines remain excluded product choices; no such delivery is proposed. Existing deferred records below preserve the concrete simulator, resource and migration questions.
@@ -2420,7 +2388,7 @@ All entries below are **candidate ADRs**, without assigned IDs or acceptance.
 
 | Candidate | Alternatives / consequence | Affected contract owners after human acceptance |
 | --- | --- | --- |
-| Composition and public extension | Client-owned application composition. Shared typed UI assembly with independent Frontend and Backend subsystems and scoped bindings versus a minimal wrapper or fixed pipeline. Preserves product authority and requires graph and public access review | SPEC-002 dependency/public topology; SPEC-015 construction/validation; SPEC-005 asset binding/public access; SPEC-009/011 pointer provenance and ADR-033 test eligibility, SPEC-014 external adapter access, ADR-038 graph and ADR-039 scoped access |
+| Composition and public extension | Client-owned application composition. Shared typed UI assembly with independent Frontend and Backend subsystems and scoped bindings versus a minimal wrapper or fixed pipeline. Preserves product authority and requires graph and public access review | SPEC-002 dependency/public topology; SPEC-015 construction/validation; SPEC-005 asset binding/public access; SPEC-009/011 pointer provenance and ADR-033 test eligibility, SPEC-014 external adapter access, ADR-038 graph and the I4-06 contract review |
 | Session execution and retirement | Controlled bring-up, ordinary first frame, direct one-shot offer and Host-driven shutdown through service. Startup API open. Synchronous retirement covers failed start. A two-phase alternative needs separate review. No finite stall guarantee | SPEC-009 opportunities/admission/handoff, SPEC-015 lifecycle, SPEC-014 post-transfer result and payload lifetime, SPEC-003 failures, SPEC-010/011/013 registration/action/runtime retirement |
 | Effective capability publication | Independent endpoint constraints, one resolver and a bounded façade versus a restricted expected value. Check each fallback against validated limits | SPEC-004 resolver vocabulary/results; SPEC-015 probe/publication and access; SPEC-002 portable imports |
 | Reservation and profile evidence publication | Build-time provenance plus bounded execution facts versus mandatory runtime metadata; exact configuration/support claims remain separate from technical compatibility | SPEC-015 assembly report and resource provenance; SPEC-013 storage audit; SPEC-014 payload capacity/lifetime; no new numerical consumer ceilings |
@@ -2441,5 +2409,4 @@ for consumed guarantees and explicit amendment routes.
 - [Local role and sensitivity research](../discovery/giftui-host-architecture-working-paper-v17.md#11-role-coverage-and-observable-outcomes) (non-authoritative)
 - [Review evidence, checkpoints and maintainer handoff](../reviews/rfc-013/README.md)
 - [Runtime-derived records and scoped model access](rfc-014-runtime-derived-records-and-scoped-model-access.md)
-- [Counter Host fixture](../../Tests/ContractFixtures/SPEC015/RuntimeDerived/CounterHostOwner.swift) and [pipeline fixture](../../Tests/ContractFixtures/SPEC015/RuntimeDerived/CounterPipelineOwner.swift)
 - [External consumer access baseline](../spikes/spike-014-external-consumer-access-baseline.md) and [candidate transfer bound](../spikes/spike-068-candidate-transfer-bound.md)

@@ -6,7 +6,7 @@ status: draft
 authors:
   - codex
 created: 2026-11-07
-updated: 2026-12-23
+updated: 2026-12-27
 proposal:
   - PROPOSAL-005
 related_rfcs:
@@ -14,7 +14,6 @@ related_rfcs:
   - RFC-008
   - RFC-011
   - RFC-014
-  - RFC-015
 related_adrs:
   - ADR-024
   - ADR-025
@@ -23,8 +22,6 @@ related_adrs:
   - ADR-033
   - ADR-036
   - ADR-038
-  - ADR-039
-  - ADR-041
 related_specs:
   - SPEC-001
   - SPEC-006
@@ -68,14 +65,13 @@ their respective contracts. External object access requires an explicit
 lifetime proof on both profiles before it can be offered. This decision
 adds no unbounded observer list or unrestricted mutation from callbacks.
 
-## Current iteration allocation — 2026-11-08
+## Current iteration allocation — 2026-12-27
 
-Under Eugene's explicit instruction to move I4-10 to the next iteration,
-[ITERATION-005](../iterations/iteration-005-authoring-and-storage-assessment.md)
-I5-02 / I5-AC-002 receives the unchanged Q1–Q5, OA-01–07 and M0–M6 outcomes.
-Use iteration 4's qualified reusable-host counter/analyzer baseline; authoring
-migration is counter-first and follows its own RFC/ADR/Spec/ready-plan gates.
-RFC-016 remains draft. Iteration 4 has no dependency on this API or migration.
+[ITERATION-005 revision 2](../iterations/iteration-005-authoring-and-storage-assessment.md)
+assigns I5-02 / I5-AC-002 to focused authoring tests and Signal Analyzer.
+Use the qualified I4 Analyzer Host and approved ownership, lifetime and
+Static contracts. No second application or separate bootstrap is required.
+RFC-016 remains draft. Iteration 4 has no dependency on this API.
 
 ## Summary
 
@@ -111,9 +107,8 @@ is the friction addressed here.
 ADR-024/025/026 establish structural ownership, coarse synchronous invalidation
 and profile equivalence. ADR-027/033 retain admitted facts and bounded action
 dispatch. ADR-036 and SPEC-010's amendment require checked scoped reads/writes,
-not unrestricted references. ADR-039 preserves scoped actual-owner access and
-owned retained consumers; ADR-041 qualifies Native Static construction through
-caller-supplied typed backing. These remain constraints, not redesign targets.
+not unrestricted references. Use the approved contracts delivered by I4
+when reviewing storage, dispatch and Native Static construction.
 
 The original requirement traces to ITERATION-001's changing Signal Analyzer
 capture, status, error and visible-window presentation across four stacks. This
@@ -251,9 +246,8 @@ observation code have no repository, service locator or sensor dependency.
 The service-free example above is deliberately insufficient to close this RFC.
 Before approval, expand an actual Start intent, its error-state update and an
 admitted capture fact through the proposed surface. Show the client-owned action binding,
-checked access, report timing, owned dispatcher return/copy behavior and failure
-transport. Preserve ADR-039's distinction between scoped operation access and
-owned retained dispatchers. Do not store a scoped read/mutation facade in either.
+checked access, report timing, dispatcher lifetime and failure transport.
+Check that retained dispatchers cannot keep a temporary read or mutation facade.
 
 ### Boundary visible to authors
 
@@ -301,7 +295,7 @@ turns backend refusal into replay of application effects.
 
 Generate concrete typed operations and use existing bounded storage/registration.
 Dynamic may retain objects internally; Embedded uses stable fixed/caller-supplied
-backing. Native Static construction continues to follow ADR-041. Nonowning keys
+backing. Check Native Static construction against the adopted I4 contracts. Nonowning keys
 remain distinct from owning tickets, registrations and frame pins. Copying a key
 neither extends lifetime nor forks model state. No generated pointer may outlive
 its actual owner; numeric generations alone do not establish memory safety.
@@ -354,30 +348,28 @@ route may circumvent approved scoped access.
 
 | Step | Work and affected contracts | Exit evidence |
 | --- | --- | --- |
-| M0 | Freeze adopted source/compiler/profile baseline; inventory handwritten observation, generated bridges and analyzer factory residuals | Exact symbol/source inventory and separate existing-failure list; no claimed baseline pass from stale evidence |
+| M0 | Freeze adopted source/compiler/profile baseline; inventory handwritten observation, generated bridges and Analyzer integration boundaries | Exact symbol/source inventory and separate existing-failure list; no claimed baseline pass from stale evidence |
 | M1 | Resolve Q1–Q5; review RFC; extract any new authoring-boundary ADR; amend SPEC-010 and affected SPEC-006/001/011/013/015 contracts | Explicit human approvals before implementation; current semantics remain controlling |
-| M2 | Derive a ready Implementation Plan mapping OA requirements to approved Spec criteria; implement finite declaration/lowering and diagnostics | Counter positive/negative source fixtures and deterministic generated output |
-| M3 | Migrate counter through existing dynamic/static owners | Four-profile ownership, mutation, failure and resource evidence |
-| M4 | Migrate analyzer data/derived reads, then window intent, admitted capture/status facts and Start/Stop/Clear service integration | Nested/indexed reads, bounded capture preflight/commit, action ordering, errors and actual factory owned/scoped controls |
+| M2 | Derive a ready Implementation Plan mapping OA requirements to approved Spec criteria; implement finite declaration/lowering and diagnostics | Small positive and negative source examples and deterministic generated output |
+| M3 | Check a minimal model read, a mutation and rejected misuse with focused tests | Four-configuration evidence for generated behavior, diagnostics, ownership and resource costs |
+| M4 | Migrate analyzer data/derived reads, then window intent, admitted capture/status facts and Start/Stop/Clear service integration | Nested/indexed reads, bounded capture preflight/commit, action ordering, errors and actual dispatcher lifetime checks |
 | M5 | Remove handwritten sink/attachment/report code from migrated Presentation; audit handwritten/generated source separation and consumer build path | No handwritten observation SPI in migrated models/views; generated code uses approved bridges only |
 | M6 | Compare profiles and resource totals; review conformance and migration documentation; remove obsolete compatibility fixtures only after evidence adoption | Criterion-by-criterion report and explicit human completion transition |
 
-These steps neither restart P08 campaigns nor consume their historical allowances.
-Open P09/P10–P12 and iteration-4 residuals retain their own authority and evidence.
-The derived plan must reconcile overlap rather than duplicate or declare those
-obligations complete. No connected deployment/flashing is part of this draft.
+Use the adopted Analyzer baseline for the migration comparison. Focused
+tests cannot establish end-to-end application behavior or target fit.
 
 ## Testing Strategy
 
-- OA-01/02/06: compile the same authored counter/analyzer subset on the four
+- OA-01/02/06: compile the same small examples and Analyzer declarations on the four
   governed configurations; assert source-located rejection for escaping facades,
   mutable reference aliases, unchecked `inout`, unsupported nested mutation and
   service access from read facades. Inspect deterministic generated output and
   build dependency closure; do not equate a parsed marker with working lowering.
 - OA-03: preserved initializers, replacement/refusal, removal, duplicate attach,
   stale keys/attachments, exhausted generations/capacities, detached owned models
-  and correct release order. Include actual owned dispatcher return/copy tests
-  and scoped-storage rejection controls.
+  and correct release order. Verify the actual Analyzer dispatcher against
+  the adopted I4 lifetime and cleanup contract.
 - OA-04/05: changed/no-op/early-return paths, nested writes, compound capture
   preflight failure, committed changes before later failure, synchronous report
   timing, freeze rejection, coalescing and failed-derivation reattempt without
@@ -414,11 +406,11 @@ continues measuring, including late delivery on both runtime profiles.
 All questions below are **approval blockers**, not deferred work.
 
 - Q1 — What exact declaration/mutation grammar is supported, and which existing
-  lowering stage owns each transformation? Provide source-to-generated counter,
-  nested analyzer and unsupported-source examples, including diagnostic locations.
+  lowering stage owns each transformation? Show the generated code for a minimal model and a nested
+  Analyzer example. Include an unsupported case with a source-located diagnostic.
 - Q2 — How are client action bindings and intent methods authored without services in
   seeds/read facades? Review complete Start/error and capture-fact expansions,
-  initializer compatibility and actual owned dispatcher integration.
+  initializer compatibility and actual Analyzer dispatcher integration.
 - Q3 — How are nested writes, helper calls, early returns, throwing operations
   and partial admitted work instrumented? Provide report/borrow-order traces and
   a bounded preflight representation for capture writes.
@@ -449,7 +441,7 @@ Candidate for extraction after approval: a supported generated model-authoring
 boundary with exhaustive checked mutation coverage and diagnostics, keeping
 registration SPI out of handwritten application code. Exact syntax and mechanical
 migration belong in subsequent Specification amendments. ADR-024/025/026/027/036
-and applicable ADR-039/041 ownership rules remain unchanged. If review finds that
+and the approved I4 owner contracts govern the migration. If review finds that
 this candidate requires different semantics, return that choice for an explicit
 architecture amendment rather than presenting it as implementation detail.
 
@@ -457,23 +449,10 @@ architecture amendment rather than presenting it as implementation detail.
 
 - [RFC-008](rfc-008-observable-reference-state-architecture.md)
 - [RFC-014](rfc-014-runtime-derived-records-and-scoped-model-access.md)
-- [RFC-015](rfc-015-p08-scoped-storage-ownership.md)
 - [SPEC-010](../specs/spec-010-observable-reference-state.md), approved amendment
 - [ADR-036](../adrs/adr-036-scoped-model-access-and-bounded-ownership.md)
-- [ADR-039](../adrs/adr-039-scoped-storage-ownership.md)
-- [ADR-041](../adrs/adr-041-native-static-typed-model-backing.md)
 - [ITERATION-001](../iterations/iteration-001-mvp.md)
 - [ITERATION-004](../iterations/iteration-004-backend-and-application-integration.md), analyzer integration residual
 - [GiftUI authored/compiled State](../../Sources/GiftUI/ObservableState.swift)
 - [Internal storage bridge](../../Sources/GiftUIObservableState/ObservableStateModel.swift)
 - [Checked mutation contract](../../Sources/GiftUIObservableState/ObservableModelMutation.swift)
-
-## Historical Iteration Allocation — 2026-11-07
-
-After the draft was presented, Eugene instructed: “please add work on this rfc
-and changes into the next iteration and commit”. ITERATION-004 revision 7
-therefore includes I4-10 and I4-AC-011: resolve Q1–Q5, review the API, obtain
-required ADR/Specification approvals, and deliver the conditional M0–M6 migration
-with four-profile evidence. This is scope approval, not RFC approval or immediate
-implementation authorization. Existing iteration entry gates, resource limits,
-P08 allowances and analyzer integration residuals remain unchanged.

@@ -7,31 +7,21 @@
 # docs/engineering/DOCUMENTATION_RULES.md.
 schema_version: 1
 iterations:
-  # Current scope: ITERATION-004 r13 integration dependencies; ITERATION-005 r1 authoring/storage transfer.
-  # Current 2026-11-11: ITERATION-003 r8 CLOSED under the bounded approval in docs/iterations/iteration-003-review/closeout-2026-11-08/iteration-3-closure-approval-2026-11-11.md; P08 FROZEN/UNMET, P10 55/28 FAILED with 180 rows UNMET, separate R1 disposition, P11 UNMET, P12 no-cutover. ITERATION-004 remains approved/not active; no Spec lifecycle promotion.
-  # Current 2026-11-08: ITERATION-003 r8 / ITERATION-004 r11; S1–S3 may remain unmet at closeout, affected reuse blocked.
-  # docs/iterations/iteration-003-review/p08-unmet-safety-closeout-disposition.md; other closure/contract gates unchanged.
-  # Current 2026-11-08: ITERATION-003 r7 / ITERATION-004 r10; P08 FROZEN/UNMET, no full-P08 entry gate.
-  # docs/iterations/iteration-003-review/p08-freeze-and-certification-transfer.md: shared safety retained; composition certification I4-AC-013.
-  # Counter-first I4-03/04 execution (2026-11-08): reuse qualified P08 mechanisms/evidence, external counter then analyzer.
-  # RFC-013 counter-first-migration-and-p08-reuse--2026-11-08; scope revisions and lifecycle statuses unchanged.
-  # Approved 2026-11-08: ITERATION-003 r6 retains P08/framework/counter P10–P12; ITERATION-004 r9 owns analyzer P09–P12.
-  # Transfer/entry gates: docs/iterations/iteration-003-review/analyzer-delivery-transfer.md; criteria/statuses unchanged.
+  # ITERATION-003 closed. ITERATION-004 r14 schedules removal before Host implementation.
   ITERATION-001: docs/iterations/iteration-001-mvp.md
   ITERATION-002: docs/iterations/iteration-002-cleanup.md
   ITERATION-003: docs/iterations/iteration-003-dev-ux-improvement.md
   # Mandatory MR rules link to concrete MP recipes: docs/iterations/iteration-003-review/memory-migration-practices.md (100-commit inventory ending 169174c9).
+  # FW-042 assessment transferred to ITERATION-005 I5-01/I5-AC-001.
   ITERATION-004: docs/iterations/iteration-004-backend-and-application-integration.md
+  # ITERATION-005 r2 verifies RFC-016 authoring with focused tests and Signal Analyzer.
   ITERATION-005: docs/iterations/iteration-005-authoring-and-storage-assessment.md
-  # Revision 8: I4-03 / I4-AC-001–005 require reusable host encapsulation and counter/analyzer adoption; RFC-013 remains draft.
-  # FW-042 assessment transferred to ITERATION-005 I5-01/I5-AC-001; adoption separately gated.
-  # CC-01–04 contract cleanup: FW-037/FW-038, after ITERATION-003 delivery/closure; I4-06 assessment and I4-01–04 consolidation, existing criteria/gates.
 features:
   # 2026-11-28 maintainer-authorized RFC-013 companions: RFC-002/003/005/006 reopened draft.
   # Prior approved baseline 87490c93 retained in each RFC; accepted ADRs/Specs unchanged.
   # November answers and companion amendments: docs/reviews/rfc-013/answers-and-companion-amendments.md.
   external-application-integration:
-    # 2026-12-27 RFC-013 Q06.1 supplier trust, FW-060 and proposed I4/P08 scope review only: docs/reviews/rfc-013/q06/README.md
+    # 2026-12-27 RFC-013 Q06.1 supplier trust, FW-060 and ITERATION-004 revision 14, I4-11 removal before Host implementation: docs/reviews/rfc-013/q06/README.md
     # 2026-12-27 RFC-013 Q05 minimum for future support claims, FW-059: docs/future-work/fw-059-support-models-and-commitments.md
     # 2026-12-27 RFC-013 Q05 Generic Reference Integrations and FW-058: docs/reviews/rfc-013/q05/README.md
     # 2026-12-27 RFC-013 Q05 typed inputs, one HostConfiguration and owner review of evidence, FW-056/057: docs/reviews/rfc-013/q05/README.md
@@ -60,85 +50,8 @@ features:
     # Current execution policy (2026-10-31): docs/iterations/iteration-003-dev-ux-improvement.md#mandatory-memory-ruleset and #mandatory-batch-execution-workflow; MR-01–08, pattern qualification, batch migration, integrated repair, unchanged acceptance gates. Technical disposition/allowance remains in complexity-and-efficiency-checkpoint.md; comments below are history.
     # FW-040: docs/future-work/fw-040-compiler-specialized-view-derivation.md; future compiler-specialization investigation, no iteration assignment or current scope change.
     # FW-042: captured; assessment in ITERATION-005 I5-01 after ITERATION-004 revision 12 transfer.
-    # Current P08 U02 uncertain startup STOP: Tests/ContractFixtures/SPEC015/Evidence/rfc-014-p08/scoped-storage/current-callee-u02-attribution1-preparation/startup-stop-review.md; wrapper failed after reported startup, process output/clock/ledger unavailable; conservatively session1/1 consumed, repairs/retries0/0, no restart/resume or manufactured result. Separate opaque review matches 127 payloads/six controls/dirty/cache/markers; fixed result absent. U01–U05/P08/R07/T8.1 open; no contract/scope/lifecycle change.
-    # P08 U02 B01 re-review at 3db4e1b1: Tests/ContractFixtures/SPEC015/Evidence/rfc-014-p08/scoped-storage/current-callee-u02-attribution1-preparation/b01-independent-review.md; PASS technical readiness: exact disjoint 79+48 content sets, six controls, inclusive 512MiB ledger/terminal reserve; original inputs/roots/56 rows/1,892 sites/preservation match. Separate human attribution authorization required; no allowance or gate closure.
-    # P08 U02 B01 correction: Tests/ContractFixtures/SPEC015/Evidence/rfc-014-p08/scoped-storage/current-callee-u02-attribution1-preparation/README.md; NOT READY pending separate Strong re-review; exact evidence/preservation read boundaries and aggregate accounting corrected, no attribution/allowance or contract/scope/lifecycle change.
-    # P08 U02 preparation independent review at b8c45969: Tests/ContractFixtures/SPEC015/Evidence/rfc-014-p08/scoped-storage/current-callee-u02-attribution1-preparation/independent-review.md; STOP/NOT READY B01: reconcile complete 79-file read boundary with 48 mandatory preservation paths; identities/roots/56 symbols/1,892 sites match. Offline correction/re-review only; no attribution/allowance or gate closure.
-    # P08 U02 bounded retained-evidence preparation: Tests/ContractFixtures/SPEC015/Evidence/rfc-014-p08/scoped-storage/current-callee-u02-attribution1-preparation/README.md; NOT READY pending separate Strong preparation review; preparation only, no attribution/allowance or contract/scope/lifecycle change.
-    # P08 next-step triage at 88b57086: Tests/ContractFixtures/SPEC015/Evidence/rfc-014-p08/scoped-storage/p08-next-step-after-git-ref2.md; recommend one bounded U02 retained-evidence Static-feasibility preparation/review, not execution. U01 provenance requires new bounded external evidence; all consumed limits/STOP and U01–U05/P08/R07/T8.1 remain, no contract/scope/lifecycle change.
-    # Current P08 U01 Git-ref2 independent result review: Tests/ContractFixtures/SPEC015/Evidence/rfc-014-p08/scoped-storage/u01-dyld-cache-git-ref2-preparation/result-independent-review.md; PASS/bounded result, further P08 activity STOP. Independently verified all 20 raw files/19 terminal hashes, exact requests/protocol/framing/accounting, 195 body bytes/exit0 and preservation. Only no exact candidate advertised at lookup time; session/API 1/1, requests 2/2, repairs/retries 0, three markers/dirty/cache preserved. U01/R01–R04/U02–U05 and P08/R07/T8.1 open; no automatic follow/retry or contract/scope/lifecycle change.
-    # Current P08 U01 Git-ref2 result: Tests/ContractFixtures/SPEC015/Evidence/rfc-014-p08/scoped-storage/u01-dyld-cache-git-ref2-preparation/result-README.md; STOP/bounded observation, independent result review pending. Two HTTP200/195 accepted body bytes/actual exit0/complete accounting; only no exact refs/tags/macos-2662 advertised at lookup time, no release/source-absence or build/dyld/cache conclusion. Frozen result session1/1, API1/1, requests2/2, repairs/retries0, five dirty files/cache and three 1/1 markers preserved; no automatic follow/retry, all P08/R07/T8.1 gates open.
-    # Prior P08 U01 ref2 startup re-review: Tests/ContractFixtures/SPEC015/Evidence/rfc-014-p08/scoped-storage/u01-dyld-cache-git-ref2-preparation/startup-environment-independent-review.md; GO/independent technical launch readiness PASS for exact046ecbda/final external pins. Exact env -i/four-entry startup equality, retained probe, prior B01/B02 and all runtime/preservation checks pass. No review execution/network/marker; failed attempt9542d659 preserved, separate launch authorization required, no automatic retry/reset/follow or P08 acceptance.
-    # Prior P08 U01 Git-ref controller re-review: Tests/ContractFixtures/SPEC015/Evidence/rfc-014-p08/scoped-storage/u01-dyld-cache-git-ref2-preparation/full-stream-independent-review.md; GO/independent readiness PASS for exact e9c7a059 source and frozen external pins. B01 full-stream STOP before POST and B02 resolved; strict envelope/pins/preservation verified offline. Result absent/no execution/network; API1/1, markers/dirty/cache/repair limits and all P08 gates preserved. No retry/follow/new scope.
-    # Prior P08 U01 exact-ref result independently PASS/STOP: Tests/ContractFixtures/SPEC015/Evidence/rfc-014-p08/scoped-storage/u01-dyld-cache-macos-2662-ref1-result/independent-review.md; HTTP 403 rate limit, raw hashes verified, no ref/tag-existence conclusion. One GET consumed, no retries or alternate route; separate exact bounded preparation/review before further reads. Header candidates 0/3, bytes 0; R01–R04/ordinary identity/strict cold/P08/R07/T8.1 open; S/old B closed, three 1/1 markers and five dirty files/cache preserved.
-    # Bounded U01 attribution independently PASS: Tests/ContractFixtures/SPEC015/Evidence/rfc-014-p08/scoped-storage/current-callee-u01-attribution1-result/independent-review.md; selected callbacks/local helpers/no-throw transfer resolved, cold metadata/numeric stack/linked/library evidence open; no new allowance.
-    # Prior bounded interpretation independently confirmed STOP: Tests/ContractFixtures/SPEC015/Evidence/rfc-014-p08/scoped-storage/current-callee-interpretation1-result/independent-review.md; collection-only PASS and U02–U05 open dispositions preserved.
-    # Current P08 collection1 independent result PASS (collection only): Tests/ContractFixtures/SPEC015/Evidence/rfc-014-p08/scoped-storage/current-callee-collection1-result/independent-review.md; 795 raw files/94 actual swiftc exits/93 privacy/11 indexes/92 bodies/50 object captures/SIL verified; collection1/1 repairs0 retries0. Subsequent interpretation STOP above preserves this collection-only PASS.
-    # Current P08 independent controller readiness PASS: Tests/ContractFixtures/SPEC015/Evidence/rfc-014-p08/scoped-storage/current-callee-readiness1-preparation/controller-independent-review.md; sole bootstrap collection cleared with external final pins, collection0/1 max94swiftc zero repairs/retries; no production/test/runtime/decoder launch; P08/R07/T8.1 open.
-    # Current P08 retained macOS Static counter426 requalification PASS and independent result review: Tests/ContractFixtures/SPEC015/Evidence/rfc-014-p08/scoped-storage/current-callee-p02-prerequisite-candidate2/validation-result/retained-evidence-counter426-requalification1-result/README.md; 426/426 raw checks qualified from retained evidence, no new compiler/counter/schema-4 launch. Historical wrapper STOP and consumed initial allowance remain; P08/R07/T8.1 open.
-    # Historical P08 counter384 successor1 compiler-free preparation/result: Tests/ContractFixtures/SPEC015/Evidence/rfc-014-p08/scoped-storage/current-callee-p02-prerequisite-candidate2/validation-result/retained-evidence-counter384-successor1-result/README.md; raw driver 426/426, wrapper STOP on total-label predicate, counter initial1/1 repairs0/0 retries0/0. Prior interrupted continuation remains STOP.
     # Host composition and lifecycle candidate: docs/rfcs/rfc-013-external-application-and-backend-integration.md#common-coordination-and-raster-specific-composition
     # PROPOSAL-007 accepted; RFC-013 draft; RFC-014 approved 2026-10-10 under conditional finalization.
-    # RFC-015 approved 2026-10-13 under conditional human instruction after fresh readiness review.
-    # Approval: docs/iterations/iteration-003-review/rfc-015-readiness-and-approval.md; B1–B4 are downstream obligations.
-    # ITERATION-004 revision 12 I4-07 owns integration-required RFC-015 delivery; non-integration residuals FW-046.
-    # Allocation: docs/iterations/iteration-003-review/rfc-015-delivery-allocation.md.
-    # ADR-039 accepted; exact S11/S13/S15 amendments approved/applied 2026-10-13; nine SO criteria unmet.
-    # Provenance: docs/iterations/iteration-003-review/rfc-015-contract-acceptance.md.
-    # FW-038: batch execution policy adopted in ITERATION-003 on 2026-10-31; infrastructure/test/application consolidation remains ITERATION-004 work. Required coverage and contracts unchanged.
-    # Independent authority/configuration PASS: Tests/ContractFixtures/SPEC015/Evidence/rfc-014-p08/scoped-storage/p08-counter-resource-configuration-independent-review.md; normal guarded counter build ready, new image and address-specific proof pending.
-    # Current rebuilt counter resource PASS: Tests/ContractFixtures/SPEC015/Evidence/rfc-014-p08/scoped-storage/p08-current-firmware-final-fit-result.md; ELF0e54fe25, main95469/106496, ISR6672/8192, RAM255612/262144; fresh corrected address proof, independent new-image review next. P08 matrix/SO/exit open.
-    # Current Native426/profile coverage independently PASS: Tests/ContractFixtures/SPEC015/Evidence/rfc-014-p08/scoped-storage/p08-current-native-combined-coverage-result.md; 384fresh+19overlap+23retained, raw focused statuses unchanged. Matched allocation/stack/physical/caller/exit next.
-    # Current Pi full409/409 + early ARMv6 hard-float image PASS, independently frozen: Tests/ContractFixtures/SPEC015/Evidence/rfc-014-p08/scoped-storage/p08-current-pi-collection-image-result.md; complete stack/allocation/fit still open; Native missing families next.
-    # Independent new nRF image acceptance PASS: Tests/ContractFixtures/SPEC015/Evidence/rfc-014-p08/scoped-storage/p08-current-firmware-final-fit-independent-review.md; exact remaining P08 tasks/commands: p08-remaining-acceptance-campaign.md in same evidence directory. Pi/Native/resources/caller/exit remain open.
-    # ADR-040 accepted 2026-10-16: docs/iterations/iteration-003-review/p08-counter-resource-acceptance.md; finite counter RAM262144, sufficient stacks delegated; analyzer baseline unchanged. New final image/proof pending; P08 open.
-    # Current independent complete-bound PASS: Tests/ContractFixtures/SPEC015/Evidence/rfc-014-p08/scoped-storage/p08-current-firmware-complete-bound-independent-review.md; corrected frozen main/ISR 95,469/6,672; proposed 106,496/8,192 and RAM 255,612 fit approved physical 262,144 direction. Counter-only authority accepted; new guarded-image/address-proof qualification pending; P08 open.
-    # Historical live-RAM rejection: Tests/ContractFixtures/SPEC015/Evidence/rfc-014-p08/scoped-storage/p08-current-firmware-live-ram-independent-review.md; 199,860 > former 196,608; site erratum changes no sum.
-    # Prior cold P08 result: Tests/ContractFixtures/SPEC015/Evidence/rfc-014-p08/scoped-storage/p08-current-firmware-resource-result.md; actual linked cold 28,560 > main 27,648 before omitted costs.
-    # Unexecuted optional design (FW-039), not selected: docs/implementation-designs/spec-015-p08-prepared-lending.md; same-owner preflight and referenced preparation, original loans/limits preserved; no source allowance or fit claim.
-    # Independent prepared-lending design PASS: Tests/ContractFixtures/SPEC015/Evidence/rfc-014-p08/scoped-storage/p08-prepared-lending-independent-design-review.md; captured by FW-039; suggested source allowance unapproved.
-    # Full nRF 227/227 and normal pristine image/ABI/layout/RAM 170,620/flash 403,400 pass; complete peak/IRQ/rooted allocator and P08 exit remain open. No source allowance or limit reset.
-    # Independent bounded package PASS / actual stack FAIL: Tests/ContractFixtures/SPEC015/Evidence/rfc-014-p08/scoped-storage/p08-current-firmware-independent-review.md; prior doctor receipt preserved separately, P08 exit open.
-    # Prior worksheet: Tests/ContractFixtures/SPEC015/Evidence/rfc-014-p08/scoped-storage/p08-resource-worksheet.md; differing firmware flags required the now-completed normal image measurement.
-    # Assessment: docs/implementation-designs/spec-015-p08-completion-resource-assessment.md; no source/limit/allowance change.
-    # Constructor/caller final STOP independently reviewed: Tests/ContractFixtures/SPEC015/Evidence/rfc-014-p08/scoped-storage/p08-constructor-caller-final-independent-review.md.
-    # Source 51cfc960: three focused passes, Native 3,472,564 assertions/0 failures, nRF 160 roots; required cold 28,288 > main 27,648 before omitted costs.
-    # Complete peak/current image/total-RAM failure unproved; correction 2/2 closed; full 384/202 omissions explicit; P08/R07/T8.1 and full SO criteria open.
-    # Historical combined structural design: Tests/ContractFixtures/SPEC015/Evidence/rfc-014-p08/scoped-storage/p08-structured-operations-activity.md.
-    # Historical donor-metadata STOP / independently confirmed resource FAIL: Tests/ContractFixtures/SPEC015/Evidence/rfc-014-p08/scoped-storage/p08-fixture-metadata-final-independent-review.md.
-    # Three fresh focused collections PASS: nRF25/160layout roots; Native42 each, 3,472,410 assertions/0 failures; all reuse/exclusivity/projection pass, aggregate coverage incomplete.
-    # Required stack >=66,104 + backing138,880 =204,984 > RAM196,608 by8,376 before omitted costs; main27,648 unchanged; no current image/upper-bound claim.
-    # Correction2/2 consumed; no third automatic variant/resource waiver; stop full202/image. P08/R07/T8.1/HC-RD-003 and all nine SO criteria open. Prior comments below describe historical boundaries.
-    # Historical measured-sizing STOP / independent resource FAIL: Tests/ContractFixtures/SPEC015/Evidence/rfc-014-p08/scoped-storage/p08-measured-sizing-independent-resource-review.md.
-    # Historical measured-sizing25 preparation/module/layout pass, 202 not run; stack >=71,088 + backing138,880 =209,968 > RAM196,608 by13,360 before omitted costs.
-    # Full controls/image stop for this realization; complete peak/current image unknown; tooling/sizing corrections0/2 unused, historical budgets closed; no automatic optimization or resource waiver; all nine SO criteria/P08 open.
-    # Historical typed-stage STOP / final 2/2 fit FAIL: Tests/ContractFixtures/SPEC015/Evidence/rfc-014-p08/scoped-storage/p08-stage-realization-final-result.md.
-    # 25 compiler/layout passes, 202 controls not run; required nested 66,864 > 27,648.
-    # Source compiles; physical fit blocked. Independent exit review confirms resource failure, no automatic third variant or resource waiver; P08/R07/T8.1/HC-RD-003 open.
-    # Candidate A screen 1/1 consumed: Tests/ContractFixtures/SPEC015/Evidence/rfc-014-p08/scoped-storage/p08-stack-candidate-a-screen-result.md; source corrected/reviewed; 25 prep/module/layout pass, 202 not run; object >=30,096 and nested >=114,464 fail 27,648; expensive follow-up STOP, independent result review confirms fit FAIL, P08 open.
-    # P08 resource design reviewed and candidate A screened; no resource amendment, fit pass, retry allowance or historical budget reset.
-    # Remaining P08 STOP / independent FIT FAIL: Tests/ContractFixtures/SPEC015/Evidence/rfc-014-p08/scoped-storage/p08-remaining-independent-exit-review.md; full collections/images pass, reachable nRF frame >=30,096 exceeds 27,648; corrections 2/2 consumed, P08/R07/T8.1/HC-RD-003 and nine SO criteria remain open.
-    # Current P08 repair batch COMPLETE, independent package review PASS: Tests/ContractFixtures/SPEC015/Evidence/rfc-014-p08/scoped-storage/p08-suite-collection-result.md; native runtime/focused ARMv6/full Embedded pass; partial acceptance coverage and P08/fit remain open; cycles2/2 consumed.
-    # Historical grouped lifetime continuation STOP: Tests/ContractFixtures/SPEC015/Evidence/rfc-014-p08/scoped-storage/p08-compiler-compatibility2-result.md; cab1c415 module compiles, 191 scoped checks accepted, check192 diagnostic-classifier mismatch; candidate1/run1 consumed, repairs0, runtime/P08/fit open.
-    # Historical compatibility1 STOP: Tests/ContractFixtures/SPEC015/Evidence/rfc-014-p08/scoped-storage/p08-compiler-compatibility1-result.md; candidate1/run1 consumed, 10explicit lifetime diagnostics, no repairs; historical2/2closed, P08/fitopen.
-    # Historical P08 package STOP: Tests/ContractFixtures/SPEC015/Evidence/rfc-014-p08/scoped-storage/p08-integrated-package-stop.md; final Swift6.4 ownership compiler crash, 2/2 repairs exhausted, 3component passes, counter/runtime/target/fit open.
-    # Historical final corrective cycle2/2 freeze: Tests/ContractFixtures/SPEC015/Evidence/rfc-014-p08/scoped-storage/p08-integrated-cycle2-source-freeze.md; exact Int→UInt64 conversion/new pinned qualification, review/rerun pending; next failure invokes budget stop, all criteria/fit open.
-    # Historical corrective cycle1/2 source freeze: Tests/ContractFixtures/SPEC015/Evidence/rfc-014-p08/scoped-storage/p08-integrated-cycle1-source-freeze.md; C01–C05+B01/O01 unreviewed/unexecuted, initialcells4(3pass/1fail), images0; independent assessment then affected counter rerun.
-    # Current integrated activity authorized 2026-10-14: Tests/ContractFixtures/SPEC015/Evidence/rfc-014-p08/scoped-storage/p08-integrated-activity.md.
-    # Initial integrated source freeze: Tests/ContractFixtures/SPEC015/Evidence/rfc-014-p08/scoped-storage/p08-integrated-source-freeze.md; eight internal files/26 actual route labels, reviewed/unexecuted; cycles0/2, matrix/images0, all criteria/fit open.
-    # Current independent integrated SOURCE review: Tests/ContractFixtures/SPEC015/Evidence/rfc-014-p08/scoped-storage/p08-integrated-independent-source-review.md; B01 action dispatch ordering blocker, O01 fingerprint strengthening, autonomous bundled correction under broader activity.
-    # Prior source-only/file-fence decision stops below are historical; broader necessary existing-contract completion/review/predefined validation proceeds sequentially.
-    # Shared/owner SO plans adopted; SO-03 native evidence reviewed; SO-04–06 source package authorized 2026-10-14.
-    # Clause-only CounterAdmission.swift addition approved; initial SO-04–06 source pass frozen at 0bb4d9ca.
-    # One bounded corrective source pass 1/1 consumed from 03f3393b, frozen at 369906ab; independent source review confirms findings 1–4 source corrections, finding 5 open.
-    # Review: Tests/ContractFixtures/SPEC015/Evidence/rfc-014-p08/scoped-storage/so04-06-corrective-independent-review.md; physical reuse/fresh logical host compatible, namespace/admission realization handoff next, zero automatic follow-up repairs.
-    # Derived repeat-host proposal: Tests/ContractFixtures/SPEC015/Evidence/rfc-014-p08/scoped-storage/so04-06-repeated-host-design-handoff.md; independent design PASS, concrete human source decision next, allowance zero, finding 5 open.
-    # Review: Tests/ContractFixtures/SPEC015/Evidence/rfc-014-p08/scoped-storage/so04-06-repeated-host-independent-design-review.md; exact five files/13 labels per route, no execution or source authorization.
-    # SO-04 fd879ad0 / SO-05 825603a2 / SO-06 0bb4d9ca; no compiler/runtime/fit claim or allowance reset; all criteria and SO-07–09 remain open.
-    # Package: docs/iterations/iteration-003-review/rfc-015-p08-handoff.md; closed execution budgets preserved.
-    # SPIKE-075 completed: bounded native declarations/copy/function-return controls pass; series closed.
-    # Lexical-block control remains inconclusive; full carrier/target/resource proof unclaimed; no successor budget.
-    # FW-037: ITERATION-004 revision 3 I4-06 / I4-AC-007 ownership assessment; P08 blockers remain in RFC-015.
     # Current one-candidate assessment: docs/iterations/iteration-003-review/candidate-go-no-go.md.
     # 4 MHz NO-GO preserved; 32 MHz review finds no further unavoidable architecture limit.
     # I3-T02/RFC-014 investigation complete; downstream implementation acceptance remains.
@@ -223,23 +136,18 @@ features:
     milestone: MVP
   giftui-mvp-architecture:
     # Strategic context: docs/VISION.md; captured opportunities FW-044/FW-045 only, no stage or milestone change.
-    # Current grouped module closure: Tests/ContractFixtures/SPEC015/Evidence/rfc-014-p08/scoped-storage/p08-observable-final-independent-review.md; selected4B PASS, live preserved/seed-install callback FAIL/STOP; compile25/privacy55/physical34 retained; 7resolved16opaque; grouped callback read-only review next/no allowance; full23/42/safety/cold/P08 open.
-    # Independent annotation package review: Tests/ContractFixtures/SPEC015/Evidence/rfc-014-p08/scoped-storage/p08-witness-annotation-compatibility-final-independent-review.md; compatibility/provider/helper PASS, fresh Layout101 blocks actualconsumer; grouped prerequisite review next, source1/1 frozen, P08 open; historical budgets unchanged.
     # ADR-038 accepted: Option B docs approved 2026-10-12; implementation separate, not started.
     # Approval: docs/iterations/iteration-003-review/rfc-014-spec-approval.md.
     # Compiler-upgrade assessment: FW-036, ITERATION-004 revision 2 I4-05 / I4-AC-006.
     # SPEC-007/011 P05 passed; T9.1/T12.1 remain open; shared receipt Tests/ContractFixtures/SPEC011/Evidence/rfc-014-p05/progress.md.
     # P07 passed independent repair exit review at 329570ab; R1/R2 resolved; original FAIL preserved.
     # Explicit consuming-owner resumption 2026-10-11; repair count 0/2; historical 2/2 stop preserved.
-    # RFC-014 P01–P07 passed; historical2/2 stop and bench3997da73 preserved; P08–P12 pending.
+    # RFC-014 P01–P07 passed; historical2/2 stop and bench3997da73 preserved; Analyzer obligations transferred to I4.
     # SPEC-013 implementing; T11.1 open through P10–P12.
-    # Historical P08 initial join stop: guard2/2; evidence investigation stopped3/6 calls,2/2 layouts/candidate guard; historical final review complete.
-    # P08 activation-resolution/fence/span/boundary independent reviews complete: reject adoption; all budgets closed.
     # Minimal compiler comparison reviewed80161faa:6.4 candidate passes;6.3.3 accepts wrapped escape, matching frozen6.3.2.
     # Actual native feasibility ceaed326/6a0fb348 passes25deps+positive+callbacknegative; independent review156f3fb4 passes bounded pair; Static coordinator/Dynamic-profile flags only.
     # Baseline correction approved267616c9; normative470137b7/pinsb594997b applied.
     # Activation blocker RESOLVED; independent final audit0555805f passes fresh component/baseline/resource/ABI/timing evidence.
-    # Native P08 gates368assertions/37checks each; four-profile baseline/runtime/Foundation pass; SPEC-015 implementing/planactive, fullP08/P10-P12 open.
     # SPEC-009 scoped coordinator correction implementing; T9.1 belongs to P07, amended conformance pending.
     # Optional source-conditional cleanup: FW-029, linked from SPEC-013.
     # ITERATION-003 revision 5 retains delivery scope; mandatory MR-01–08 and batch workflow adopted 2026-10-31. No criterion or lifecycle status change.

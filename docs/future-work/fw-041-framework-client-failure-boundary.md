@@ -6,7 +6,7 @@ status: captured
 authors:
   - codex
 created: 2026-11-07
-updated: 2026-11-08
+updated: 2026-12-27
 source:
   - RFC-013
   - docs/iterations/iteration-004-backend-and-application-integration.md
@@ -24,7 +24,7 @@ target_milestone: ITERATION-004
 ## Iteration-4 scope narrowing — 2026-11-08
 
 I4-08 / I4-AC-009 classifies F-01–06 and reviews only public host failure and
-lifecycle decisions required by the counter, recording adapter and analyzer.
+lifecycle decisions required by external clients, the recording adapter and Analyzer.
 Unrelated failure-system redesign remains captured here. Revisit when a named
 consumer requires a changed failure boundary; necessary containment, partial
 mutation/publication and teardown safety cannot be deferred. Review does not
@@ -139,7 +139,7 @@ owner specs are affected only where their exposed failure seams change.
 
 - I4-08 begins its boundary review before RFC-013's external package/public
   assembly decisions are finalized, coordinated with I4-01/03/06.
-- A real external counter or second consumer otherwise needs analyzer failure
+- An external consumer otherwise needs analyzer failure
   normalizers, framework effect switches, or shared-package internal access.
 - A proposed removal of application rejection from the shared cycle would
   affect partial-mutation containment, exact outcome preservation or finalization.

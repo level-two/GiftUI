@@ -17,20 +17,14 @@ resolved the historical scope warning below; it did not approve RFC-013.
 
 ## Requirement wording and validation scope
 
-Validate application independence by replacing a client application with another
-using currently supported features and fitting configured resource limits. Pin
-Core, Host internals and reusable adapters; change only application-owned
-presentation, state, behavior and documented assembly inputs. Both applications
-must build and run through public contracts without privileged access, copied
-framework code or a dependency on the original application's bootstrap.
+For I4 build portable presentation from a clean external package and
+validate Signal Analyzer through the public Host with the supported and
+recording displays. Keep EI-003's matched setup comparison separate.
 
-Define this check by the substitution and its observable invariants, not a named
-example application. Record actual application identities in execution evidence
-for reproducibility. Preserve historical named source findings without making
-those names requirements of the test. Use fresh sessions, not runtime hot-swap;
-compare each application with its own expected behavior. The check targets
-coupling, API completeness and reuse, not new feature support. EI-003 still needs
-an equivalent candidate/control workload separately from application substitution.
+When a second consumer is available, check application independence in fresh
+sessions. Pin Core, Host internals and reusable adapters. Vary only the client
+code and documented assembly inputs. Compare each application with its own
+expected behavior. This check is outside the I4 delivery prerequisites.
 
 The [RFC Requirements](../../rfcs/rfc-013-external-application-and-backend-integration.md#requirements)
 retain EI traceability; this wording does not approve the RFC or change existing
@@ -44,7 +38,7 @@ At the end of each pass, integrate the supported changes into the actual RFC, up
 | --- | --- | --- |
 | 0 · Establish the baseline | Compare branch, supplied revisions, accepted decisions, implementation evidence and discovery. Make a working map of finding → EI/role → owning document → existing coverage → gap. Inspect RFC-013’s existing alternatives, questions and decision summary before assigning research. | Revise Context, Scope, Requirements and Constraints. Separate accepted obligations from proposals. Identify the smallest set of decisions that must hold together. Each material gap has an owner or an explicit ownership question. |
 | 1 · Compose the stack | Trace application substitution within supported features and resource limits, from entry point to runtime, rendering, endpoint and presentation. Compare generic integration, maintained preset and product-owned assembly. Trace substitution of one display adapter and one transport, including the language bridge. Inspect SPIKE-014 and current public access. | Update Proposed Design, Module Responsibilities, Public API Impact and Alternatives. Show who supplies, configures, starts and may replace each participant. Separate common obligations from reference raster details. Mark illustrative APIs as candidates. |
-| 2 · Drive and stop a session | Trace start, update, wakeup, callback context and reentry, partial activation failure, stop and any proposed restart. Exercise an external scheduler, borrowed storage and a second client on a shared peripheral. Inspect the current synchronous operation-stream contract and the precise P08 dependency before proposing delayed retirement. | Update lifecycle, Backend Impact, Compatibility and Risks. A reader can name the owner, valid lifetime, failure recipient and release condition at each transition. Distinguish a borrowed operation stream from driver-owned or explicitly retained transfer data. Identify unresolved stop progress for a stalled driver. |
+| 2 · Drive and stop a session | Trace start, update, wakeup, callback context and reentry, partial activation failure, stop and any proposed restart. Exercise an external scheduler, borrowed storage and a second client on a shared peripheral. Inspect the current synchronous operation-stream contract and the final access to borrowed resources before proposing delayed retirement. | Update lifecycle, Backend Impact, Compatibility and Risks. A reader can name the owner, valid lifetime, failure recipient and release condition at each transition. Distinguish a borrowed operation stream from driver-owned or explicitly retained transfer data. Identify unresolved stop progress for a stalled driver. |
 | 3 · Validate the assembled configuration | Trace a screen requirement through component declarations, resolution, probing and publication. Use a scroll-capable controller behind a region-write-only adapter. Change one component and determine which capabilities, reservations and support evidence must be reconsidered. Trace provision, capacity, aliasing, lifetime and opaque driver costs. | Update Capabilities Impact, Static / Embedded Impact, Performance and Memory / Binary Size. Distinguish configuration facts, probe-dependent facts, run-time failures, estimates and measured values. Identify which facts must exist on-device and what can be emitted at build time. |
 | 4 · Try to disprove the design | Walk the same decisions through macOS Native Application Host (Dynamic and Static), Linux Display Host (Raspberry Pi 1 ARMv6 Dynamic), and Zephyr Generic Embedded Host (nRF52840-DK Static). Check EI-003’s matched setup comparison and the original and replacement applications against the public integration contracts. Review all ten role scenarios. Use dual-stack coexistence and the future Hardware Validation Lab to challenge hidden ownership, presentation and timing assumptions. | Complete Testing Strategy, Alternatives, Compatibility and Deferred Work. For each significant claim identify the configuration, smallest discriminating check, evidence obtained, and remaining limitation. Distinguish fixture, cross-build and device evidence. Off-board replay addresses logical observations; physical timing and DMA need appropriate target evidence. |
 | 5 · Reconcile owners and prepare decisions | Follow RFC-013’s links to RFC-002/008/009/011/014 and additional owners found during audit. For each, quote or locate the specific guarantee RFC-013 consumes or would change. Check whether the owner is draft, approved or historical. | Add a reference for consumed guarantees. For a changed draft guarantee, prepare the smallest coherent companion edit. For an accepted decision, identify the amendment route and dependency. Update links and manifest where required. Draft Decision Summary entries with alternatives, consequences and affected owners. |
@@ -67,7 +61,7 @@ For each selected case record a compact **thought experiment** alongside the aff
 
 Research the question that could change a decision. Start with accepted project documents, then inspect code, package visibility, fixtures and previous experiments at a named revision. When sources disagree, state the documented obligation and observed implementation separately. Use a focused disposable probe if inspection cannot distinguish the alternatives. For external behavior, cite versioned upstream documentation or source and explain its applicability. Use competitor examples when they test a concrete assumption. Record target, command or method, result and limitation for executed checks. Mark unavailable tools, hardware and unrun probes explicitly.
 
-For resource investigations, the [working paper §24.17](../../discovery/giftui-host-architecture-working-paper.md#2417-follow-up-boundary-probe-register) suggests RP-01/03/04/08/09 as starting points. Select the smallest probe that resolves the live question. A failed startup after acquisition, for example, can distinguish who unwinds registrations and whether a borrowed peripheral remains usable. Follow existing project restrictions on stopped experiments and previous P08 work.
+For resource investigations, the [working paper §24.17](../../discovery/giftui-host-architecture-working-paper.md#2417-follow-up-boundary-probe-register) suggests RP-01/03/04/08/09 as starting points. Select the smallest probe that resolves the live question. A failed startup after acquisition, for example, can distinguish who unwinds registrations and whether a borrowed peripheral remains usable. Follow existing project restrictions on stopped experiments.
 
 Maintain one canonical register under [Open Questions in RFC-013](../../rfcs/rfc-013-external-application-and-backend-integration.md#open-questions). Link to it from affected sections. Use stable local question IDs so a reviewer can track closure across edits.
 

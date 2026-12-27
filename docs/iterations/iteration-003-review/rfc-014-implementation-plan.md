@@ -1,56 +1,10 @@
 # RFC-014 bounded implementation sequence — 2026-10-10
 
-## Current restricted-use closeout allocation — 2026-11-08
-
-The [approved S1–S3 disposition](p08-unmet-safety-closeout-disposition.md) allows
-iteration-3 closeout with the named gaps unmet; resolution or replacement plus
-validation is required before affected iteration-4 reuse, not blanket iteration
-entry. Preserve P10/180-criterion dispositions, independent overall freeze review,
-retained P11/P12/ME-09 and human closure. Earlier shared-safety closure blockers
-apply subject to this exact disposition. P08 remains FROZEN / UNMET; other
-shared failures, source allowances and architecture/contract gates are unchanged.
-
-
-## Current P08 freeze disposition — 2026-11-08
-
-The [approved freeze](p08-freeze-and-certification-transfer.md) governs current
-execution: P08 FROZEN / UNMET, no old-composition certification campaign solely
-for a PASS. Iteration 3 retains shared safety blockers, bounded classification/
-handoff review and applicable P10/P11/P12 work; iteration 4 I4-03/04/07 and
-I4-AC-013 own composition-specific certification and dependent counter adoption.
-Full P08/SO-09 PASS is no longer an extraction entry prerequisite. Reviewed
-classification, human iteration handoff/closure and contract gates remain.
-Historical complete-exit dependencies below are superseded only in scheduling;
-all underlying criteria and failures remain. Unknown mixed safety/cost predicates
-block dependent use until classified. No implementation allowance is reset.
-
-
-## Approved cross-iteration allocation — 2026-11-08
-
-The [approved transfer](analyzer-delivery-transfer.md) governs package scheduling:
-ITERATION-003 revision 6 retains P08 and framework/counter P10–P12;
-ITERATION-004 revision 9 owns analyzer P09–P12 with I4-03/04 reusable-host adoption,
-coordinated with I4-07. Acceptance criteria, package IDs and evidence standards
-remain unchanged. Earlier whole-sequence iteration-3 wording is superseded only
-for this allocation. P08 and shared-path safety/fit blockers remain in iteration 3.
-
-The 180-criterion owner matrix remains complete: each shared criterion records
-retained framework/counter evidence and its transferred analyzer remainder.
-Transfer is not PASS or an implemented transition. Run the existing full
-hardware-free command for the iteration-3 branch; retain analyzer-only failures
-as exact transferred/unmet obligations, never a reported full-suite pass.
-Framework/counter failures still block their adoption absent an applicable
-maintainer exception. Final analyzer certification runs on its reusable host.
-
-
-## Counter implementation reuse in iteration 4 — 2026-11-08
-
-P08 remains the finite counter implementation/proof package. Its mechanisms and
-qualified evidence feed [counter-first host extraction](../iteration-004-backend-and-application-integration.md#counter-first-extraction-and-evidence-handoff)
-under I4-03/04 after the existing entry and contract gates. The external counter
-qualifies the supported reusable host before analyzer P09 adoption. Inventory
-responsibilities and evidence reuse/refresh; do not expose fixture internals as
-the public host, add generalization to P08 or infer analyzer resource conformance.
+[ITERATION-004 revision 14](../iteration-004-backend-and-application-integration.md#preparation-before-host-implementation)
+closes P08 and replaces the previous handoff. Only the Analyzer obligations
+in the [transfer map](analyzer-delivery-transfer.md#acceptance-transfer-map)
+carry over from this sequence. The iteration-3 records below confer no
+authority to resume work.
 
 ## Approved P08 Native typed-backing amendment — 2026-10-24
 

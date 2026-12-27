@@ -6,7 +6,7 @@ status: captured
 authors:
   - codex
 created: 2026-09-11
-updated: 2026-11-28
+updated: 2026-12-27
 source:
   - RFC-013
   - docs/VISION.md
@@ -358,7 +358,7 @@ authority to implement or to claim embedded-hardware equivalence.
 - Historical `PoC:docs/GiftUI_PoC_A_macOS_Simulator_Spec.md`
 
 [FW-037](fw-037-core-wide-storage-ownership-generalization.md) separately captures
-possible Core-wide storage/access ownership generalization from the P08 draft.
+possible Core-wide storage/access ownership generalization across consumers.
 It changes no scope, architecture, status or revisit trigger in this item.
 
 ## Additional Developer Workflows — 2026-11-08

@@ -1,15 +1,7 @@
 # Approved analyzer delivery transfer — 2026-11-08
 
-## Subsequent P08 freeze amendment
-
-The [2026-11-08 freeze allocation](p08-freeze-and-certification-transfer.md)
-supersedes this record's full-P08 and complete counter-certification prerequisites.
-Iteration-3 revision 7 retains shared safety, bounded freeze review and applicable
-validation; iteration-4 revision 10 owns composition-specific counter certification
-and dependent adoption under I4-AC-013. P08 remains FROZEN / UNMET. The analyzer
-transfer and its acceptance obligations remain unchanged. Earlier rows below
-preserve the prior approved allocation; use the linked amendment for current entry.
-
+The [current delivery order](../iteration-004-backend-and-application-integration.md#delivery-order-and-gates)
+governs the Analyzer obligations in the transfer map below.
 
 ## Approval and scope
 
@@ -94,15 +86,3 @@ until its full obligations pass or receive explicit applicable exceptions.
 This is committed delivery rescheduling, not optional Future Work. Existing
 FW-027/032 and the I4-07 residual allocation retain their links and obligations;
 no new speculative work or deferred artifact is introduced.
-
-
-## Counter-first realization — 2026-11-08
-
-The subsequent maintainer instruction makes P08 implementation and qualified
-proof the extraction baseline: [RFC-013 sequence and evidence rules](../../rfcs/rfc-013-external-application-and-backend-integration.md#counter-first-migration-and-p08-reuse--2026-11-08),
-[iteration-4 execution and receipt requirements](../iteration-004-backend-and-application-integration.md#counter-first-extraction-and-evidence-handoff).
-After this transfer's entry/contract gates, extract the reusable host from the
-counter's qualified mechanisms, validate the external counter, then adopt the
-same host in Signal Analyzer. Preserve independent oracles; explicitly qualify
-reuse and refresh invalidated evidence. No added P08 generalization, assumed
-completion, altered acceptance obligation or changed scope revision follows.

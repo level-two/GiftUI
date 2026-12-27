@@ -50,7 +50,7 @@ additional mechanism independently of the others.
 
 No trust propagation, mandatory provider, evidence registry, runtime
 accountant or supplier certification. No relief from adopted-path checks,
-Static evidence or restricted P08 reuse conditions.
+including evidence for Static guarantees.
 
 ## Revisit Triggers
 

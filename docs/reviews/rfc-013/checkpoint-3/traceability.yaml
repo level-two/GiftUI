@@ -27,7 +27,7 @@ contracts:
     parties: "Продукт, владельцы ресурсов и BSP → потребители и сборка"
     mechanisms: [M04, M13]
     requirements: [REQ-08, REQ-13, REQ-14, REQ-15, REQ-24, REQ-25]
-    references: [ADR-023, ADR-039, SPEC-005, SPEC-013, SPEC-015]
+    references: [ADR-023, SPEC-005, SPEC-013, SPEC-015]
     questions: [Q03, Q06]
   C04:
     name: "Возможности сборки и требования экрана"
@@ -83,7 +83,7 @@ contracts:
     parties: "Продукт → сессия ↔ участники и владельцы памяти"
     mechanisms: [M02, M04, M12, M13]
     requirements: [REQ-05, REQ-16, REQ-23, REQ-24, REQ-25]
-    references: [ADR-039, SPEC-013, SPEC-014, SPEC-015]
+    references: [SPEC-013, SPEC-014, SPEC-015]
     questions: [Q02, Q06]
   C12:
     name: "Исход и допустимые реакции"

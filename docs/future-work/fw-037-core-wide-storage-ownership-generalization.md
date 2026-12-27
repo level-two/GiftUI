@@ -6,11 +6,9 @@ status: captured
 authors:
   - codex
 created: 2026-10-13
-updated: 2026-11-08
+updated: 2026-12-27
 source:
   - docs/iterations/iteration-004-backend-and-application-integration.md
-  - RFC-015
-  - ADR-039
 related_future_work:
   - FW-038
   - FW-022
@@ -26,27 +24,11 @@ target_milestone: ITERATION-004
 
 # FW-037: Core-wide Storage Ownership Generalization
 
-## Iteration-4 scope narrowing — 2026-11-08
-
-I4-06 / I4-AC-007 now covers only ownership/transfer/cleanup decisions needed
-by the external counter, recording adapter and reusable-host analyzer. Broader
-Core-wide, alternate-frontend and PC-simulator research below remains captured
-without an iteration commitment. Revisit when a concrete additional consumer
-requires generalization. CC-01/02/04 receive integration-dependency dispositions;
-only required changes enter iteration-4 owner plans.
-
-This follows the approved [revision 12](../iterations/iteration-004-backend-and-application-integration.md);
-earlier broader scheduling statements below are historical. Capture status is unchanged.
-
 ## Observation / Opportunity
 
-P08 exposed a distinction between physical backing ownership, state-machine
-ownership and scoped access. [Approved RFC-015](../rfcs/rfc-015-p08-scoped-storage-ownership.md)
-selects a focused geometry/Interaction direction. A future frontend-, backend-
-and platform-independent GiftUI Core might benefit from a consistent version of
-this distinction across owner boundaries, using Swift to exclude unsupported
-safe-client escapes and aliases while preserving explicit trusted implementation
-and runtime checks. That benefit and a common representation remain hypotheses.
+A component can own physical storage while another controls a transaction
+using it. Compare the lifetime and transfer requirements of concrete
+consumers before choosing a common abstraction.
 
 ## Ownership and Transfer Model to Assess
 
@@ -75,12 +57,9 @@ realization. Assess `borrowing`, `inout`/`mutating`, `consuming`/`consume`, conc
 pointer aliases and copyable values need separate treatment. Distinguish compiler
 checks from runtime validation and trusted implementation obligations.
 
-This is an assessment model, not a new Core contract. Compare existing
-[SPEC-013 borrowing rules](../specs/spec-013-runtime-profiles.md#storage-ownership-and-borrowing),
-[SPEC-014 acceptance and payload transfer rules](../specs/spec-014-backend-integration.md)
-and [RFC-015 scoped access](../rfcs/rfc-015-p08-scoped-storage-ownership.md).
-Determine which rules merit shared Core architecture and which remain specific
-to their subsystem; approved Specifications retain authority for current behavior.
+Compare the [runtime profiles](../specs/spec-013-runtime-profiles.md)
+and [Backend transfer rules](../specs/spec-014-backend-integration.md).
+The implementation mechanism remains open for the new Host.
 
 ## Concrete contract cleanup findings — 2026-10-31
 
@@ -98,9 +77,7 @@ assessment inputs to I4-06; it does not select replacement contracts.
   input and mismatch tests at the boundary where raw descriptors enter.
 - **CC-02 — Traversal adapters expose bookkeeping.**
   [SemanticExpansionTraversalOperations](../../Sources/GiftUISemanticCore/GiftUISemanticCore.swift)
-  currently requires 17 methods and six mutable properties. The concrete
-  [CounterSemanticTraversal](../../Tests/ContractFixtures/SPEC015/RuntimeDerived/CounterSemantic.swift)
-  repeats state and forwarding. Assess keeping control/failure bookkeeping with
+  currently requires 17 methods and six mutable properties. Assess keeping control/failure bookkeeping with
   its owner while adapters supply only varying storage and application operations.
   Preserve shared traversal, concrete storage and checked backing lifetimes.
 - **CC-04 — Incomplete descriptors propagate internally.**
@@ -110,27 +87,14 @@ assessment inputs to I4-06; it does not select replacement contracts.
   values. Preserve exact missing/invalid/insufficient input errors and their order;
   do not replace meaningful absence with guessed defaults.
 
-[CC-03 accounting and proof machinery](fw-038-scoped-contract-validation-cost.md#concrete-accounting-cleanup-finding--2026-10-31)
-is owned by FW-038. The
-[iteration-4 cleanup allocation and success criteria](../iterations/iteration-004-backend-and-application-integration.md#contract-cleanup-after-iteration-003)
-are the shared delivery breakdown. Use the adopted iteration-3 handoff as the
-baseline, recount these interfaces and assess the finite Counter first, then
-check Signal Analyzer and the existing external-consumer/ownership scenarios.
-Success requires fewer independently supplied facts and mutable/forwarding
-requirements at the selected boundary, with equivalent behavior, ownership and
-resource guarantees. Moving the same obligations behind more wrappers does not
-establish simplification; an evidenced retain/defer disposition remains valid
-for I4-06 where simplification is not justified.
+The [I4 cleanup scope](../iterations/iteration-004-backend-and-application-integration.md#contract-cleanup-after-iteration-003)
+covers the applicable parts of CC-01/02/04 for public integration and Analyzer.
 
 ## Why Deferred
 
-P08 needs a coherent finite carrier and physical slot design, not a universal
-Core redesign. RFC-015 now has bounded native compiler evidence and architectural
-approval; its downstream contracts, complete integration and resource proof
-remain outstanding. FW-022 already owns simulator investment/fidelity; FW-035 owns
-generated graphs for interchangeable frontends; EXP-002 compares integration
-shapes. None captures the separate question of whether storage/access ownership
-should generalize across them. This item adds only that narrow observation.
+I4-06 defines guarantees for the selected integrations. A common model for
+the entire Core, interchangeable frontends and simulators needs additional
+consumers with demonstrated common requirements.
 
 ## Potential Value
 
@@ -141,54 +105,22 @@ should generalize across them. This item adds only that narrow observation.
 
 ## Current Non-goals
 
-- No new P08 requirement, associated-type scheme, universal owner protocol,
-  frontend IR/ABI, allocator, simulator implementation or language-independent Core.
-- No deferral of RFC-015's complete lifetime propagation, safe-client boundary,
-  disjoint initialization, swap/destruction or exact existing-consumer obligations.
-- The scheduled assessment does not approve architecture, implementation or
-  experiments, compiler changes or reopened repair allowances.
+No universal owner protocol, allocator, language-independent Core or
+simulator implementation.
 
 ## Revisit Triggers
 
-- Reassess CC-01/02/04 after the explicit ITERATION-003 delivery/closure decision,
-  under the iteration-4 cleanup allocation; do not launch on P08 PASS alone.
-
-- Start of ITERATION-004 I4-06, alongside package/access and host integration
-  review; inventory gaps even if the P08 evidence below is not yet complete.
-
-- An adopted P08 ownership contract has complete compiler and physical-lifecycle
-  evidence, and a concrete second frontend/backend/platform consumer demonstrates
-  different backing/access needs or repeated incompatible adapter code.
+- Two consumers require incompatible adapters for the same transfer.
 - A separately prioritized FW-022 simulator or RFC-013 external integration
   encounters a reproducible ownership boundary that cannot compose the existing
   production owners without duplicating state or erasing lifetime guarantees.
 
 ## Disposition
 
-Captured and scheduled as an assessment in
-[ITERATION-004](../iterations/iteration-004-backend-and-application-integration.md)
-revision 3, I4-06 / I4-AC-007. On 2026-10-13, Eugene explicitly requested:
-“Add the produced future work item to the next iteration scope.” In context,
-the produced item is FW-037. This authorizes the assessment scope addition,
-not a Core-wide architecture or simulator implementation.
-
-On 2026-10-13, Eugene requested and authorized recording the ownership-and-transfer
-model above and referencing it from I4-06 and its acceptance criterion. This
-clarifies the scheduled assessment without adopting new ownership contracts.
-
-Evaluate concrete ownership boundaries through Exploration (reuse EXP-002 when
-its scope fits), including a second consumer and PC simulator composition.
-Record evidence gaps and recommend generalization, retaining local contracts,
-or deferral. Then use normal Proposal/RFC/ADR/Spec gates for any adoption.
-RFC-015's full implementation and acceptance obligations are now scheduled in
-ITERATION-004 revision 4, I4-07; P08 retains necessary changes and their complete
-proof under the [delivery allocation](../iterations/iteration-003-review/rfc-015-delivery-allocation.md).
-I4-06 remains the separate generalization assessment. Status stays captured:
-scheduling does not itself promote this item to an Exploration or Proposal.
+Captured. Reassess common requirements when a trigger occurs.
 
 ## References
 
-- [RFC-015](../rfcs/rfc-015-p08-scoped-storage-ownership.md), source and downstream obligations.
 - [FW-022](fw-022-contract-accurate-embedded-target-simulator.md), simulator ownership and fidelity.
 - [FW-035](fw-035-generated-view-graph-for-interchangeable-frontends.md), frontend graph opportunity.
 - [EXP-002](../explorations/exp-002-backend-and-application-integration-shapes.md), integration alternatives.

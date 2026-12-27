@@ -6,7 +6,7 @@ status: captured
 authors:
   - codex
 created: 2026-10-06
-updated: 2026-11-08
+updated: 2026-12-27
 source:
   - docs/VISION.md
   - SPEC-015
@@ -87,7 +87,7 @@ occurrence topology. This item's scope, status and revisit triggers are unchange
 - [EXP-002 future-direction context](../explorations/exp-002-backend-and-application-integration-shapes.md#sensitivity-to-possible-future-directions--2026-10-05).
 
 [FW-037](fw-037-core-wide-storage-ownership-generalization.md) separately captures
-possible Core-wide storage/access ownership generalization from the P08 draft.
+possible Core-wide storage/access ownership generalization across consumers.
 It changes no scope, architecture, status or revisit trigger in this item.
 
 ## Related Migration Opportunity
