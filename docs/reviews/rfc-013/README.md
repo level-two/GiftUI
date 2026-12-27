@@ -18,6 +18,13 @@ is [RFC-013 Open Questions](../../rfcs/rfc-013-external-application-and-backend-
 
 ## Current handoff
 
+**27 December 2026 · [Preset resources](q06/README.md#минимум-для-базовых-пресетов).**
+The maintainer selected [mandatory reservations before activation](../../rfcs/rfc-013-external-application-and-backend-integration.md#mandatory-reservations-before-activation)
+with preset defaults and concrete product loans. Static and Dynamic remain.
+FW-061 and FW-062 separate public storage overrides from allocation policy.
+The [EXP-003 comparison](../../explorations/exp-003-runtime-profiles-and-allocation.md)
+provides design evidence. Q06.2–4 still require integration review.
+
 **27 December 2026 · [Q06.1 supplier trust](q06/README.md).** The maintainer
 selected contract-based trust, type constraints, targeted validation and
 verification of actual integrations. [FW-060](../../future-work/fw-060-reusable-component-verification.md)

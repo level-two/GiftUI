@@ -21,6 +21,7 @@ features:
   # Prior approved baseline 87490c93 retained in each RFC; accepted ADRs/Specs unchanged.
   # November answers and companion amendments: docs/reviews/rfc-013/answers-and-companion-amendments.md.
   external-application-integration:
+    # 2026-12-27 RFC-013 C02–03 preset reservations before activation, EXP-003, FW-061/062: docs/reviews/rfc-013/q06/README.md
     # 2026-12-27 RFC-013 Q06.1 supplier trust, FW-060 and ITERATION-004 revision 14, I4-11 removal before Host implementation: docs/reviews/rfc-013/q06/README.md
     # 2026-12-27 RFC-013 Q05 minimum for future support claims, FW-059: docs/future-work/fw-059-support-models-and-commitments.md
     # 2026-12-27 RFC-013 Q05 Generic Reference Integrations and FW-058: docs/reviews/rfc-013/q05/README.md
@@ -135,6 +136,7 @@ features:
       - canvas-drawing
     milestone: MVP
   giftui-mvp-architecture:
+    # EXP-003 scenario review, SPIKE-077 and SPIKE-078: docs/explorations/exp-003-runtime-profiles-and-allocation.md
     # Strategic context: docs/VISION.md; captured opportunities FW-044/FW-045 only, no stage or milestone change.
     # ADR-038 accepted: Option B docs approved 2026-10-12; implementation separate, not started.
     # Approval: docs/iterations/iteration-003-review/rfc-014-spec-approval.md.

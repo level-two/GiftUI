@@ -13,3 +13,4 @@ Spikes bidirectionally. Findings are evidence, not accepted decisions.
 
 - [EXP-001: nRF Hierarchy Derivation and Stable Role Bindings](exp-001-nrf-hierarchy-derivation.md)
 - [EXP-002: Backend and Application Integration Shapes](exp-002-backend-and-application-integration-shapes.md)
+- [EXP-003: Runtime Profiles and Allocation](exp-003-runtime-profiles-and-allocation.md)

@@ -81,8 +81,11 @@ related_future_work:
   - FW-058
   - FW-059
   - FW-060
+  - FW-061
+  - FW-062
 related_explorations:
   - EXP-002
+  - EXP-003
 related_spikes:
   - SPIKE-014
   - SPIKE-068
@@ -107,7 +110,9 @@ the session using work signals and outcomes without tracking UI graph state.
 
 The client supplies [Application Requirements](#configuration-and-support-model).
 Composition uses a preset or explicit inputs to produce a fully determined
-`HostConfiguration` describing the UI infrastructure.
+`HostConfiguration` describing the UI infrastructure. A basic preset
+[arranges mandatory reservations](#mandatory-reservations-before-activation)
+for the declared workload without asking the application to choose an allocator.
 [Assembly Validation](#assembly-validation) checks compatibility before the
 factory creates a session. Host Core has three coordination responsibilities
 — startup, one execution opportunity and teardown. A native runner, existing
@@ -319,6 +324,22 @@ clarifies C03, C10, C11 and EI-004/007. [ITERATION-004](../iterations/iteration-
 requires removal of obsolete infrastructure before Host implementation.
 I4-06 will define ownership, lifetime and Static guarantees for the selected
 integrations. Q06 remains open on the scope and evidence for those guarantees.
+
+### Preset resource amendment — 2026-12-27
+
+At `1b13bcd5` this RFC allowed preset defaults and product loans under
+Q03. Q05 explained how to size one assembly. Neither settled how much of
+that work a first-time caller must do. In the [Q06 review](../reviews/rfc-013/q06/README.md)
+the maintainer chose preset provision before activation for C02–03 and
+EI-003/004. [EXP-003](../explorations/exp-003-runtime-profiles-and-allocation.md#host-integration-experience)
+found that a prepared loan could leave a product pool available during a
+synchronous run. The experiment covered one owner on macOS. It does not
+establish whole-stack allocation behavior or justify replacing a profile.
+
+The [provision rules](#mandatory-reservations-before-activation) and
+[substitution checks](#resource-substitution-checks) guide I4-06 review of
+SPEC-013 storage, SPEC-014 buffer access and SPEC-015 construction and
+cleanup. The four reference configurations and current contracts stand.
 
 ## Scope and Decision Boundary
 
@@ -949,6 +970,37 @@ and allocator details stay local unless required to prove a shared constraint.
 Keep an owner failure distinguishable from an incompatible combination.
 Verify continuity of the actual binding before use as described under
 [independent endpoint validation](#independent-endpoint-validation).
+
+#### Mandatory reservations before activation
+
+**Maintainer choice · 27 December 2026.** A basic preset supplies defaults
+and arranges the required storage through the responsible participants.
+The application supplies workload bounds that composition cannot derive.
+An adapter can use a suitable region lent by the product or BSP. A loan
+leaves ownership with the lender. The source of storage and the runtime
+profile are independent choices.
+
+1. **Size and check.** Make the requirements and available capacities
+   inspectable by owner before activation. Follow the [Q05 sizing order](#resource-sizing-and-configuration-validation)
+   for simultaneous demand, alternative uses and unknown costs. Count each
+   physical reservation once. Validation grants no live access.
+2. **Construct.** Bind existing regions or acquire the mandatory reserves
+   for the selected workload. Verify the actual capacities, placement and
+   access rights. On failure preserve the first failing stage, owner and
+   cause. Unwind partial acquisitions after last access and leave the
+   session inactive. The first ordinary frame runs only after activation.
+3. **Run and retire.** Reuse the reserves within their declared limits.
+   The owning contract governs exhaustion. Preserve the selected profile
+   and workload. Return each loan after its last consumer finishes,
+   including any outstanding device access.
+
+Static requires bounded storage and zero heap through validation,
+construction, operation, failure and teardown on the covered path.
+Q06.2 still determines its precise integration boundary. Dynamic presets
+prefer up-front reservation and reuse. Dynamic owners may allocate within
+their contracts and logical limits. Reserving a buffer before activation
+does not establish a general ban on later allocations. Both profiles
+preserve [the same observable semantics](../adrs/adr-006-shared-semantics-runtime-profiles.md#decision).
 
 ### Frontend subsystem
 
@@ -2009,6 +2061,7 @@ the actual linked image. I4-06 defines the Static guarantee and its evidence.
 | Choice                                             | Why consider it                                                                                                                           | Trade-off and discriminator                                                                                                                     |
 | -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | Preset factories or explicit typed assembly        | Factories simplify known boards. Explicit assembly fits product-owned firmware.                                                           | Compare both using the same application-substitution scenario and adapter. Prefer shared lifecycle machinery if it keeps setup smaller and supports component replacement. |
+| Mandatory caller allocator, preset-only storage or preset defaults with concrete loans | An allocator can centralize pool policy. Fixed backing simplifies setup but can force duplicate buffers on existing boards. | Choose preset defaults with concrete loans. Up-front reservation can increase idle RAM. Compare that cost with first-use latency and the risk of a late refusal before adding allocation policies. |
 | Host runner or application-driven service | A runner simplifies desktop integration. Firmware retains scheduler authority. | Both use the same activation, runtime and teardown. Check responsiveness during transfers. |
 | Periodic polling, Host-issued timer commands or plan plus signal | Polling fits continuously serviced loops. Timer commands suit a dedicated runner. | Choose plan plus signal. Firmware can combine deadlines and a runner can arm timers. Either must handle newly urgent work during a wait. |
 | Validate inside Host Core or at assembly | Core could check inputs at activation. A separate validator can also check inert inputs in tests and tools. | Choose Assembly Validation. Keep checks for actual binding identity at construction and access validity during use. |
@@ -2109,6 +2162,13 @@ identically described one or revoke access between probe and use. Require
 the binding owner to catch the change even when report equality succeeds.
 
 ### Resource substitution checks
+
+For a 320 × 4 RGB565 tile, compare the preset's 2,560-byte raster reserve
+with an equally suitable BSP loan through the adapter. Keep the workload,
+validation order and frame output identical. Offer 2,559 bytes and check
+for a pre-activation raster shortage. Separately fail a later acquisition
+after a valid loan. Verify one return after last use on rollback and on
+normal stop. This example covers the tile payload alone.
 
 1. Keep the preset and workload fixed. Substitute an endpoint with a
    different declared in-flight byte limit. Reject a mismatch in either
@@ -2316,7 +2376,7 @@ formal RFC approval. Simulated outcomes do not close evidence gates.
 | Q03 — What public assembly/bindings serve independent client applications and integration authors? | EI-001/002/003/007 | Client assembles all application dependencies. Frontend exposes declarative state, observation and actions. Platform Execution uses Service Requirements, a Service Plan and a signal independently of Input. Assembly Validation checks compatibility before the factory supplies Host Core with verified bindings. | RFC-002/003 draft amendments; ADR-038 edge inventory and minimal export closure remain review work | Separately built client application uses a preset, substitutes input, reaches the same screen action via standard wake and binds exact resources; review every changed construction edge | **[Composition decision recorded](#q03-composition-decision).** Public access, graph review and running consumer proof remain open. No ADR or Spec change. |
 | Q04 — How are stack capabilities and screen requirements kept separate? | EI-006 and Host publication | Bounded typed façade; single GiftUICapabilities resolver; facts acquired outside pure validation; immutable Host snapshot; per-use implementation choices fixed at assembly and checked at admission | RFC-006 and RFC-002 placement amendment review; exact minimal scrolling vocabulary/representation remains open | Same region-only Host rejects required-scroll A, admits explicit-redraw B and independent C within validated capacities; test probe cleanup | **[Four decisions recorded](../reviews/rfc-013/q04/README.md#четыре-решения-для-rfc).** Public contract and owner review open. No global scrollMode or module re-export |
 | Q05 — What rules govern support claims, and who makes actual commitments? | EI-005/006/008 | [Generic Reference Integrations and minimum commitments](#support-claims-and-responsibilities). Configuration owner handles integration reports and verification. Release owner publishes scoped claims and changes. | Named assignments, supported variants and evidence remain release decisions. I4 expansion needs explicit scope approval. | For a future claim, review the covered overrides, reporting route and successor release rehearsal. | **Design direction answered.** [Minimal composition](#composition-inputs-and-effective-configuration) and six conditional commitments. No current support declaration. FW-058 and FW-059 defer organizational work. |
-| Q06 — What evidence qualifies each borrowed/foreign route and strict Static resource guarantee? | EI-004/007 and I4-06 | [Trust the declared contract](#supplier-trust-boundary), constrain access, check available facts and verify the actual integration. | Redesign ownership, last access and Static guarantees for the selected participants. | RP-01/03/04/08/09 and review of the proposed owner contracts. | **Q06.1 working direction recorded.** Guarantee boundaries and verification remain open. |
+| Q06 — What evidence qualifies each borrowed/foreign route and strict Static resource guarantee? | EI-004/007 and I4-06 | [Trust the declared contract](#supplier-trust-boundary), constrain access, check available facts and verify the actual integration. | Redesign ownership, last access and Static guarantees for the selected participants. | RP-01/03/04/08/09 and review of the proposed owner contracts. | **Q06.1 and [preset provision](#mandatory-reservations-before-activation) settled for this draft.** [Q06.2–4](../reviews/rfc-013/q06/README.md#открытые-вопросы) remain open. |
 | Q07 — What executable matched control demonstrates setup reduction on each configuration? | EI-003 | Existing SPIKE-014 proves access gaps, not setup reduction. Compare existing reference assembly and candidate with same behavior/toolchain | Reproducible controls, action and maintained-file counts; generated inputs/prerequisites inventory | Reproduce controls on all four configurations before reporting improvement | **Downstream acceptance evidence gate**; no current improvement claim |
 | Q08 — Is later Proposal acceptance verified? | EI-001–008 and resources | Accepted repository revision and explicit 28 November record supersede older local sketch and work-plan warning | No missing authority for this Proposal revision | Preserve accepted component ceilings separately from deferred new consumer ceilings | **Closed**, [acceptance record](../iterations/iteration-003-review/proposal-007-acceptance.md#revision-acceptance--2026-11-28) |
 
@@ -2346,6 +2406,9 @@ successful unit test constitutes an architecture decision.
 | [FW-058](../future-work/fw-058-integration-support-guide.md) | Document support responsibilities when preparing the first public support claim or handing an integration to an independent maintainer. |
 | [FW-059](../future-work/fw-059-support-models-and-commitments.md) | Revisit support models and service commitments when a maintainer can cover a named integration, independent packages need coordination or a release needs stronger guarantees. |
 | [FW-060](../future-work/fw-060-reusable-component-verification.md) | Revisit shared verification tools when independent adapters need the same check or a demonstrated failure escapes the available controls. |
+| [FW-061](../future-work/fw-061-preset-storage-overrides.md) | Revisit public storage overrides when changing one source requires copying a preset or a binding cannot support a needed refusal test. Concrete loans remain in scope. |
+| [FW-062](../future-work/fw-062-bounded-runtime-allocation.md) | Revisit selectable allocation policies when a product needs a verified cutoff after startup or measured RAM or latency motivates adaptive storage. |
+| [EXP-003](../explorations/exp-003-runtime-profiles-and-allocation.md) | Concluded. Revisit shared execution and storage choices if a real workload exceeds feasible startup reserves or a profile change requires target comparisons. |
 | [FW-006](../future-work/fw-006-generated-target-configuration.md) | A3 requires concrete parameter values. Revisit a build generator or source format when repeated composition causes drift or measurements justify specialization. |
 | [FW-051](../future-work/fw-051-component-reselection.md) | Revisit component reselection only when a required application scenario on a concrete target cannot fit a fixed assignment. |
 | [SPIKE-076](../spikes/spike-076-static-requirement-discovery.md) | Completed type and branch probes. Recheck before selecting a public discovery hook, changing branch allocation or claiming Embedded cost bounds. |
@@ -2391,7 +2454,7 @@ All entries below are **candidate ADRs**, without assigned IDs or acceptance.
 | Composition and public extension | Client-owned application composition. Shared typed UI assembly with independent Frontend and Backend subsystems and scoped bindings versus a minimal wrapper or fixed pipeline. Preserves product authority and requires graph and public access review | SPEC-002 dependency/public topology; SPEC-015 construction/validation; SPEC-005 asset binding/public access; SPEC-009/011 pointer provenance and ADR-033 test eligibility, SPEC-014 external adapter access, ADR-038 graph and the I4-06 contract review |
 | Session execution and retirement | Controlled bring-up, ordinary first frame, direct one-shot offer and Host-driven shutdown through service. Startup API open. Synchronous retirement covers failed start. A two-phase alternative needs separate review. No finite stall guarantee | SPEC-009 opportunities/admission/handoff, SPEC-015 lifecycle, SPEC-014 post-transfer result and payload lifetime, SPEC-003 failures, SPEC-010/011/013 registration/action/runtime retirement |
 | Effective capability publication | Independent endpoint constraints, one resolver and a bounded façade versus a restricted expected value. Check each fallback against validated limits | SPEC-004 resolver vocabulary/results; SPEC-015 probe/publication and access; SPEC-002 portable imports |
-| Reservation and profile evidence publication | Build-time provenance plus bounded execution facts versus mandatory runtime metadata; exact configuration/support claims remain separate from technical compatibility | SPEC-015 assembly report and resource provenance; SPEC-013 storage audit; SPEC-014 payload capacity/lifetime; no new numerical consumer ceilings |
+| Reservation and profile evidence publication | Presets arrange mandatory reserves before activation through owner-specific bindings. Retain build provenance and bounded execution facts without mandatory runtime metadata. Keep support claims separate from technical compatibility. | SPEC-015 assembly report and resource provenance; SPEC-013 storage audit; SPEC-014 payload capacity/lifetime; no new numerical consumer ceilings |
 
 Capabilities and resource/support metadata can change independently, so the
 third original extraction cluster is provisionally split. No new subsystem

@@ -31,6 +31,10 @@ FW-034 is reserved in the [preparation archive](../iterations/iteration-003-revi
 
 - [FW-060 · Reusable Component Verification](fw-060-reusable-component-verification.md) asks when independent adapters need shared tests, evidence exchange or targeted diagnostics.
 
+- [FW-061 · Preset Storage Overrides](fw-061-preset-storage-overrides.md) asks when a product needs to replace a preset's storage source directly.
+
+- [FW-062 · Bounded Runtime Allocation](fw-062-bounded-runtime-allocation.md) asks when a different allocation schedule can save memory or execution time under the same workload limits.
+
 ## Platform-specific graphics and UI
 
 These are independent questions. The current Host accepts contributions for

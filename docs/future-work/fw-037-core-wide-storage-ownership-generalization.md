@@ -15,6 +15,7 @@ related_future_work:
   - FW-035
 related_explorations:
   - EXP-002
+  - EXP-003
 related_spikes: []
 promoted_to: []
 supersedes: []
@@ -124,3 +125,4 @@ Captured. Reassess common requirements when a trigger occurs.
 - [FW-022](fw-022-contract-accurate-embedded-target-simulator.md), simulator ownership and fidelity.
 - [FW-035](fw-035-generated-view-graph-for-interchangeable-frontends.md), frontend graph opportunity.
 - [EXP-002](../explorations/exp-002-backend-and-application-integration-shapes.md), integration alternatives.
+- [EXP-003](../explorations/exp-003-runtime-profiles-and-allocation.md), allocation and lifetime scenarios across runtime profiles.
