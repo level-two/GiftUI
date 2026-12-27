@@ -18,13 +18,31 @@ is [RFC-013 Open Questions](../../rfcs/rfc-013-external-application-and-backend-
 
 ## Current handoff
 
+**27 December 2026 · Q07 client responsibilities.** The maintainer
+[approved option C](../../iterations/iteration-003-review/proposal-007-acceptance.md#ei-003-amendment--2026-12-27)
+for EI-003 and I4-AC-003, revision 16. Verify [preset setup and display
+replacement](../../rfcs/rfc-013-external-application-and-backend-integration.md#client-setup-and-adapter-replacement)
+on all three Static targets. Earlier comparison plans below are historical.
+The criterion is settled and execution evidence remains outstanding.
+
+**27 December 2026 · [Q06.4 evidence reuse](q06/README.md#q064--применимость-результатов-проверок).**
+The maintainer closed Q06.4 under [Q05](q05/README.md#применимость-доказательств).
+Every new assembly goes through validation. The configuration owner reviews
+prior test results outside Host. Q06 design direction is settled for the
+draft. Owner review and evidence for the actual integrations remain due.
+
+**27 December 2026 · [Q06.3 startup rules](q06/README.md#q063--единые-условия-запуска).**
+The maintainer chose one validation and startup path for all uses.
+Missing prerequisites block dependent work. Other unknowns limit the
+claims an integrator can make.
+
 **27 December 2026 · [Q06.2 allocation boundary](q06/README.md#q062--граница-zero-heap).**
 The maintainer scoped zero heap to GiftUI's own work. [FW-064](../../future-work/fw-064-external-allocation-guarantees.md)
 captures stronger external contracts and checks. Safe access, last use
-and actual target evidence remain in I4. Q06.3–4 remain open.
+and actual target evidence remain in I4.
 
 **27 December 2026 · [Static integration](q06/static-runtime.md).**
-PROPOSAL-007, I4 revision 15 and I5 revision 3 use one Static configuration
+PROPOSAL-007, I4 revision 15 and I5 revision 3 introduced one Static configuration
 per Host. The Pi port and actual target checks remain outstanding. Earlier
 checkpoints and source references describe their original baselines.
 
@@ -173,9 +191,9 @@ formatting edits, as preparation history; it is not the current question status.
 | Q05 supported configurations and evidence | Named variants/overrides with exact configuration plus unit/session observation lineage, versus wider unsupported claims                       | Name support/release owners and accepted evidence envelope; any I4 delivery expansion needs separate scope disposition                                              |
 
 Q06 is an explicit adoption/feasibility gate for actual foreign and strict
-Static routes; infeasibility reopens architecture. Q07 requires matched controls
-before claiming EI-003 improvement. No runtime, target, device or setup-improvement
-proof was produced by this documentation task. FW-022/044/045 remain independently
+Static routes. Infeasibility reopens architecture. Q07 now follows the
+[direct setup checks](../../rfcs/rfc-013-external-application-and-backend-integration.md#client-setup-and-adapter-replacement).
+This review produced no runtime, target, device or setup evidence. FW-022/044/045 remain independently
 deferrable simulator, resource-accountability and full migration work.
 
 Next human gate: resolve/review the open design choices and approve RFC-013 when
@@ -492,6 +510,6 @@ pass's use of named applications as the test definition. Pin infrastructure;
 change only application-owned code and documented assembly inputs; check each
 application's expected behavior plus shared lifecycle/resource guarantees.
 The check targets application coupling, public API completeness and reuse.
-EI-003's matched setup control remains a distinct comparison. Historical named
+The subsequent Q07 amendment evaluates EI-003 independently. Historical named
 source evidence and accepted owner contracts are preserved; no new feature,
 hot-swap guarantee or approval is introduced. No substitution test was run.

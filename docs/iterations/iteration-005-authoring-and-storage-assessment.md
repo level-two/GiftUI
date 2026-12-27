@@ -71,7 +71,7 @@ authorization; a native rehearsal or target build is not hardware certification.
 
 ## Dependencies and Open Questions
 
-- [ITERATION-004 revision 15](iteration-004-backend-and-application-integration.md)
+- [ITERATION-004](iteration-004-backend-and-application-integration.md)
   supplies the qualified Analyzer Host and its approved integration contracts.
   No second application is required. Iteration 4 has no RFC-016 dependency.
 - RFC-016 Q1–Q5 and downstream approvals remain open; scheduling does not resolve

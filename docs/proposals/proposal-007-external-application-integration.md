@@ -55,11 +55,20 @@ A product should be able to start a GiftUI session inside its own execution envi
 Static configuration per Host in this Proposal and in I4 and I5. The
 previous revision at `7fdf9549` in this file exercised profile equivalence.
 The smaller matrix simplifies ongoing integration and requires a Pi 1
-port. It changes Constraints and the evidence for EI-001–004. Preserve
-EI-001–008, resource limits and the requirement for equivalent controls.
+port. That revision changed Constraints and the evidence for EI-001–004.
+It retained the original setup comparison until the amendment below.
 The [transition review](../reviews/rfc-013/q06/static-runtime.md)
 tracks the contract and source gaps. This scope decision leaves ADR,
 Specification and implementation gates in place.
+
+**EI-003 amendment accepted · 27 December 2026.** Eugene chose
+[option C](../iterations/iteration-003-review/proposal-007-acceptance.md#ei-003-amendment--2026-12-27).
+At `163c8e0e` this Proposal used reductions in manual steps and maintained
+files to assess integration effort. The earlier implementation was a
+prototype. Recreating it would give a poor measure of what an application
+author must own. The revised Constraints and EI-003 assess the supported
+workflow directly. RFC-013 Q07 and ITERATION-004 revision 16 follow this
+decision. The target matrix and Analyzer requirements remain unchanged.
 
 ## Problem
 
@@ -112,7 +121,7 @@ Operating a registry, certifying third-party integrations and establishing separ
 
 ## Constraints
 
-**Accepted resource policy · 28 November 2026.** Defer setting numerical consumer ceilings until representative workloads, controls and instrumentation exist. For this integration, require declared reservations, capacities, owners, lifetimes, aliases and unknown costs. Finite zero-heap Static execution and the matched setup comparison in EI-003 remain required.
+**Accepted resource policy · 28 November 2026.** Defer setting numerical consumer ceilings until representative workloads, controls and instrumentation exist. For this integration, require declared reservations, capacities, owners, lifetimes, aliases and unknown costs. Finite zero-heap Static execution remains required.
 
 Existing accepted ADRs and implemented specifications govern component ownership, visibility and runtime semantics until amended through their own review. Package names, factory signatures and binary ABI guarantees remain design decisions.
 
@@ -123,13 +132,13 @@ Existing accepted ADRs and implemented specifications govern component ownership
 
 ## Success Criteria
 
-EI-001–005 carry the accepted outcomes forward. EI-006–008 were accepted on 28 November 2026. Their use as design scenarios can begin during RFC review.
+EI-003 uses the amended setup criterion. EI-001, EI-002, EI-004 and EI-005 retain their original scope. EI-006–008 were accepted on 28 November 2026. Their use as design scenarios can begin during RFC review.
 
 | ID | Observable outcome |
 | --- | --- |
 | EI-001 | A separately named clean package builds portable presentation through focused public products. It imports only `GiftUI` and needs no privileged access, copied framework source lists or Analyzer dependency. |
 | EI-002 | An external recording display adapter replaces presentation through the same Host lifecycle and reuses the supplied endpoint, session and raster machinery. Capture shows what was submitted and when the adapter returned the buffer. |
-| EI-003 | For each target, the supported path requires fewer manual actions and fewer user-maintained infrastructure files than a reproduced equivalent control. Inventory generated inputs and hidden prerequisites. Eliminate copied analyzer bootstrap and handwritten framework storage offsets. |
+| EI-003 | On each target the application author can add the public dependencies, select a preset, supply the root view, application state and required inputs, and start the Host. An integrator can replace the display through documented bindings. Neither path requires wiring framework internals, reimplementing validation or runtime lifecycle, copying Analyzer bootstrap code or calculating framework storage offsets. Document prerequisites, generated inputs and client responsibilities. |
 | EI-004 | Signal Analyzer uses the supported Host. Retire analyzer-specific framework assembly while preserving justified application adapters. Verify identity, state/action meaning, layout, render order, frame abort, publication and one-shot handoff semantics, typed failures and resource guarantees on the three Static configurations below. |
 | EI-005 | An application author and an adapter author can follow their respective guides to reproduce setup, customize the stack, diagnose an incompatibility and identify migration and support obligations. Record the evidence, limitations and disposition for each outcome. |
 | EI-006 | From a clean consumer checkout, build Signal Analyzer with a board vendor's preset and a separately supplied display adapter. Run the documented defaults, then apply a documented peripheral override. Identify the board revision, wiring, generic or optimized variant, and which configuration has verification evidence. Replay the analyzer trace off-board. Update one dependency, rebuild, and compare the profiles, effective capabilities and resource limits. Rerun affected checks and record which support claims carry forward or need device verification. |
@@ -138,7 +147,7 @@ EI-001–005 carry the accepted outcomes forward. EI-006–008 were accepted on 
 
 Three reference Hosts exercise different integration responsibilities. The **macOS native application Host** participates in a native application lifecycle. The **Linux display Host on Raspberry Pi** binds a session to Linux display and input services. The **Zephyr-based generic embedded Host**, validated on nRF52840, attaches to an RTOS application whose board configuration supplies wiring and devices.
 
-Evaluate **macOS Static**, **Raspberry Pi 1 ARMv6 Static** and **nRF52840-DK Embedded Static** with the appropriate project-local toolchains. Record source, build inputs and configuration for each result. Report host rehearsal, actual target compilation and connected-device observations separately. A blocked baseline needs a reproducible equivalent control before it can support a numerical improvement claim.
+Evaluate **macOS Static**, **Raspberry Pi 1 ARMv6 Static** and **nRF52840-DK Embedded Static** with the appropriate project-local toolchains. Record source, build inputs and configuration for each result. Report host rehearsal, actual target compilation and connected-device observations separately. Setup step and file counts are optional observations. EI-003 requires no comparison with an earlier implementation.
 
 Use a deterministic Test Host with an injected clock, scripted input, controlled transfer completion and frame capture. Pause and resume a fixed analyzer trace, then compare state and output at named logical points on the device. Record the first divergence in logical state or output and identify any observations that need a device. Exercise failed startup, rejected submission, delayed completion during shutdown and subsequent use of the borrowed peripheral. A recording adapter establishes software-visible behavior. Claims about bus timing, DMA completion and actual presentation require connected evidence. Record submission, storage release and physical presentation separately wherever the target exposes them. An unobservable physical outcome remains unknown.
 

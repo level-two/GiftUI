@@ -36,9 +36,9 @@ actions, admission, publication, refusal and cleanup, plus the recording
 adapter. Preserve the workload, timing and accounting obligations. Record
 independent target evidence. A renamed preset, a linked binary or a native
 rehearsal cannot establish zero heap or physical completion. An earlier Pi
-trace can serve as historical behavior evidence. For EI-003 identify an
-equivalent matched setup control, isolate the profile migration and leave
-the improvement unclaimed if the control is missing.
+trace can serve as historical behavior evidence. Under I4 revision 16,
+[EI-003](../../../rfcs/rfc-013-external-application-and-backend-integration.md#client-setup-and-adapter-replacement)
+checks the supported workflow directly on each target, including the Pi port.
 
 ## Contract and source gaps
 

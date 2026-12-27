@@ -85,3 +85,18 @@ and [ITERATION-005 revision 3](../iteration-005-authoring-and-storage-assessment
 The scope includes porting Pi 1 and withdrawing the previous binding repair.
 The prior matrix remains in the historical record at `7fdf9549`.
 No change to an accepted ADR or approved Specification follows from this approval.
+
+## EI-003 amendment — 2026-12-27
+
+Eugene explicitly approved option C for [PROPOSAL-007](../../proposals/proposal-007-external-application-integration.md#success-criteria)
+and [ITERATION-004 revision 16](../iteration-004-backend-and-application-integration.md#revision-and-approval-history):
+
+> да, все так. фиксируй вариант C, не надо сравнивать со старой имплементацией - она была, мягко говоря, не production-ready
+
+The earlier criterion at `163c8e0e` required both counts to decrease on
+every target. The prototype was unsuitable as a production reference.
+The maintainer chose direct checks of application and integrator duties
+on all three Static targets. No reconstruction of the earlier setup is due.
+[Q07](../../rfcs/rfc-013-external-application-and-backend-integration.md#client-setup-and-adapter-replacement)
+records the proposed checks. Analyzer behavior, resource and timing
+requirements remain in force. Approval covers the criterion change only.

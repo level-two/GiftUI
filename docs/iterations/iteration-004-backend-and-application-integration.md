@@ -2,8 +2,8 @@
 id: ITERATION-004
 title: Backend and Application Integration
 status: approved
-revision: 15
-approved_revision: 15
+revision: 16
+approved_revision: 16
 created: 2026-10-09
 updated: 2026-12-27
 features:
@@ -11,7 +11,7 @@ features:
   - giftui-mvp-architecture
   - signal-analyzer
   - observable-reference-state
-approval: "Revision 15, 2026-12-27. Eugene approved the Static target matrix for PROPOSAL-007, I4 and I5. See Revision and Approval History."
+approval: "Revision 16, 2026-12-27. Eugene approved option C for EI-003 and I4-AC-003. See Revision and Approval History."
 related_future_work:
   - FW-036
   - FW-037
@@ -127,10 +127,9 @@ Port the Pi 1 entry, storage, rendering and input path under I4-02/03.
 I4-01 and I4-04 verify the actual dependency graph, build flags, runner
 and CI coverage. I4-06 covers allocation, lifetime and last use. The
 [transition review](../reviews/rfc-013/q06/static-runtime.md) identifies
-owner amendments and evidence needed before adoption. Keep a reproducible
-equivalent setup control for I4-AC-003. Changing the runtime alone cannot
-substantiate a setup improvement. I4-11 checks removal against the pre-port baseline. The Pi Static route
-remains mandatory for migration and final evidence.
+owner amendments and evidence needed before adoption. Apply I4-AC-003 to
+the supported Static integration. I4-11 checks removal against the pre-port
+baseline. The Pi Static route remains mandatory for migration and final evidence.
 
 ## Contract Cleanup after ITERATION-003
 
@@ -195,11 +194,15 @@ implementation requires its separate lifecycle gates.
 I4-07, I4-AC-008 and I4-AC-013 are withdrawn. Their IDs remain reserved.
 I4-AC-014 covers removal. I4-AC-007 covers the new guarantees.
 
+For I4-AC-003, inspect the supported setup directly. Step and file counts
+are optional context. No earlier setup needs to be reproduced or compared.
+I4-AC-004/012 retain their behavioral, resource and performance evidence.
+
 | ID | Observable result | Required configurations | Evidence / governing contract |
 | --- | --- | --- | --- |
 | I4-AC-001 (from IT-AC-001) | Portable presentation imports only GiftUI in a clean external package. Signal Analyzer uses the supported Host. Unused platforms are omitted. | All three Static configurations | Clean-package builds without privileged access, Analyzer dependencies or handwritten framework source lists. Separately inspect Analyzer entry points and dependencies. ADR-008 and applicable SPEC-002/013/014/015. |
 | I4-AC-002 (from IT-AC-002) | External recording adapter reuses existing raster/session/validation owners with no copied state machine or second bootstrap | Native Static execution; actual ARMv6/Embedded supported and recording compile/link | Exact fill/glyph/stroke, clipping/order, borrow/transfer, refusal/health/retirement fixtures; SPEC-009/012/014 |
-| I4-AC-003 (from IT-AC-003) | Each target has fewer manual setup actions and user-maintained infrastructure files than the same consumer baseline; reusable hosts own framework assembly and lifecycle orchestration; clients supply views/state/services/resources/configuration without internal owner wiring, copied framework state machines or handwritten framework offsets | All three Static configurations | Reproducible before/after inventory including generation and prerequisites; classify every SignalAnalyzerTargetHost/firmware assembly responsibility as reusable-host-owned, justified application adapter/configuration or retired; source/build scans prove removal of replaced bespoke production wiring; supported/recording configuration, negative activation and teardown cases; SPEC-003/004/005/013/015 |
+| I4-AC-003 (from IT-AC-003, amended under EI-003) | An application author can start the Host from public dependencies, a preset, root view, application state and documented inputs. An integrator can substitute the recording display through its public binding. GiftUI owns framework wiring, validation and runtime lifecycle on both paths. No copied bootstrap, duplicated framework state machines or handwritten framework storage offsets. | All three Static configurations | Reproduce documented setup and identify prerequisites, generation steps and client responsibilities. Verify substitution under I4-AC-002. Classify SignalAnalyzerTargetHost and firmware assembly duties by owner or retirement. Verify removal of bespoke wiring in sources and builds, failed activation and teardown. SPEC-003/004/005/013/015. |
 | I4-AC-004 (renewed IT-AC-004/006) | Signal Analyzer uses the reusable Host and runtime-derived graphs. Preserve applicable framework results and establish transferred Analyzer derivation, semantics, state/actions/pixels/failures and resource/performance results; analyzer regression-only coverage or runtime traversal migration alone is insufficient | All three Static configurations, actual supported targets for timing claims | Final exact artifact/flag comparisons, approved budgets and governing Spec conformance; repeat changed-path connected tests when required |
 | I4-AC-005 (from IT-AC-005) | Application and adapter authors can reproduce and customize supported integration; every criterion has an evidenced disposition | All supported build routes | Quick start using the supported host, custom-adapter guide through the same host path, explicit client/host responsibility and resource/capability/diagnostic inventory, Signal Analyzer migration/removal map, package/API compatibility notes; exact evidence identities and human closure |
 | I4-AC-006 | Approved compiler/SDK baseline supports the selected external consumer build routes, or each concrete blocker has an evidenced minimum-remedy recommendation and adoption gate | macOS Static, actual ARMv6 Static and Embedded Static integration tooling | FW-036; exact pinned identities, applicable existing P07/lifetime controls and build evidence; retain baseline is valid; no broad version survey or unapproved upgrade |
@@ -233,6 +236,7 @@ ABI checks, and obtain explicit authorization for required connected operations.
 
 | Revision | Date | Change / reason | Maintainer approval |
 | --- | --- | --- | --- |
+| 16 | 2026-12-27 | Replace the I4-AC-003 setup comparison with direct checks of application and integrator responsibilities. Update Pi migration evidence. The prototype at the prior scope revision (`163c8e0e`) was unsuitable as a production reference. | Eugene [approved option C](iteration-003-review/proposal-007-acceptance.md#ei-003-amendment--2026-12-27) for EI-003 and I4-AC-003. |
 | 15 | 2026-12-27 | Use one Static configuration per target. Port Pi 1 under I4-02/03. Withdraw the revision 13 repair and its four checks without credit. Preserve resource, behavior, cleanup and connected gates. Prior scope at `7fdf9549`. | Eugene explicitly approved the three Static targets for PROPOSAL-007, I4 and I5, including the Pi port and withdrawal of the former compatibility repair. |
 | 14 | 2026-12-27 | Close P08, withdraw I4-07 and I4-AC-008/013, remove Counter prerequisites from I4-01–06/08 and I4-AC-001–007/009. Schedule removal under I4-11 / I4-AC-014 and new guarantees under I4-06 / I4-AC-007. | Eugene explicitly requested deletion of Counter, its scenarios, scoped storage, supporting artifacts and S1–S3 before Host implementation, with guarantees redesigned in I4. |
 | 13 | 2026-11-10 | Approve exact SPEC-006 one-engine/typed-adapter clarification and transfer only the named profile binding compatibility route recorded at `7fdf9549` and four named lifecycle/differential tests to I4-07; other shared obligations remain in I3 | Eugene: “Approve both bounded changes. Have the weaker coordinator apply them, update the governing docs, commit, and continue the remaining P10 work autonomously. Involve yourself only for genuine decisions.” |
