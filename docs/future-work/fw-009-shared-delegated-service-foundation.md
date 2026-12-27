@@ -6,7 +6,7 @@ status: captured
 authors:
   - Yauheni Lychkouski
 created: 2026-08-16
-updated: 2026-10-12
+updated: 2026-12-27
 source:
   - SPEC-015
   - RFC-014
@@ -55,7 +55,7 @@ that those choices reduce complexity.
 
 - Reduce duplicated environmental-operation semantics across approved
   consumers.
-- Provide one bounded static/dynamic conformance surface when direct contracts
+- Provide one bounded conformance surface when direct contracts
   would otherwise drift.
 - Prevent dependency cycles if several lower packages require the same
   operation contract.
@@ -75,7 +75,7 @@ that those choices reduce complexity.
   behavior or conformance tests.
 - An approved Specification exposes a package dependency cycle that a lower
   shared environmental contract would resolve.
-- A supported static and dynamic pair cannot preserve equivalent behavior
+- Two supported targets cannot preserve equivalent behavior
   through direct host wiring without a common contract.
 - Measured RAM, flash, stack, dispatch, or maintenance cost shows a shared
   foundation is cheaper than the approved consumer-specific alternatives.

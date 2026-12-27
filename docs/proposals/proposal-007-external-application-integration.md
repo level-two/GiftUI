@@ -51,6 +51,16 @@ A product should be able to start a GiftUI session inside its own execution envi
 
 **Revision accepted · 28 November 2026.** The maintainer explicitly accepted this revision with the instruction “please mark proposal 007 as accepted and commit”. Acceptance covers the configured Host obligations in Scope, design review against all ten roles, EI-006–008, and the revised resource policy in Constraints. The additional integration checks under Success Criteria provide evidence for RFC review. This acceptance authorizes RFC design. RFC, ADR and specification approvals retain their own decision gates.
 
+**Revision accepted · 27 December 2026.** Eugene explicitly approved one
+Static configuration per Host in this Proposal and in I4 and I5. The
+previous revision at `7fdf9549` in this file exercised profile equivalence.
+The smaller matrix simplifies ongoing integration and requires a Pi 1
+port. It changes Constraints and the evidence for EI-001–004. Preserve
+EI-001–008, resource limits and the requirement for equivalent controls.
+The [transition review](../reviews/rfc-013/q06/static-runtime.md)
+tracks the contract and source gaps. This scope decision leaves ADR,
+Specification and implementation gates in place.
+
 ## Problem
 
 Creating an external application requires separating GiftUI framework setup from Signal Analyzer's application-specific code. Copying bootstrap code, source lists or storage offsets makes the consumer responsible for framework internals. Firmware teams also need to determine how UI work fits their scheduler and when existing drivers can safely reuse shared storage and peripherals.
@@ -59,7 +69,7 @@ The preparation study found that a separately named consumer could compile porta
 
 ## Motivation
 
-A clean Swift package establishes public access independently of application code. Signal Analyzer exercises the public Host with state, input, rendering and target-specific resource constraints on all four configurations. The [integration scope](../iterations/iteration-004-backend-and-application-integration.md#preparation-before-host-implementation) separates these checks.
+A clean Swift package establishes public access independently of application code. Signal Analyzer exercises the public Host with state, input, rendering and target-specific resource constraints on all three Static configurations. The [integration scope](../iterations/iteration-004-backend-and-application-integration.md#preparation-before-host-implementation) separates these checks.
 
 ## Users / Use Cases
 
@@ -106,7 +116,7 @@ Operating a registry, certifying third-party integrations and establishing separ
 
 Existing accepted ADRs and implemented specifications govern component ownership, visibility and runtime semantics until amended through their own review. Package names, factory signatures and binary ABI guarantees remain design decisions.
 
-- Support the four target configurations listed under Success Criteria. Static and Dynamic describe runtime behavior independently of library linkage.
+- Support the three Static targets listed under Success Criteria. Runtime guarantees are independent of library linkage.
 - Keep Static execution finite and zero-heap with explicit storage and build inputs. Identify owned and borrowed storage, declared capacities and unknown driver costs.
 - Keep portable views independent of board packages and reference-application bootstrap code.
 - Preserve borrowed storage until transfer completion or confirmed cancellation. Support drivers that cannot cancel and firmware that continues after UI shutdown.
@@ -120,15 +130,15 @@ EI-001–005 carry the accepted outcomes forward. EI-006–008 were accepted on 
 | EI-001 | A separately named clean package builds portable presentation through focused public products. It imports only `GiftUI` and needs no privileged access, copied framework source lists or Analyzer dependency. |
 | EI-002 | An external recording display adapter replaces presentation through the same Host lifecycle and reuses the supplied endpoint, session and raster machinery. Capture shows what was submitted and when the adapter returned the buffer. |
 | EI-003 | For each target, the supported path requires fewer manual actions and fewer user-maintained infrastructure files than a reproduced equivalent control. Inventory generated inputs and hidden prerequisites. Eliminate copied analyzer bootstrap and handwritten framework storage offsets. |
-| EI-004 | Signal Analyzer uses the supported Host. Retire analyzer-specific framework assembly while preserving justified application adapters. Verify identity, state/action meaning, layout, render order, frame abort, publication and one-shot handoff semantics, typed failures and resource guarantees on the four configurations below. |
+| EI-004 | Signal Analyzer uses the supported Host. Retire analyzer-specific framework assembly while preserving justified application adapters. Verify identity, state/action meaning, layout, render order, frame abort, publication and one-shot handoff semantics, typed failures and resource guarantees on the three Static configurations below. |
 | EI-005 | An application author and an adapter author can follow their respective guides to reproduce setup, customize the stack, diagnose an incompatibility and identify migration and support obligations. Record the evidence, limitations and disposition for each outcome. |
 | EI-006 | From a clean consumer checkout, build Signal Analyzer with a board vendor's preset and a separately supplied display adapter. Run the documented defaults, then apply a documented peripheral override. Identify the board revision, wiring, generic or optimized variant, and which configuration has verification evidence. Replay the analyzer trace off-board. Update one dependency, rebuild, and compare the profiles, effective capabilities and resource limits. Rerun affected checks and record which support claims carry forward or need device verification. |
 | EI-007 | Run the same device adapter with two transport implementations supplied by the composition. Submit the same test region through each and compare pixel layout, completion and buffer release against the adapter contract. Both runs must use the same adapter and portable application source. Document transport-specific wiring and the bridge’s declared copy and allocation behavior, and the configurations the adapter author can support. |
 | EI-008 | Hand a versioned sample integration, its compatibility evidence and release authority to a second maintainer. Starting from the published instructions, the successor reproduces the checks and releases an update. A separate consumer application selects the new version and passes its integration check. Record the release identifier, tested revisions, known limits, upgrade steps and who now owns support. A release rehearsal may use a local package source. |
 
-Three reference Hosts exercise different integration responsibilities. The **macOS native application Host** participates in a native application lifecycle. The **Linux display Host on Raspberry Pi** binds a session to Linux display and input services. The **Zephyr-based generic embedded Host**, validated on nRF52840, attaches to an RTOS application whose board configuration supplies wiring and devices. The two macOS runtime profiles give four acceptance configurations across the three Hosts.
+Three reference Hosts exercise different integration responsibilities. The **macOS native application Host** participates in a native application lifecycle. The **Linux display Host on Raspberry Pi** binds a session to Linux display and input services. The **Zephyr-based generic embedded Host**, validated on nRF52840, attaches to an RTOS application whose board configuration supplies wiring and devices.
 
-Evaluate **macOS Dynamic**, **macOS Static**, **Raspberry Pi 1 ARMv6 Dynamic** and **nRF52840-DK Embedded Static** with the appropriate project-local toolchains. Record source, build inputs and configuration for each result. Report host rehearsal, actual target compilation and connected-device observations separately. A blocked baseline needs a reproducible equivalent control before it can support a numerical improvement claim.
+Evaluate **macOS Static**, **Raspberry Pi 1 ARMv6 Static** and **nRF52840-DK Embedded Static** with the appropriate project-local toolchains. Record source, build inputs and configuration for each result. Report host rehearsal, actual target compilation and connected-device observations separately. A blocked baseline needs a reproducible equivalent control before it can support a numerical improvement claim.
 
 Use a deterministic Test Host with an injected clock, scripted input, controlled transfer completion and frame capture. Pause and resume a fixed analyzer trace, then compare state and output at named logical points on the device. Record the first divergence in logical state or output and identify any observations that need a device. Exercise failed startup, rejected submission, delayed completion during shutdown and subsequent use of the borrowed peripheral. A recording adapter establishes software-visible behavior. Claims about bus timing, DMA completion and actual presentation require connected evidence. Record submission, storage release and physical presentation separately wherever the target exposes them. An unobservable physical outcome remains unknown.
 
@@ -181,7 +191,7 @@ Validate the provision against the selected component’s requirements before ad
 
 For example, a controller may support hardware scrolling while its selected adapter exposes only region writes. A screen requiring hardware scrolling must receive a diagnostic. An analyzer that permits redraw can choose that fallback and account for its cost. A screen with no scrolling requirement can continue to use the same Host.
 
-**Resource declarations.** Distinguish what a component requires, what the assembly supplies and what has been verified. Identify each reservation’s capacity, region, provider, owner, permitted consumer and release condition. Check alignment and accessibility where the driver requires them. Firmware may lend a suitably placed buffer and delegate bus access to an existing arbiter. Attribute costs to the runtime, integration or external platform as appropriate. Preserve each runtime profile’s existing allocation guarantees through setup, frame processing and teardown. A borrowed buffer refers to its original reservation. A driver may have opaque private costs, which remain explicitly unknown. For example, a tightly packed 240 × 320 RGB565 frame declares 150 KiB of pixel storage. This value follows from the configuration and covers that buffer alone.
+**Resource declarations.** Distinguish what a component requires, what the assembly supplies and what has been verified. Identify each reservation’s capacity, region, provider, owner, permitted consumer and release condition. Check alignment and accessibility where the driver requires them. Firmware may lend a suitably placed buffer and delegate bus access to an existing arbiter. Attribute costs to the runtime, integration or external platform as appropriate. Preserve the Static allocation guarantees through setup, frame processing and teardown. A borrowed buffer refers to its original reservation. A driver may have opaque private costs, which remain explicitly unknown. For example, a tightly packed 240 × 320 RGB565 frame declares 150 KiB of pixel storage. This value follows from the configuration and covers that buffer alone.
 
 **Reproducible target profile.** Record the hardware revision, dependencies and toolchain, runtime profile, selected services, adapter, buffering policy, effective capabilities and limits. Derive the profile from the selected components and their configuration. Mark facts that need hardware confirmation. The profile should let another team reproduce a configuration and identify what needs retesting after changing one component.
 
@@ -222,7 +232,7 @@ The maintainer of an integration identifies its owner, supported versions, gener
 
 **Migration and hardware diversity.** GiftUI Try, compatibility facades and generalized dual-stack presentation are later adoption options. A future Hardware Validation Lab may use e-paper or accelerated displays to challenge assumptions about physical presentation and resource retirement. These candidates carry no reference-port commitment.
 
-**Resource systems.** General allocators, shared-resource arbitration frameworks, asset pipelines, dynamic caches and resource-aware simulation remain separate investments. Existing platform managers can participate through the integration boundary.
+**Resource systems.** General allocators, shared-resource arbitration frameworks, asset pipelines, adaptive caches and resource-aware simulation remain separate investments. Existing platform managers can participate through the integration boundary.
 
 ## References
 

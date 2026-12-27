@@ -44,6 +44,9 @@ target_milestone: MVP
 
 # SPEC-005: Deterministic Text Resource Contract
 
+> [I4–I5 Static transition](../reviews/rfc-013/q06/static-runtime.md) ·
+> Target and evidence changes await owner review. This contract remains in force.
+
 > **Current implementation status — 2026-10-03:** Eugene explicitly authorized this Specification's `implemented` transition after conformance review and the complete 72-check gate. [Human approval](../../Tests/ContractFixtures/SPEC001/Evidence/milestone-10/iteration-closeout-20261003/owner-transition-approval.md) supersedes earlier pending-transition statements; the approved contract is unchanged.
 
 > **Implementation status:** Implementation is active under the linked active

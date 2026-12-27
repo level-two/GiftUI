@@ -35,6 +35,8 @@ FW-034 is reserved in the [preparation archive](../iterations/iteration-003-revi
 
 - [FW-062 · Bounded Runtime Allocation](fw-062-bounded-runtime-allocation.md) asks when a different allocation schedule can save memory or execution time under the same workload limits.
 
+- [FW-063 · Additional Runtime Profile](fw-063-additional-runtime-profile.md) asks what product evidence would justify a heap-backed implementation.
+
 ## Platform-specific graphics and UI
 
 These are independent questions. The current Host accepts contributions for

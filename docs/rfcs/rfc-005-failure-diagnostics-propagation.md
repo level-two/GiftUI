@@ -6,7 +6,7 @@ status: draft
 authors:
   - Yauheni Lychkouski
 created: 2026-08-15
-updated: 2026-12-23
+updated: 2026-12-27
 proposal:
   - PROPOSAL-007
   - PROPOSAL-003
@@ -45,6 +45,17 @@ target_milestone: MVP
 
 # RFC-005: Failure and Diagnostics Propagation Architecture
 
+## Static integration
+
+**Post-MVP draft amendment · 27 December 2026.** The maintainer narrowed
+the [Host matrix](rfc-013-external-application-and-backend-integration.md#static-runtime-scope)
+to one Static runtime to simplify integration. The earlier MVP profile comparisons at `7fdf9549` in this file
+retain their original scope. The new Host uses cross-target checks on macOS, Pi 1 ARMv6 and nRF52840.
+
+Compare the same typed failures, containment decisions and cleanup on the three targets. Retain the diagnostics-disabled check and review SPEC-003. See the
+[transition record](../reviews/rfc-013/q06/static-runtime.md) for owner
+review before any change to approved contracts.
+
 ## Client failure ownership — 2026-12-23
 
 The maintainer clarified [RFC-013 Q03](rfc-013-external-application-and-backend-integration.md#client-composition-and-declarative-ui)
@@ -66,7 +77,7 @@ mandatory effects and no-policy cases remain authoritative.
 **Draft amendment, reopened by explicit maintainer instruction:** “you can
 proceed with updating other related RFCs - putting them into draft state.”
 The maintainer separately directed that related ADRs remain unchanged until
-RFC acceptance. Prior approved text is preserved below; its approved revision
+RFC acceptance. The prior approved revision
 is recoverable with `git show 87490c93f792170891a21fad8446c8e93639bb33:docs/rfcs/rfc-005-failure-diagnostics-propagation.md`.
 The new draft does not revoke accepted ADRs or change approved Specs. Those
 remain the implementation authority. This amendment is post-MVP under accepted
@@ -105,7 +116,7 @@ Alternatives: generic failed/retry loses publication/handoff information; export
 all internal cases couples consumers to implementation; focused bounded outcomes
 retain necessary distinctions. Validate pre-mutation rejection, partial mutation,
 initial root failure, retained previous root, preacceptance refusal and accepted
-transfer fault across profiles. Normalizer consolidation needs differential
+transfer fault across targets. Normalizer consolidation needs differential
 implementation evidence, not merely matching names. ADR-014/015/016 and exact
 SPEC-001/003/009/013/015 mappings stay authoritative pending later amendments.
 
@@ -170,7 +181,7 @@ duplicate RFC-004's phase machine.
 The concern remains separate from RFC-002 because explicit results versus
 exceptions, layer-local versus composition-owned policy, and diagnostics
 versus control flow are independent architectural alternatives with common
-dynamic/static consequences.
+consequences for bounded execution.
 
 RFC-002 owns the physical dependency direction that constrains this RFC. In
 particular, a low-level producer must be able to report a failure fact without
@@ -183,7 +194,7 @@ property of the foundational fact.
 ### R1 — Explicit fallible outcomes
 
 Fallible cross-layer contracts MUST return a structured success, expected
-operational condition, or failure outcome. Dynamic exceptions MAY be adapted
+operational condition, or failure outcome. Platform exceptions MAY be adapted
 at an integration boundary but MUST NOT be the common GiftUI mechanism.
 
 ### R2 — Fact, containment, and policy separation
@@ -201,8 +212,8 @@ containment and affected scope.
 The owning coordinator MUST apply disposition required by the active operation
 and RFC-004's publication or handoff position. When more than one safe product
 response remains, the target composition MUST supply total bounded policy for
-that choice. Composition policy may be specialized statically or injected
-dynamically, but MUST NOT override detecting-layer containment or mandatory
+that choice. Composition policy may be specialized statically or supplied
+by the integration, but MUST NOT override detecting-layer containment or mandatory
 coordinator disposition.
 
 ### R4 — Diagnostics are non-authoritative
@@ -241,12 +252,12 @@ recovery, presentation/input gating, or optional diagnostics only.
 
 ### R8 — Bounded profile-neutral meaning
 
-Static and dynamic profiles MUST agree on portable condition identity,
+Static targets MUST agree on portable condition identity,
 containment, affected scope, transaction position, and allowed disposition. A
 profile-specific or unknown containment value MUST map to the conservative
 portable meaning rather than permit less-safe continuation. The common meaning
 MUST be representable without heap allocation, strings, exceptions,
-reflection, or unrestricted dynamic dispatch.
+reflection, or unrestricted dispatch.
 
 ### R9 — Deterministic testability
 
@@ -286,7 +297,7 @@ The common architecture distinguishes three semantic roles:
 
 Exact enum cases, severities, and numeric representation belong in a
 Specification. The architecture requires only enough stable meaning to prevent
-unknown or richer dynamic details from changing policy unpredictably.
+unknown or additional platform details from changing policy unpredictably.
 
 ### MVP containment and affected scope
 
@@ -400,8 +411,8 @@ It is separate from both the outcome path and current operational health:
 - diagnostics are an optional projection for logging, debugging, tests, or
   host tooling and never determine correctness or health.
 
-A dynamic or debug target may project every normalized outcome and selected
-health transition. A static or production target may omit diagnostics or
+A debug target may project every normalized outcome and selected
+health transition. A production target may omit diagnostics or
 select only configured categories before records are created. A sink may then
 apply additional filtering by category, origin, transaction position, or
 severity and may discard, buffer, stream, count, or symbolize the result.
@@ -442,7 +453,7 @@ driver / transport / HAL -----> GiftUIFailureCore
 The target that first knows both an execution identity and a lower-layer fact
 creates the correlated envelope. A driver or transport therefore reports a
 core fact to its owning integration adapter; it does not import execution,
-runtime, or backend modules. Runtime profiles and `GiftUIBackend` already sit
+runtime, or backend modules. The Static runtime and `GiftUIBackend` already sit
 above the RFC-004 execution contract in RFC-002, so importing the correlation
 adapter adds no upward edge. The execution contract remains usable without the
 failure modules and no cycle is created.
@@ -479,7 +490,7 @@ semantics.
 Portable views should not normally handle framework-internal failures.
 Host-facing and integration APIs may expose structured cycle, frame, startup,
 or component outcomes when the caller can act meaningfully. Exact result
-types, access control, error identifiers, and dynamic conveniences belong in
+types, access control, error identifiers, and adapter conveniences belong in
 Specifications.
 
 ## Capabilities Impact
@@ -504,7 +515,7 @@ Static implementations may use tagged values, out-parameters, fixed slots, or
 specialized generic policy. Diagnostic projection may be removed at build
 time, restricted to configured categories before record creation, or stored in
 a small bounded ring. The common contract requires deterministic exhaustion
-and no mandatory allocation, strings, exceptions, reflection, dynamic
+and no mandatory allocation, strings, exceptions, reflection, runtime
 registry, or all-event stream. Splitting facts from execution correlation also
 prevents low-level firmware modules from linking execution metadata or
 diagnostics that they do not use.
@@ -517,7 +528,7 @@ critical path, and disabled categories should not require full record
 construction. Specifications must measure outcome propagation, mandatory
 coordinator disposition, residual policy dispatch, diagnostic projection and
 saturation, approved asynchronous Core admission where present, and backend-
-local post-handoff health/input gating for each selected profile.
+local post-handoff health/input gating for each selected target.
 
 ## Memory / Binary Size
 
@@ -532,7 +543,7 @@ sidecar, or storage sized for all events.
 
 ### Exceptions throughout the core
 
-Exceptions provide familiar dynamic ergonomics and unwinding but do not form a
+Exceptions provide familiar control flow and unwinding but do not form a
 common Embedded Swift or asynchronous completion contract.
 
 ### One fixed architecture-wide response per outcome
@@ -553,7 +564,7 @@ detecting contract or transaction coordinator.
 
 Per-subsystem policy interfaces offer local flexibility but allow equivalent
 conditions to receive inconsistent product dispositions. They also spread
-whole-product policy across modules and complicate static/dynamic conformance.
+whole-product policy across modules and complicate cross-target conformance.
 
 ### Global error callback
 
@@ -575,7 +586,7 @@ diagnostic contract.
 
 ### Emit every diagnostic record and filter only at the sink
 
-This gives dynamic host tooling maximum visibility, but requires every target
+This gives host tooling maximum visibility, but requires every target
 to construct and transport records that may immediately be discarded. It is a
 valid target configuration, not a portable requirement for constrained static
 builds.
@@ -593,7 +604,7 @@ policy for every non-success outcome, independent subsystem product policies,
 global error callbacks, diagnostics as control flow, and one mandatory
 diagnostic-volume policy. Those approaches either do not fit the static
 profile, place mechanical containment or transaction invariants under product
-policy, permit cross-profile disposition drift, or make correctness depend on
+policy, permit cross-target disposition drift, or make correctness depend on
 optional observation.
 
 A rich universal error object and durable cross-build numeric identity are
@@ -603,7 +614,7 @@ when a concrete cross-build consumer exists.
 
 ## Compatibility
 
-Existing throwing or callback-based APIs may be adapted at dynamic boundaries.
+Existing throwing or callback-based APIs may be adapted at platform boundaries.
 Existing static status enums may map to the approved portable meaning. The
 proposed MVP contract preserves typed source-level failure identities and
 their meaning through shared conformance fixtures, but it does not promise
@@ -623,7 +634,7 @@ ABI, numeric registry, or telemetry schema.
   handoff faults, verify that a **contained** result discards partial work and
   leaves normal processing valid outside its reported scope.
 - Inject an unknown or richer profile-specific containment value and verify
-  every profile maps it to **safety not proven** for the same affected scope.
+  every target maps it to **safety not proven** for the same affected scope.
 - Verify broken state identity or lifetime and uncontained internal
   reentrancy or forbidden-phase mutation cannot resume normal runtime
   processing; a boundary may claim containment only with a fixture proving
@@ -646,7 +657,7 @@ ABI, numeric registry, or telemetry schema.
   state, coordinator disposition, and composition-policy inputs.
 - Drop diagnostic health-transition records and verify an explicit health
   query or counter still reports the current backend/integration state.
-- Compare static and dynamic policy inputs and dispositions for equivalent
+- Compare policy inputs across targets and dispositions for equivalent
   faults.
 - Test every separately approved asynchronous Core contract for interrupt-safe
   bounded admission, late facts, and duplicate facts.

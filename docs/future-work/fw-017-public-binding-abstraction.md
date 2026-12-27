@@ -6,7 +6,7 @@ status: captured
 authors:
   - Yauheni Lychkouski
 created: 2026-08-20
-updated: 2026-11-07
+updated: 2026-12-27
 source:
   - RFC-016
   - RFC-002
@@ -45,7 +45,7 @@ would add public API and runtime lifetime decisions without an MVP use case.
   state through one portable value.
 - Preserve familiar SwiftUI-inspired composition when a concrete post-MVP
   feature demonstrates a need for two-way state projection.
-- Establish safe dynamic and bounded static realizations without exposing
+- Establish safe bounded realizations without exposing
   runtime state slots.
 
 ## Current Non-goals
@@ -64,7 +64,7 @@ would add public API and runtime lifetime decisions without an MVP use case.
 - An accepted observable-state design identifies a concrete public projection
   requirement that cannot be satisfied by MVP reference-state publication and
   action dispatch.
-- Dynamic and static profile evidence demonstrates a bounded binding lifetime
+- Cross-target evidence demonstrates a bounded binding lifetime
   model worth evaluating through the normal architecture lifecycle.
 
 ## Disposition

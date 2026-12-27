@@ -48,6 +48,9 @@ target_milestone: MVP
 
 # SPEC-008: Normalized Rendering Contract
 
+> [I4–I5 Static transition](../reviews/rfc-013/q06/static-runtime.md) ·
+> Target and evidence changes await owner review. This contract remains in force.
+
 > **Implementation status:** Implemented on 2026-09-11 after complete
 > conformance review and explicit maintainer authorization. The approved
 > bounded-workspace, immutable-snapshot, error-owner, foreground-stack, and

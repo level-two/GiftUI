@@ -6,7 +6,7 @@ status: captured
 authors:
   - codex
 created: 2026-12-23
-updated: 2026-12-23
+updated: 2026-12-27
 source:
   - RFC-006
   - RFC-013
@@ -54,7 +54,7 @@ resolution rules, diagnostics and the snapshot contract.
   requirement that the existing roles and reviewed GiftUI vocabulary cannot
   express. Include a case where preferred path X lacks the required operation
   and path Y satisfies it. A viable design must select Y in one resolution
-  and preserve equivalent results in Static, Dynamic and validation tools.
+  and preserve equivalent results on Static targets and in validation tools.
 
 ## Disposition
 

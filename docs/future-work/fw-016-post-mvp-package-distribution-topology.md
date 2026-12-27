@@ -6,7 +6,7 @@ status: promoted
 authors:
   - Yauheni Lychkouski
 created: 2026-08-19
-updated: 2026-10-09
+updated: 2026-12-27
 source:
   - RFC-002
   - ADR-008
@@ -55,8 +55,7 @@ module needs its own repository or that current runtime behavior is incorrect.
 The requested review makes independent application consumption an explicit
 goal to evaluate. Candidate boundaries include the portable framework,
 software raster implementation, Linux adapters, Zephyr adapters, and the
-reference application. Static and Dynamic could remain separate products of
-one framework package. These candidates are not selected architecture;
+reference application. These candidates are not selected architecture;
 cross-package contracts, reusable build inputs, and separation of application
 workload configuration must be evaluated before moving sources.
 

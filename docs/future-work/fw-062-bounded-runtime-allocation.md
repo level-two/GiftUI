@@ -10,7 +10,8 @@ updated: 2026-12-27
 source:
   - EXP-003
   - RFC-013
-related_future_work: []
+related_future_work:
+  - FW-063
 related_explorations:
   - EXP-003
 related_spikes: []
@@ -24,7 +25,7 @@ target_milestone: null
 
 ## Observation / Opportunity
 
-A Dynamic integration might need a verified ban on heap allocation after
+A future integration might need a verified ban on heap allocation after
 activation. Another might save idle RAM by acquiring optional workspace
 on demand. Neither goal requires the application to supply an allocator.
 
@@ -53,7 +54,7 @@ produce the same result. A cap alone cannot guarantee future availability.
 
 No new profile or public policy switch, relaxation of Static, change to
 mandatory state retention, live component reselection or general optimizer.
-Existing Dynamic allocations remain subject to their owner contracts.
+Heap-backed strategies depend on a separate [profile decision](fw-063-additional-runtime-profile.md).
 
 ## Revisit Triggers
 

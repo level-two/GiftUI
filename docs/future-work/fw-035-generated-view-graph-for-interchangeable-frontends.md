@@ -31,7 +31,7 @@ target_milestone: null
 ## Observation / Opportunity
 
 Eugene's 2026-10-06 iteration amendment selects complete runtime derivation of
-the expanded/unwrapped view graph, following the existing Pi Dynamic path.
+the expanded/unwrapped view graph, following the then-current Pi path.
 Generated/pre-expanded graphs might become useful again when GiftUI supports
 interchangeable frontend modules and a concrete integration needs that boundary.
 That possibility remains a hypothesis, not a retained generation requirement.

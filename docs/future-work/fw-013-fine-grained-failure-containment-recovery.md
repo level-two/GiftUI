@@ -6,7 +6,7 @@ status: captured
 authors:
   - Yauheni Lychkouski
 created: 2026-08-19
-updated: 2026-08-20
+updated: 2026-12-27
 source:
   - RFC-005
   - ADR-014
@@ -70,7 +70,7 @@ publication if introduced without concrete evidence.
 - An accepted product or target requirement cannot meet its availability goal
   because the conservative MVP rule quiesces a component or runtime that could
   be proven safe to continue.
-- Fault-injection evidence across static and dynamic profiles proves a named
+- Fault-injection evidence across supported targets proves a named
   reentrancy or forbidden-phase mutation is rejected or deferred before any
   affected state, publication, action, or handoff effect.
 - At least two supported components need the same finer affected scope or

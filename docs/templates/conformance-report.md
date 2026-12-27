@@ -40,7 +40,7 @@ or reports. Do not substitute build success for behavioral evidence.
 
 ## Profile, Backend, and Platform Evidence
 
-Separate dynamic/static, backend, host, simulator, hardware-free, and
+Separate target configurations, backend, host, simulator, hardware-free, and
 connected-hardware results. Name exact target configurations.
 
 ## Resource and Performance Evidence

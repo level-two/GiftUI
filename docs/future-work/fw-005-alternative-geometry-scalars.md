@@ -6,7 +6,7 @@ status: captured
 authors:
   - Yauheni Lychkouski
 created: 2026-08-15
-updated: 2026-08-22
+updated: 2026-12-27
 source:
   - RFC-002
   - ADR-009
@@ -44,8 +44,8 @@ requirement.
 
 - Improve precision for future scaling, transforms, high-density output, or
   antialiased drawing.
-- Compare fixed-point and floating-point cost and determinism across dynamic
-  hosts, Raspberry Pi 1, and nRF52840.
+- Compare fixed-point and floating-point cost and determinism across
+  macOS, Raspberry Pi 1 and nRF52840.
 - Establish explicit conversion and rounding rules if a future API needs
   device-independent geometry.
 

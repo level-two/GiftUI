@@ -13,6 +13,7 @@ related_future_work:
   - FW-037
   - FW-061
   - FW-062
+  - FW-063
 related_explorations: []
 related_spikes:
   - SPIKE-077
@@ -24,6 +25,10 @@ target_milestone: null
 ---
 
 # EXP-003: Runtime Profiles and Allocation
+
+**Historical comparison.** The current [Static scope](../reviews/rfc-013/q06/static-runtime.md)
+supersedes the delivery assumptions in this study. Its examples document
+experiments only.
 
 ## Questions / Hypotheses
 
@@ -396,8 +401,9 @@ An incremental store that fails midway through publication changes the risk
 even if its steady-state memory use is lower.
 
 For a shared coordinator, compare matched macOS traces with partial mutation,
-refusal, quiescence and cleanup. Retain the four existing [Dynamic compatibility
-checks](../iterations/iteration-004-backend-and-application-integration.md#retained-dynamic-compatibility).
+refusal, quiescence and cleanup. The original comparison included four compatibility checks.
+[I4 revision 15](../iterations/iteration-004-backend-and-application-integration.md#static-target-migration)
+withdrew that delivery requirement.
 Check actual ARMv6 and Embedded specializations for stack, flash, heap paths and
 timing. Include bridges and the driver in the claims that depend on them.
 
@@ -442,7 +448,7 @@ evidence. The study leaves Q06 open.
 On 27 December 2026 the maintainer selected preset defaults and
 [mandatory reservations before activation](../rfcs/rfc-013-external-application-and-backend-integration.md#mandatory-reservations-before-activation)
 for draft RFC-013. The [Q06 review](../reviews/rfc-013/q06/README.md#минимум-для-базовых-пресетов)
-records the choice separately from this investigation. Two extensions remain independent.
+records the choice separately from this investigation. The following opportunities remain separate.
 
 - [FW-061](../future-work/fw-061-preset-storage-overrides.md) asks when a
   product needs to override a storage source directly on a preset. Current
@@ -450,6 +456,9 @@ records the choice separately from this investigation. Two extensions remain ind
 - [FW-062](../future-work/fw-062-bounded-runtime-allocation.md) asks when
   controlling allocation after activation has a demonstrated benefit.
   Existing profile guarantees and owner limits still apply.
+
+- [FW-063](../future-work/fw-063-additional-runtime-profile.md) retains the
+  question of a second runtime when a named workload justifies it.
 
 ## References
 

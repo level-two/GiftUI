@@ -70,7 +70,7 @@ Use the narrowest gate that proves the change:
 
 ```sh
 scripts/check-task.sh --spec SPEC-005 --task T5.1
-scripts/check-spec.sh --spec SPEC-005 --profile macos-dynamic
+scripts/check-spec.sh --spec SPEC-005 --profile macos-static
 scripts/check-spec.sh --spec SPEC-005 --all-hardware-free
 scripts/test.sh
 ```

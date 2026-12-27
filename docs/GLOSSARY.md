@@ -19,15 +19,10 @@ separately in the
   semantics. A Capability is resolved from Traits, requirements, and policy;
   it is not a raw component or platform fact.
 
-**Dynamic profile**
-: A GiftUI execution profile that can use facilities such as heap allocation,
-  dynamically sized collections, runtime type information, or escaping
-  closures.
-
 **Runtime profile**
-: The selected execution and storage constraints under which a GiftUI runtime
-  realizes the common portable semantics. The MVP defines dynamic and static
-  profiles.
+: The execution and storage constraints under which a GiftUI runtime
+  realizes portable semantics. The [current Host scope](iterations/iteration-004-backend-and-application-integration.md#static-target-migration)
+  fixes Static for all three targets.
 
 **Service**
 : An operation GiftUI delegates to its environment through an explicitly
@@ -36,8 +31,10 @@ separately in the
   about client-visible GiftUI semantics.
 
 **Static profile**
-: A GiftUI execution profile designed for bounded or forbidden allocation and
-  constrained runtime features, including Embedded Swift targets.
+: A bounded execution profile with no heap allocation on the covered path
+  during validation, construction, execution, failure or teardown. The
+  [integration review](reviews/rfc-013/q06/static-runtime.md) tracks which
+  platform operations are covered. Library linkage is a separate choice.
 
 **Trait**
 : A typed fact owned by one selected component, runtime profile, Service, or

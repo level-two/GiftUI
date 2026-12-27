@@ -6,7 +6,7 @@ status: captured
 authors:
   - codex
 created: 2026-11-07
-updated: 2026-11-08
+updated: 2026-12-27
 source:
   - docs/iterations/iteration-004-backend-and-application-integration.md
   - docs/iterations/iteration-005-authoring-and-storage-assessment.md
@@ -86,8 +86,8 @@ a replacement design or change current implementation authority.
 Record migrate/retain/defer per candidate, including semantic role, owner and
 borrow boundaries, exact size/stride/alignment, containing padding, initialization,
 temporary/copy costs, allocation and complete stack/RAM/flash implications.
-Identify compiler/SDK/flags for macOS Dynamic/Static, Raspberry Pi 1 ARMv6 and
-nRF52840 Embedded. Include positive access cases and compiler-negative lifetime,
+Identify compiler/SDK/flags for macOS Static, Raspberry Pi 1 ARMv6 Static and
+nRF52840 Embedded Static under I5 revision 3. Include positive access cases and compiler-negative lifetime,
 escape and exclusivity controls; preserve address stability through asynchronous
 completion where applicable. Mark missing evidence explicitly rather than
 assuming portability or savings.

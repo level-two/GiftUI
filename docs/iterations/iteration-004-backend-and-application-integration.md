@@ -2,8 +2,8 @@
 id: ITERATION-004
 title: Backend and Application Integration
 status: approved
-revision: 14
-approved_revision: 14
+revision: 15
+approved_revision: 15
 created: 2026-10-09
 updated: 2026-12-27
 features:
@@ -11,7 +11,7 @@ features:
   - giftui-mvp-architecture
   - signal-analyzer
   - observable-reference-state
-approval: "Revision 14, 2026-12-27. Eugene directed closure of P08, removal of Counter and scoped storage before Host implementation, and redesign of ownership, lifetime and Static guarantees in this iteration. See Revision and Approval History."
+approval: "Revision 15, 2026-12-27. Eugene approved the Static target matrix for PROPOSAL-007, I4 and I5. See Revision and Approval History."
 related_future_work:
   - FW-036
   - FW-037
@@ -27,7 +27,7 @@ closure: null
 
 Enable application and adapter authors to integrate GiftUI through public
 products. Verify external access from a clean package, replace the display
-through the same assembly and migrate Signal Analyzer on all four configurations.
+through the same assembly and migrate Signal Analyzer on all three Static configurations.
 Design ownership, lifetime and Static guarantees around the selected participants.
 
 ## Delivery Waves and Priorities
@@ -106,26 +106,31 @@ stands. Its historical outcomes do not impose a new implementation sequence.
    the same assembly. No second application is a delivery prerequisite.
 4. Migrate Signal Analyzer directly to that path. Keep capture and domain
    services in the application. Review actual dispatcher factories, runtime
-   bindings and target builds. Resolve or replace the Dynamic compatibility
-   path below before its use. Remove bespoke Analyzer wiring after equivalent
+   bindings and target builds. Qualify the Static Pi path as described
+   below. Remove bespoke Analyzer wiring after equivalent
    validation. Compare final behavior, resource costs and sustained operation
    against the identified Analyzer baseline. Complete the [Analyzer transfer](iteration-003-review/analyzer-delivery-transfer.md#acceptance-transfer-map)
    for IT-AC-004–010, including connected evidence required for cutover.
 5. Deliver guides and final dispositions. Use current observation contracts.
    I4-09/10 and I4-AC-010/011 remain with [ITERATION-005](iteration-005-authoring-and-storage-assessment.md).
 
-### Retained Dynamic compatibility
+### Static target migration
 
-I4-03 retains the independent revision-13 obligation for
-`DynamicRuntimeProfileBinding`. Repair or replace the affected path and
-independently verify its lifecycle, cleanup and profile equivalence before
-use. The affected checks are
-`dynamicBindingUsesCommonLifecycleAndOwnsAttemptCleanup`,
-`dynamicBindingDefersActiveQuiescenceThenTearsDownOnce`,
-`dynamicAndStaticBindingsProduceEqualCanonicalTranscripts` and
-`dynamicAndStaticExecutionCoordinatorsUseTheCommonProtocolSeams`.
-SPEC-006 retains one shared bounded traversal engine and the existing T6.3
-interface and caller review. No new SPI is implied.
+Revision 15 replaces the profile matrix in earlier transfers, including
+the [Analyzer transfer](iteration-003-review/analyzer-delivery-transfer.md).
+I4-03 withdraws the revision 13 binding repair and its four comparison
+checks. They receive no conformance credit. Keep the shared bounded
+traversal and T6.3 caller review from SPEC-006, plus independent lifecycle,
+refusal, cleanup and semantic checks on each Static target.
+
+Port the Pi 1 entry, storage, rendering and input path under I4-02/03.
+I4-01 and I4-04 verify the actual dependency graph, build flags, runner
+and CI coverage. I4-06 covers allocation, lifetime and last use. The
+[transition review](../reviews/rfc-013/q06/static-runtime.md) identifies
+owner amendments and evidence needed before adoption. Keep a reproducible
+equivalent setup control for I4-AC-003. Changing the runtime alone cannot
+substantiate a setup improvement. I4-11 checks removal against the pre-port baseline. The Pi Static route
+remains mandatory for migration and final evidence.
 
 ## Contract Cleanup after ITERATION-003
 
@@ -159,7 +164,7 @@ including failure during admission, partial mutation, publication, backend
 handoff and teardown. Specify migration order and the owner of each retained
 outcome/effect. No replacement API or weaker failure semantics is approved here.
 
-The validation plan covers the public client boundary and Signal Analyzer on all four
+The validation plan covers the public client boundary and Signal Analyzer on all three Static
 configurations: client errors displayed without poisoning healthy framework
 state; framework faults contained without client switches over internal error
 catalogues; contract violations safely rejected; no partial publication,
@@ -192,21 +197,21 @@ I4-AC-014 covers removal. I4-AC-007 covers the new guarantees.
 
 | ID | Observable result | Required configurations | Evidence / governing contract |
 | --- | --- | --- | --- |
-| I4-AC-001 (from IT-AC-001) | Portable presentation imports only GiftUI in a clean external package. Signal Analyzer uses the supported Host. Unused platforms are omitted. | All four configurations | Clean-package builds without privileged access, Analyzer dependencies or handwritten framework source lists. Separately inspect Analyzer entry points and dependencies. ADR-008 and applicable SPEC-002/013/014/015. |
-| I4-AC-002 (from IT-AC-002) | External recording adapter reuses existing raster/session/validation owners with no copied state machine or second bootstrap | Native Dynamic/Static execution; actual ARMv6/Embedded supported and recording compile/link | Exact fill/glyph/stroke, clipping/order, borrow/transfer, refusal/health/retirement fixtures; SPEC-009/012/014 |
-| I4-AC-003 (from IT-AC-003) | Each target has fewer manual setup actions and user-maintained infrastructure files than the same consumer baseline; reusable hosts own framework assembly and lifecycle orchestration; clients supply views/state/services/resources/configuration without internal owner wiring, copied framework state machines or handwritten framework offsets | All four configurations | Reproducible before/after inventory including generation and prerequisites; classify every SignalAnalyzerTargetHost/firmware assembly responsibility as reusable-host-owned, justified application adapter/configuration or retired; source/build scans prove removal of replaced bespoke production wiring; supported/recording configuration, negative activation and teardown cases; SPEC-003/004/005/013/015 |
-| I4-AC-004 (renewed IT-AC-004/006) | Signal Analyzer uses the reusable Host and runtime-derived graphs. Preserve applicable framework results and establish transferred Analyzer derivation, semantics, state/actions/pixels/failures and resource/performance results; analyzer regression-only coverage or runtime traversal migration alone is insufficient | All four configurations, actual supported targets for timing claims | Final exact artifact/flag comparisons, approved budgets and governing Spec conformance; repeat changed-path connected tests when required |
+| I4-AC-001 (from IT-AC-001) | Portable presentation imports only GiftUI in a clean external package. Signal Analyzer uses the supported Host. Unused platforms are omitted. | All three Static configurations | Clean-package builds without privileged access, Analyzer dependencies or handwritten framework source lists. Separately inspect Analyzer entry points and dependencies. ADR-008 and applicable SPEC-002/013/014/015. |
+| I4-AC-002 (from IT-AC-002) | External recording adapter reuses existing raster/session/validation owners with no copied state machine or second bootstrap | Native Static execution; actual ARMv6/Embedded supported and recording compile/link | Exact fill/glyph/stroke, clipping/order, borrow/transfer, refusal/health/retirement fixtures; SPEC-009/012/014 |
+| I4-AC-003 (from IT-AC-003) | Each target has fewer manual setup actions and user-maintained infrastructure files than the same consumer baseline; reusable hosts own framework assembly and lifecycle orchestration; clients supply views/state/services/resources/configuration without internal owner wiring, copied framework state machines or handwritten framework offsets | All three Static configurations | Reproducible before/after inventory including generation and prerequisites; classify every SignalAnalyzerTargetHost/firmware assembly responsibility as reusable-host-owned, justified application adapter/configuration or retired; source/build scans prove removal of replaced bespoke production wiring; supported/recording configuration, negative activation and teardown cases; SPEC-003/004/005/013/015 |
+| I4-AC-004 (renewed IT-AC-004/006) | Signal Analyzer uses the reusable Host and runtime-derived graphs. Preserve applicable framework results and establish transferred Analyzer derivation, semantics, state/actions/pixels/failures and resource/performance results; analyzer regression-only coverage or runtime traversal migration alone is insufficient | All three Static configurations, actual supported targets for timing claims | Final exact artifact/flag comparisons, approved budgets and governing Spec conformance; repeat changed-path connected tests when required |
 | I4-AC-005 (from IT-AC-005) | Application and adapter authors can reproduce and customize supported integration; every criterion has an evidenced disposition | All supported build routes | Quick start using the supported host, custom-adapter guide through the same host path, explicit client/host responsibility and resource/capability/diagnostic inventory, Signal Analyzer migration/removal map, package/API compatibility notes; exact evidence identities and human closure |
-| I4-AC-006 | Approved compiler/SDK baseline supports the selected external consumer build routes, or each concrete blocker has an evidenced minimum-remedy recommendation and adoption gate | macOS Dynamic/Static, actual ARMv6 and Embedded supported integration tooling | FW-036; exact pinned identities, applicable existing P07/lifetime controls and build evidence; retain baseline is valid; no broad version survey or unapproved upgrade |
-| I4-AC-007 | The new design assigns ownership, access, last use, failure cleanup and Static guarantees to concrete participants. | Public integration, recording adapter and Analyzer across Dynamic and Static, including Embedded | Review decisions and owner contracts before implementation. Verify actual startup, operation, refusal and teardown before adoption, including allocation, stack, capacity and any asynchronous completion. |
-| I4-AC-009 | F-01–06 are classified by integration dependency; required public host failure/lifecycle decisions have review, affected ADR/Spec mapping and ordered migration/validation plan; unrelated findings retain FW-041 follow-up | External package, recording adapter and Analyzer; all four configurations addressed | FW-041 / RFC-013; admission, partial mutation, publication, backend handoff and teardown scenarios; no weaker failure/resource semantics or implementation pass inferred from review |
+| I4-AC-006 | Approved compiler/SDK baseline supports the selected external consumer build routes, or each concrete blocker has an evidenced minimum-remedy recommendation and adoption gate | macOS Static, actual ARMv6 Static and Embedded Static integration tooling | FW-036; exact pinned identities, applicable existing P07/lifetime controls and build evidence; retain baseline is valid; no broad version survey or unapproved upgrade |
+| I4-AC-007 | The new design assigns ownership, access, last use, failure cleanup and Static guarantees to concrete participants. | Public integration, recording adapter and Analyzer across all three Static integrations | Review decisions and owner contracts before implementation. Verify actual startup, operation, refusal and teardown before adoption, including allocation, stack, capacity and any asynchronous completion. |
+| I4-AC-009 | F-01–06 are classified by integration dependency; required public host failure/lifecycle decisions have review, affected ADR/Spec mapping and ordered migration/validation plan; unrelated findings retain FW-041 follow-up | External package, recording adapter and Analyzer; all three Static configurations addressed | FW-041 / RFC-013; admission, partial mutation, publication, backend handoff and teardown scenarios; no weaker failure/resource semantics or implementation pass inferred from review |
 | I4-AC-010 | Reserved ID; delivery transferred to I5-AC-001, not met or waived | Unchanged in iteration 5 | [ITERATION-005](iteration-005-authoring-and-storage-assessment.md); revision-12 transfer |
 | I4-AC-011 | Reserved ID; delivery transferred to I5-AC-002, not met or waived | Unchanged in iteration 5 | [ITERATION-005](iteration-005-authoring-and-storage-assessment.md); revision-12 transfer |
-| I4-AC-012 (transferred IT-AC-007–010) | Final reusable-host analyzer has complete cost accounting, safe bounded actual compositions and meets the unchanged sustained acquisition/presentation requirements; resolve transferred storage/transfer unknowns before adoption | All four configurations; connected Pi and nRF supported artifacts for target claims | P11 exact linked artifacts, complete live-storage/main/IRQ stack, ABI/zero-heap/RAM/flash proof and phase measurements; at least 30 continuous seconds at 80 events/s and four-FPS target cadence, no loss/reordering/duplicates/stale facts/capacity rejection, original SPEC-001 latency/coalescing/frame/state checks; [full transfer map](iteration-003-review/analyzer-delivery-transfer.md#acceptance-transfer-map) |
-| I4-AC-014 | I4-11 is complete before Host implementation. No active build, test, contract or plan depends on the removed infrastructure. | Repository and all four supported build routes | Check source and package dependencies, generated inputs, scripts, CI, test discovery, documentation links and governance. Build retained routes and run applicable hardware-free checks. Resolve removal regressions and report unrelated failures separately. |
+| I4-AC-012 (transferred IT-AC-007–010) | Final reusable-host analyzer has complete cost accounting, safe bounded actual compositions and meets the unchanged sustained acquisition/presentation requirements; resolve transferred storage/transfer unknowns before adoption | All three Static configurations; connected Pi and nRF supported artifacts for target claims | P11 exact linked artifacts, complete live-storage/main/IRQ stack, ABI/zero-heap/RAM/flash proof and phase measurements; at least 30 continuous seconds at 80 events/s and four-FPS target cadence, no loss/reordering/duplicates/stale facts/capacity rejection, original SPEC-001 latency/coalescing/frame/state checks; [full transfer map](iteration-003-review/analyzer-delivery-transfer.md#acceptance-transfer-map) |
+| I4-AC-014 | I4-11 is complete before Host implementation. No active build, test, contract or plan depends on the removed infrastructure. | Repository and all retained preparation routes on macOS, ARMv6 and Embedded | Check source and package dependencies, generated inputs, scripts, CI, test discovery, documentation links and governance. Build retained routes and run applicable hardware-free checks. Resolve removal regressions and report unrelated failures separately. |
 
-The matrix is macOS Dynamic, macOS Static, Raspberry Pi 1
-`armv6-unknown-linux-gnueabihf` Dynamic with framebuffer/PiScreen, and
+The matrix is macOS Static, Raspberry Pi 1
+`armv6-unknown-linux-gnueabihf` Static with framebuffer/PiScreen, and
 `nrf52840dk/nrf52840` Embedded Static with the existing TFT composition.
 Native rehearsals and target links do not establish connected performance.
 Use repository toolchains and target skills, preserve zero-heap Static and VFP
@@ -228,8 +233,9 @@ ABI checks, and obtain explicit authorization for required connected operations.
 
 | Revision | Date | Change / reason | Maintainer approval |
 | --- | --- | --- | --- |
+| 15 | 2026-12-27 | Use one Static configuration per target. Port Pi 1 under I4-02/03. Withdraw the revision 13 repair and its four checks without credit. Preserve resource, behavior, cleanup and connected gates. Prior scope at `7fdf9549`. | Eugene explicitly approved the three Static targets for PROPOSAL-007, I4 and I5, including the Pi port and withdrawal of the former compatibility repair. |
 | 14 | 2026-12-27 | Close P08, withdraw I4-07 and I4-AC-008/013, remove Counter prerequisites from I4-01–06/08 and I4-AC-001–007/009. Schedule removal under I4-11 / I4-AC-014 and new guarantees under I4-06 / I4-AC-007. | Eugene explicitly requested deletion of Counter, its scenarios, scoped storage, supporting artifacts and S1–S3 before Host implementation, with guarantees redesigned in I4. |
-| 13 | 2026-11-10 | Approve exact SPEC-006 one-engine/typed-adapter clarification and transfer only the named DynamicRuntimeProfileBinding compatibility route and four named lifecycle/differential tests to I4-07; other shared obligations remain in I3 | Eugene: “Approve both bounded changes. Have the weaker coordinator apply them, update the governing docs, commit, and continue the remaining P10 work autonomously. Involve yourself only for genuine decisions.” |
+| 13 | 2026-11-10 | Approve exact SPEC-006 one-engine/typed-adapter clarification and transfer only the named profile binding compatibility route recorded at `7fdf9549` and four named lifecycle/differential tests to I4-07; other shared obligations remain in I3 | Eugene: “Approve both bounded changes. Have the weaker coordinator apply them, update the governing docs, commit, and continue the remaining P10 work autonomously. Involve yourself only for genuine decisions.” |
 | 12 | 2026-11-08 | Narrow I4-05/06/07/08 to integration dependencies; transfer I4-09/10 and I4-AC-010/011 to iteration 5; revise waves/priorities, preserve revision-11 safety gates | Eugene: “Please narrow iteration 4 as recommended, move I4-09 and I4-10 to the next iteration, and update the waves, priorities, and dependent documents.” |
 | 11 | 2026-11-08 | Permit closeout with S1–S3 unmet and affected reuse blocked; retain remaining gates | [Explicit restricted-use disposition](iteration-003-review/p08-unmet-safety-closeout-disposition.md) |
 | 10 | 2026-11-08 | Freeze P08 UNMET; transfer counter composition certification and dependent adoption; preserve shared safety blockers and revise entry gates | [Explicit approval and allocation](iteration-003-review/p08-freeze-and-certification-transfer.md) |

@@ -6,7 +6,7 @@ status: draft
 authors:
   - Yauheni Lychkouski
 created: 2026-08-15
-updated: 2026-11-28
+updated: 2026-12-27
 proposal:
   - PROPOSAL-007
   - PROPOSAL-003
@@ -40,12 +40,23 @@ target_milestone: MVP
 
 # RFC-003: Deterministic Text Rendering Architecture
 
+## Static integration
+
+**Post-MVP draft amendment · 27 December 2026.** The maintainer narrowed
+the [Host matrix](rfc-013-external-application-and-backend-integration.md#static-runtime-scope)
+to one Static runtime to simplify integration. The earlier MVP profile comparisons at `7fdf9549` in this file
+retain their original scope. The new Host uses cross-target checks on macOS, Pi 1 ARMv6 and nRF52840.
+
+Check identical metrics, resource identity and positioned output with bounded text storage on each target. Review SPEC-005 and its fixtures. See the
+[transition record](../reviews/rfc-013/q06/static-runtime.md) for owner
+review before any change to approved contracts.
+
 ## RFC-013 companion amendment — 2026-11-28
 
 **Draft amendment, reopened by explicit maintainer instruction:** “you can
 proceed with updating other related RFCs - putting them into draft state.”
 The maintainer separately directed that related ADRs remain unchanged until
-RFC acceptance. Prior approved text is preserved below; its approved revision
+RFC acceptance. The prior approved revision
 is recoverable with `git show 87490c93f792170891a21fad8446c8e93639bb33:docs/rfcs/rfc-003-deterministic-text-rendering-architecture.md`.
 The new draft does not revoke accepted ADRs or change approved Specs. Those
 remain the implementation authority. This amendment is post-MVP under accepted
@@ -66,13 +77,13 @@ SPI and no-standalone-product rule remain authoritative until amended. Do not
 re-export resource internals through GiftUI or put resource IDs in portable
 views. A focused validated binding is preferable to exporting every resource
 view; preset-only binding would fail independent integration. Concrete surface
-and product names are Spec work. No asset compiler, loader, catalogue, dynamic
+and product names are Spec work. No asset compiler, loader, catalogue, runtime
 font registration, ambient lookup or new font support is added.
 
 Acceptance evidence: an independent consumer binds the reference exact package;
 same-size mismatched metrics/raster identities fail before activation; successful
 and partially failed sessions retain package backing through last use. Capacity
-and pointer equality do not establish semantic identity. Both profiles preserve
+and pointer equality do not establish semantic identity. All three targets preserve
 current allocation and lifetime requirements. Public boundary feasibility stays
 open under RFC-013 Q03/Q06.
 
@@ -116,7 +127,7 @@ and downstream placement can diverge even though every layer locally appears
 correct.
 
 The Signal Analyzer requires titles, labels, numeric values, status, errors,
-and button text on all four MVP configurations. The nRF52840 configuration
+and button text on all three Static configurations. The nRF52840 configuration
 cannot be required to carry a desktop font-discovery or outline-rasterization
 stack. Existing fixed-cell bitmap text proves a small static realization is
 feasible, but it is evidence rather than authority.
@@ -253,12 +264,10 @@ resources before that call returns. Backends may cache derived raster images,
 but they may not retain the operation or resolved run, and cache state and
 raster dimensions cannot feed back into layout.
 
-### Static and dynamic realizations
+### Static realization
 
-Dynamic hosts may use allocation-backed text input, run storage, and caches.
 Static hosts may use generated tables, fixed-capacity workspaces, direct sink
-emission, and precompiled strikes. Both realize the same geometry and failure
-contract rather than separate text models.
+emission, and precompiled strikes. All targets share one geometry and failure contract.
 
 ## Module Responsibilities
 
@@ -276,8 +285,7 @@ contract rather than separate text models.
 ## Public API Impact
 
 Portable `Text` remains part of `import GiftUI`. Later Specifications define
-content forms, styles, admitted input behavior, fallback policy, and dynamic
-conveniences. Portable Presentation does not import `GiftUITextResources`, and
+content forms, styles, admitted input behavior, and fallback policy. Portable Presentation does not import `GiftUITextResources`, and
 `GiftUI` does not re-export it as client declaration vocabulary. Its identities
 and resource views are framework, host, raster-provider, and tooling SPI;
 later Specifications define exact access control and package construction APIs.
@@ -441,7 +449,7 @@ layout format.
 ## Testing Strategy
 
 - Compare exact identities, glyph selection, positions, line placement, and
-  logical bounds across dynamic and static profiles.
+  logical bounds across all Static targets.
 - Record resolved text operations independently of pixel backends.
 - Test exact-resource mismatch, missing coverage, workspace exhaustion, and
   malformed package behavior.

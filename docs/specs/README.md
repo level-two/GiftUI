@@ -17,6 +17,10 @@ its required acceptance criteria.
 
 ## Current portfolio
 
+The [Static transition](../reviews/rfc-013/q06/static-runtime.md) changes
+the delivery matrix for I4 and I5. The existing contracts still govern
+implementation until their owners approve replacement criteria.
+
 - [RFC-014 coordinated amendments](../iterations/iteration-003-review/rfc-014-spec-amendment-review.md):
   SPEC-001/002/006/007/010/011/012/013/015 are **approved** under accepted ADR-035/036/037; see the
   [approval record](../iterations/iteration-003-review/rfc-014-spec-approval.md). Their prior implemented baseline is

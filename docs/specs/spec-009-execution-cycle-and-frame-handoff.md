@@ -50,6 +50,9 @@ target_milestone: MVP
 
 # SPEC-009: Execution Cycle and Frame Handoff Contract
 
+> [I4–I5 Static transition](../reviews/rfc-013/q06/static-runtime.md) ·
+> Target and evidence changes await owner review. This contract remains in force.
+
 > **Scoped coordinator amendment approved — 2026-10-11.** Eugene explicitly
 > approved the reviewed SPEC-009/SPEC-013 suppression of implicit Copyable and
 > Escapable requirements. [Approval record](../iterations/iteration-003-review/rfc-014-spec-approval.md#scoped-coordinator-constraint-amendment--2026-10-11).

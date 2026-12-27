@@ -6,7 +6,7 @@ status: captured
 authors:
   - Yauheni Lychkouski
 created: 2026-08-21
-updated: 2026-11-07
+updated: 2026-12-27
 source:
   - RFC-016
   - RFC-008
@@ -62,7 +62,7 @@ them.
   reconciliation, or retained lifecycle is part of RFC-008 or the MVP.
 - No optional module, capability, runtime-profile distinction, or public opt-in
   is selected by this capture.
-- This item does not authorize Apple Observation, dynamic-only behavior, an
+- This item does not authorize Apple Observation, heap-dependent behavior, an
   unbounded graph, or implementation work.
 - Whole-root invalidation remains conforming unless a later accepted artifact
   changes the architecture.

@@ -83,6 +83,9 @@ target_milestone: MVP
 
 # SPEC-015: MVP Target-Host Configuration Contract
 
+> [I4–I5 Static transition](../reviews/rfc-013/q06/static-runtime.md) ·
+> Target and evidence changes await owner review. This contract remains in force.
+
 > **Option B amendment approved — 2026-10-12.** Under accepted
 > [ADR-038](../adrs/adr-038-construction-graph-and-operational-contracts.md), graph
 > records describe exact direct construction dependencies; operational and lifetime

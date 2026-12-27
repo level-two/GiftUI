@@ -6,7 +6,7 @@ status: draft
 authors:
   - Yauheni Lychkouski
 created: 2026-08-14
-updated: 2026-12-26
+updated: 2026-12-27
 proposal:
   - PROPOSAL-007
   - PROPOSAL-003
@@ -58,6 +58,7 @@ related_future_work:
   - FW-010
   - FW-016
   - FW-017
+  - FW-063
 related_explorations: []
 related_spikes: []
 supersedes: []
@@ -66,6 +67,28 @@ target_milestone: MVP
 ---
 
 # RFC-002: GiftUI MVP Layered Architecture
+
+## Static integration
+
+**Post-MVP draft amendment · 27 December 2026.** For the new Host the
+maintainer chose one Static runtime on macOS, Raspberry Pi 1 Linux and
+nRF52840 Zephyr. This changes the integration matrix, R5, runtime
+dependencies and validation in the [Host draft](rfc-013-external-application-and-backend-integration.md#static-runtime-scope).
+The earlier design at `7fdf9549` in this file prioritized profile equivalence.
+The closed MVP retains its original scope.
+
+Use one bounded realization of the portable semantics. Keep application
+code independent of storage and platform. Owners may specialize backing,
+generated inputs and dispatch without a runtime selector. Check the
+Static graph for unnecessary runtime dependencies and hidden allocations.
+Run shared behavioral and failure fixtures on all three targets. Keep
+runtime-derived identities, state and graphics behavior intact.
+
+The change reduces the number of runtime variants during redesign but
+requires porting the Pi path. Review a successor to ADR-006 and affected
+ADR-026, module and owner contracts before adoption. The
+[transition record](../reviews/rfc-013/q06/static-runtime.md) identifies
+source and evidence gaps. This draft leaves accepted contracts in force.
 
 ## Client and framework composition — 2026-12-23
 
@@ -85,7 +108,7 @@ Read the historical composition-root and B2 rows below with these two scopes.
 Review an external consumer twice with identical UI requirements and
 different data architectures. Reject a required domain slot even if hidden
 in a protocol, callback, generic constraint, manifest or generated file.
-Check both Static and Dynamic. Retain the precise lifetime and dependency
+Check each Static integration. Retain the precise lifetime and dependency
 audit at the UI boundary. SPEC-002/015 and ADR-001/038 require reconciliation
 before adoption. No change to their approved authority follows here.
 
@@ -94,7 +117,7 @@ before adoption. No change to their approved authority follows here.
 **Draft amendment, reopened by explicit maintainer instruction:** “you can
 proceed with updating other related RFCs - putting them into draft state.”
 The maintainer separately directed that related ADRs remain unchanged until
-RFC acceptance. Prior approved text is preserved below; its approved revision
+RFC acceptance. The prior approved revision
 is recoverable with `git show 87490c93f792170891a21fad8446c8e93639bb33:docs/rfcs/rfc-002-giftui-mvp-layered-architecture.md`.
 The new draft does not revoke accepted ADRs or change approved Specs. Those
 remain the implementation authority. This amendment is post-MVP under accepted
@@ -245,13 +268,12 @@ implementation; accepted ADRs and approved Specifications remain required.
 
 [PROPOSAL-003](../proposals/proposal-003-giftui-mvp-architecture-establishment.md)
 accepts the need to establish GiftUI's MVP architecture before proof-of-concept
-migration or substantial framework feature work. The architecture must support
-one substantially shared Signal Analyzer presentation across:
+migration or substantial framework feature work. For the current integration, validate one substantially shared
+Signal Analyzer presentation across these Static targets:
 
-- macOS with a dynamic runtime;
-- macOS with a static runtime;
-- Raspberry Pi 1/Linux with a dynamic runtime and framebuffer/PiScreen output;
-- nRF52840/Zephyr with a static runtime and TFT output.
+- macOS with a Static runtime;
+- Raspberry Pi 1/Linux with a Static runtime and framebuffer/PiScreen output;
+- nRF52840/Zephyr with a Static runtime and TFT output.
 
 [RFC-001](rfc-001-signal-analyzer-application-architecture.md) and its accepted
 ADRs establish the application boundary: portable Signal Analyzer Presentation
@@ -263,14 +285,13 @@ The existing proof of concept already supplies useful evidence:
 
 - `GiftUI` contains portable declarations, geometry, traversal, render
   operations, and shared semantic behavior;
-- `GiftUIRuntimeDynamic` and `GiftUIRuntimeStatic` realize different storage
-  strategies behind a common portable declaration surface;
+- `GiftUIRuntimeStatic` supplies bounded storage beneath portable declarations;
 - the static runtime emits render operations into a caller-provided sink
   without requiring an allocated display list;
 - framebuffer and RGB565 renderers consume backend-independent operations;
 - Linux platform targets own framebuffer, input, and OS integration;
 - an ILI9341 display target is separate from the RGB565 renderer;
-- shared host conformance tests compare dynamic and static runtime behavior.
+- shared host conformance tests exercise portable behavior.
 
 Those structures and the legacy documents in References are feasibility
 evidence, not architectural input or authority. Existing code and product
@@ -309,10 +330,10 @@ Canvas/path strokes required by the analyzer, clip or damage geometry needed
 by supported backends, and hit-region correlation where required. It MUST NOT
 expose semantic view or container types to backends.
 
-### R5 — Static and dynamic viability
+### R5 — Static viability
 
-Portable semantics MUST be shared across dynamic and static runtime profiles.
-Profile selection MAY change storage, composition, dispatch, and render-plan
+Portable semantics MUST be shared across all three targets.
+Target specialization MAY change storage, composition, dispatch, and render-plan
 materialization, but MUST NOT create a second semantic UI framework or require
 a separate portable Signal Analyzer hierarchy.
 
@@ -399,7 +420,7 @@ This RFC uses SwiftPM terms distinctly:
   client or host. A product is backed by one or more targets.
 - A **target** is a SwiftPM build unit with declared source and target
   dependencies. The MVP package contains multiple library, executable, and
-  test targets as needed by its supported platforms and profiles.
+  test targets as needed by its supported platforms.
 - A **module** is the compiler/import namespace produced by a Swift or Clang
   target in the MVP graph. This RFC writes `target/module` when the build-unit
   and import-boundary aspects are both relevant.
@@ -410,7 +431,7 @@ This RFC uses SwiftPM terms distinctly:
 
 For MVP distribution, GiftUI uses exactly one Swift package. That package
 contains multiple targets and exposes the products needed by portable clients,
-runtime profiles, backends, platform integrations, and supported hosts. Exact
+the Static runtime, backends, platform integrations, and supported hosts. Exact
 product and target names remain downstream Specification work, except that the
 portable client module and product remain named `GiftUI`.
 
@@ -475,8 +496,7 @@ justify a different topology.
 
 `GiftUI` is the physical portable declaration module and the sole import
 required by portable Presentation code, not an umbrella that re-exports
-runtime, layout, render, backend, or integration implementations. Optional
-dynamic conveniences remain a separate explicit import. `GiftUI` owns the
+runtime, layout, render, backend, or integration implementations. `GiftUI` owns the
 lowest portable values that must be shared by declarations and their
 consumers: checked geometry/scalars, backend-neutral input values, and public
 semantic declaration vocabulary. These values may use package-scoped
@@ -497,10 +517,10 @@ family without changing the listed owner or dependency direction.
 | Exact font-resource, font-instance, and glyph identities plus the canonical metrics/shaping and raster-resource view contracts | `GiftUITextResources` | Depends only on `GiftUI` portable values; imports no layout, render, runtime, backend, platform, driver, concrete resource package, or font implementation |
 | Layout proposals, semantic-child adapter, measurement/placement results, and hit geometry | `GiftUILayout` | Depends on `GiftUI` and `GiftUITextResources`; the runtime adapts semantic children to this consumer-owned contract, so layout does not import a runtime or render implementation |
 | Render operations, references to text-resource identities, and one-shot ordered sink contracts | `GiftUIRenderCore` | Depends on `GiftUI` and `GiftUITextResources`; imports no layout, semantic-runtime, backend, platform, or driver implementation |
-| Cycle/frame identity, frame envelope, admission, and synchronous handoff results | focused execution contract governed by RFC-004 | Depends on portable values and `GiftUIRenderCore`; both runtimes and backends depend on it rather than on each other |
+| Cycle/frame identity, frame envelope, admission, and synchronous handoff results | focused execution contract governed by RFC-004 | Depends on portable values and `GiftUIRenderCore`; the runtime and backends depend on it rather than on each other |
 | Cross-layer failure facts and composition-policy seam | focused failure contract governed by RFC-005 | Remains below its producers and coordinators; exact target placement follows RFC-005 without importing a concrete runtime or integration |
 | Capability-system integration seam | Physical ownership governed by RFC-006 | Any resulting contract placement must preserve the partial order and must not require portable or foundational code to import concrete contributors or higher consumers |
-| Runtime execution | `GiftUIRuntimeDynamic` / `GiftUIRuntimeStatic` | Depend on `GiftUI`, semantic, layout, render, execution, failure, and other separately approved cross-feature contracts; import no concrete backend |
+| Runtime execution | `GiftUIRuntimeStatic` | Depends on `GiftUI`, semantic, layout, render, execution, failure, and other separately approved cross-feature contracts; imports no concrete backend |
 | Backend frame consumption and surface contracts | `GiftUIBackend` | Depends on render, execution, failure, and portable geometry contracts; imports no semantic runtime |
 | Raster, display-target, driver, and transport contracts | Narrow consumer-owned integration modules | Dependencies continue downward from render/backend to display target, controller, and transport/HAL; no upward semantic imports |
 | Target host or preset | Composition root | May depend on all selected modules; exports no new portable semantics |
@@ -509,7 +529,7 @@ The critical import partial order is therefore (an arrow means “depends on”)
 
 ```text
 target host
-    |-> runtime profiles
+    |-> Static runtime
     |       |-> GiftUISemanticCore -> GiftUI
     |       |-> GiftUILayout -------> GiftUITextResources -> GiftUI
     |       |-> GiftUIRenderCore ---> GiftUITextResources -> GiftUI
@@ -526,7 +546,7 @@ target host
 The diagram omits secondary downward imports and the capability-system edges
 governed by RFC-006. Any such edges must fit this partial order without causing
 a portable or foundational contract to import a concrete contributor or
-higher consumer. In particular, runtime profiles may import layout and render
+higher consumer. In particular, the runtime may import layout and render
 contracts directly, while platform input adapters import only `GiftUI`
 normalized event values plus the
 execution admission contract. No arrow points from a portable contract toward
@@ -545,7 +565,7 @@ The visibility classes used here are:
 
 - **Client API** — imported by portable application Presentation code;
 - **Host API** — used by the target composition root, never by portable views;
-- **Framework SPI** — shared between GiftUI targets/modules or runtime profiles
+- **Framework SPI** — shared between GiftUI modules
   but not intended as ordinary application surface;
 - **Integration SPI** — implemented by backends, platforms, drivers, or HALs;
 - **Tooling** — build-time or diagnostic consumption only.
@@ -558,7 +578,7 @@ work within the physical owners and partial order established above.
 | ID | Producer -> consumer | Contract payload or operation | Semantic authority and prohibited knowledge |
 | --- | --- | --- | --- |
 | B1 | Portable application declaration -> semantic runtime | Root `View` declaration, fixed child composition, ordered modifiers, primitive semantic values, and client actions | `GiftUI` physically owns the declaration vocabulary. GiftUI client semantics are authoritative. Declarations expose no runtime profile, backend, platform, driver, OS, RTOS, HAL, or hardware identity. The runtime may evaluate declarations but may not reinterpret target mechanics as client semantics. |
-| B2 | Target host -> assembled GiftUI runtime | Selected runtime profile, component implementations, capacities, approved cross-feature configuration inputs, explicit consumer-owned environmental contracts, and product policy | The host is the sole composition root. Portable views and lower components neither discover implementations nor mutate the assembled graph. |
+| B2 | Target host -> assembled GiftUI runtime | Static runtime, component implementations, capacities, approved cross-feature configuration inputs, explicit consumer-owned environmental contracts, and product policy | The Host assembles the UI infrastructure. Client code assembles the application. Portable views and lower components neither discover implementations nor mutate the assembled graph. |
 | B3 | Semantic runtime -> layout subsystem | Semantic child access through the `GiftUILayout`-owned adapter contract, structural identity needed for caches, proposed size, layout-relevant environment, intrinsic-measurement requests, and bounded workspace | The runtime owns semantic identity and staged state; `GiftUILayout` owns its input/output contract plus measurement and placement rules. Layout receives no backend, surface, pixel-format, platform, or device knowledge and does not import a runtime implementation. |
 | B4 | Target assembly font resource -> layout/text subsystem and exact-resource raster provider | One `GiftUITextResources`-owned exact resource-set identity exposed through compatible canonical metrics/shaping and raster-resource views, plus bounded caller-owned text, line, glyph, and shaping workspace | RFC-003 owns exact text authority and the dedicated shared contract module. The host supplies a concrete immutable resource package; layout consumes its metrics/shaping view, the positioned-glyph operation carries the same identity types, and the raster provider consumes its matching raster view. Layout owns text geometry; raster providers and backends may not translate identity types, remeasure, reshape, substitute a face, or change line placement. |
 | B5 | Layout and semantic lowering -> render core | Resolved geometry, portable paint/drawing intent, positioned text, ordered opaque rectangle and line operations, clip/damage geometry where required, and stable resource identities | `GiftUIRenderCore` owns normalized operation meaning and transport. It receives no `View`, container, state-storage, reconciliation, hit/action map, platform handle, or concrete backend object. Runtime-owned hit geometry is a parallel revision artifact and never enters the render payload. |
@@ -578,7 +598,7 @@ work within the physical owners and partial order established above.
 
 | ID | Ownership and valid lifetime | Invocation and synchronization model |
 | --- | --- | --- |
-| B1 | Application view values are transient. The runtime owns any derived identity and persistent state separately; it must not retain borrowed declaration storage beyond its declared evaluation lifetime. | Runtime-directed synchronous evaluation inside a sealed cycle. Dynamic conveniences may erase syntax mechanically but may not change observable ordering or permit concurrent semantic mutation. |
+| B1 | Application view values are transient. The runtime owns any derived identity and persistent state separately; it must not retain borrowed declaration storage beyond its declared evaluation lifetime. | Runtime-directed synchronous evaluation inside a sealed cycle. |
 | B2 | The host owns selected implementations and long-lived storage. Profile, component graph, capacities, approved cross-feature configuration state, explicitly supplied environmental contracts, and policy are immutable for the assembled runtime lifetime. | Construction and validation complete before the first cycle. Runtime operational state may change only through admitted inputs and outcomes, not graph mutation. |
 | B3 | Inputs are borrowed from cycle-stable semantic state. Layout results and hit geometry are owned by staged runtime/frame state for at least the lowering and hit-test lifetimes defined by RFC-004. Cache lifetime is explicit and cannot affect results. | Synchronous, deterministic measurement and placement within a cycle. Layout does not call a concrete backend or accept asynchronous mutation. |
 | B4 | The host owns each concrete immutable font package for the assembled runtime lifetime. `GiftUITextResources` owns the shared identity and view contracts, not the assets. Text, line, glyph, and shaping workspaces are explicitly borrowed or caller-owned for a declared cycle/frame scope; no implementation may assume heap retention. | The assembled package exposes its canonical metrics/shaping view during deterministic layout-time resolution and its matching raster view during operation consumption. Raster acquisition may occur later but cannot translate the exact identity or change positioned geometry. Exact streaming/borrowing rules remain with RFC-003. |
@@ -599,10 +619,10 @@ work within the physical owners and partial order established above.
 
 | ID | Failure and static-bound obligation | Intended visibility | Minimum independent evidence |
 | --- | --- | --- | --- |
-| B1 | Unsupported portable-profile operations are absent at compile time or return an explicit bounded failure; declaration expansion and state/action capacity exhaustion are deterministic. | Client API plus framework SPI for evaluation | Compile the same portable Signal Analyzer hierarchy for dynamic and static profiles; compare expansion order, identity, state lifetime, action results, and overflow fixtures. |
-| B2 | Invalid component combinations, missing required approved contracts, or insufficient capacities prevent runtime start with bounded validation output. Full Signal Analyzer startup additionally requires RFC-006's single `rasterPresentation` family to resolve successfully; B2 structural validation and capability resolution are distinct, conjunctive gates. | Host API | Assembly fixtures for all four MVP configurations, plus negative fixtures proving prohibited or under-capacity graphs fail before cycles begin independently of RFC-006 capability resolution. |
-| B3 | Layout returns complete geometry or a structured failure; it never exposes partial geometry as complete. Bounds cover traversal depth, nodes, proposals, caches, hit regions, coordinates, and arithmetic overflow. | Framework SPI | Backend-free layout fixtures for all MVP containers/modifiers and Signal Analyzer geometry, including identical cross-profile results and every capacity edge. |
-| B4 | Unsupported input, identity or package mismatch, incompatible metrics/raster views, workspace exhaustion, malformed resources, and numeric overflow follow RFC-003/RFC-005; no adapter or fallback may silently translate identity or change geometry. | Client API for text request; `GiftUITextResources` framework/host/tooling SPI for identity, packages, layout, and raster providers | Golden canonical text geometry, package integrity, compile-time dependency checks, dynamic/static workspace exhaustion, and exact-face raster-provider conformance proving the same identity reaches metrics, positioned operations, and raster lookup. |
+| B1 | Unsupported portable-profile operations are absent at compile time or return an explicit bounded failure; declaration expansion and state/action capacity exhaustion are deterministic. | Client API plus framework SPI for evaluation | Compile the same portable Signal Analyzer hierarchy on all Static targets; compare expansion order, identity, state lifetime, action results, and overflow fixtures. |
+| B2 | Invalid component combinations, missing required approved contracts, or insufficient capacities prevent runtime start with bounded validation output. Full Signal Analyzer startup additionally requires RFC-006's single `rasterPresentation` family to resolve successfully; B2 structural validation and capability resolution are distinct, conjunctive gates. | Host API | Assembly fixtures for all three Static configurations, plus negative fixtures proving prohibited or under-capacity graphs fail before cycles begin independently of RFC-006 capability resolution. |
+| B3 | Layout returns complete geometry or a structured failure; it never exposes partial geometry as complete. Bounds cover traversal depth, nodes, proposals, caches, hit regions, coordinates, and arithmetic overflow. | Framework SPI | Backend-free layout fixtures for all MVP containers/modifiers and Signal Analyzer geometry, including identical cross-target results and every capacity edge. |
+| B4 | Unsupported input, identity or package mismatch, incompatible metrics/raster views, workspace exhaustion, malformed resources, and numeric overflow follow RFC-003/RFC-005; no adapter or fallback may silently translate identity or change geometry. | Client API for text request; `GiftUITextResources` framework/host/tooling SPI for identity, packages, layout, and raster providers | Golden canonical text geometry, package integrity, compile-time dependency checks, bounded workspace exhaustion, and exact-face raster-provider conformance proving the same identity reaches metrics, positioned operations, and raster lookup. |
 | B5 | Operation or resource exhaustion fails explicitly; an ordered stream is never silently truncated. Bounds cover operation payload, clip depth, paths/segments, resources, and identifiers. Hit-map capacity is a B3/B11 runtime obligation, not render storage. | Framework SPI | Golden one-shot operation sequences, recording-sink validation, malformed-resource tests, deterministic overflow at every sink boundary, and instrumentation proving no backend retains borrowed operations or resources. |
 | B6 | Complete accepted handoff commits the logical frame; preparation failure or side-effect-free handoff refusal aborts it. Beginning irreversible presentation output requires an accepted disposition. Retryable refusal retains only constant-space latest-revision presentation intent, triggers separately paced rederivation without effect or payload replay, and follows a finite terminal policy. Post-handoff presentation failure never changes that disposition or rolls back semantic state. Backend-owned downstream slots and presentation data are bounded. | Integration SPI | Recording/checking backend contract suite, refusal-before-effect checks, pending-intent coalescing and retry-exhaustion fixtures, effect/action non-replay checks, post-handoff fault injection after irreversible output, and derived-presentation-data lifetime instrumentation. |
 | B7 | Unsupported operations, invalid resources, clipping/coordinate overflow, tile/surface exhaustion, and pixel conversion failures are explicit frame-attempt outcomes. Scratch, cache, tile, and surface storage are bounded on static targets. | Integration SPI | The same golden operations through recording, host pixel-surface, framebuffer, and RGB565 tile implementations, with bounds and guard-region checks. |
@@ -637,10 +657,7 @@ The portable surface declares semantic intent. It does not declare frame
 buffers, pixel formats, Qt objects, Linux descriptors, SPI transactions,
 display windows, or controller registers.
 
-Heap-backed strings, callback conveniences, dynamic collections, and similar
-facilities may remain opt-in dynamic conveniences. They extend the same
-semantics rather than defining a separate dynamic UI model. Unsupported
-portable-profile operations should be absent at compile time or fail through
+Unsupported portable operations should be absent at compile time or fail through
 an explicitly bounded contract; they should not be placeholder implementations
 that trap only after deployment.
 
@@ -658,15 +675,9 @@ transient view declaration
     -> invalidation and reconciliation
 ```
 
-Dynamic and static runtimes may use different representations:
-
-- a dynamic runtime may retain class-, array-, dictionary-, or closure-backed
-  structures;
-- a static runtime may traverse directly or use index-linked fixed-capacity
-  arenas, typed state slots, identified actions, and caller-owned workspaces.
-
-The architectural invariant is observable behavior, not graph representation.
-Both profiles preserve the same ordering, state lifetime, layout semantics,
+The runtime can traverse directly or use index-linked fixed-capacity
+arenas, typed state slots, identified actions and caller-owned workspaces.
+All targets preserve the same ordering, state lifetime, layout semantics,
 render-operation order, hit testing, action dispatch, and deterministic
 failure rules for portable views.
 
@@ -722,12 +733,8 @@ later Specification. The representation carries what must appear and where;
 it does not carry `View`, `VStack`, `Button`, state storage, or platform
 handles.
 
-The MVP canonical IR is an ordered render-operation sink. This permits two
-materialization strategies without changing operation semantics:
-
-- static runtimes emit directly into a bounded backend or caller-provided sink;
-- dynamic runtimes may collect the same operations into an array-backed
-  display list for replay, inspection, damage calculation, or testing.
+The canonical IR is an ordered render-operation stream. The Static runtime
+emits directly into a bounded backend or caller-provided sink.
 
 No retained render tree is required for MVP. The operation vocabulary and its
 producer/consumer boundary MUST nevertheless remain independent of direct
@@ -809,25 +816,23 @@ or platform adapters that lower into those events.
 
 A supported configuration is the combination of:
 
-1. build constraints and runtime profile;
+1. build constraints for Static;
 2. selected component implementations and capacities; and
 3. the immutable dependency graph connecting those components.
 
-The selected profile, implementations, capacities, and dependency graph do not
+The implementations, capacities and dependency graph do not
 change after the MVP stack is assembled. Runtime device presence, disconnects,
 and failures are operational state below RFC-004's accepted handoff and may
 produce optional RFC-005 diagnostics; they do not mutate the assembled
 architecture or Core's committed frame. What those facts mean as capabilities
 belongs to the separate capability-system lifecycle.
 
-The target host is the composition root. Dynamic hosts may use erased runtime
-selection where allowed. Static hosts should prefer generic or generated
-composition so unsupported combinations fail during compilation and do not
-require runtime discovery. Both strategies assemble the same logical
-contracts.
+The Host assembles UI infrastructure. Prefer generic or generated
+composition so unsupported combinations fail during compilation and
+do not require runtime discovery.
 
 Named platform products, when useful, are convenience presets. For example, a
-Raspberry Pi preset may select the dynamic runtime, Linux framebuffer backend,
+Raspberry Pi preset may bind the Static runtime, Linux framebuffer backend,
 evdev input, and Pi-specific GPIO adapter. It does not own their semantics and
 must not be imported by portable views or GiftUI core modules.
 
@@ -888,14 +893,13 @@ display list or replay storage on any MVP profile.
 | Logical module or family | Responsibility | Dependency impact |
 | --- | --- | --- |
 | `GiftUI` | Portable declarations, checked geometry/scalars, normalized input values, and sole import required by portable Presentation | Portable leaf module; imports no runtime, layout, render, backend, platform, driver, OS/RTOS, HAL, or concrete capability implementation and does not re-export those implementations |
-| `GiftUIDynamicConveniences` | Heap-backed strings, closure actions, and other opt-in dynamic syntax | Depends only on portable GiftUI contracts and supported dynamic facilities |
 | `GiftUISemanticCore` | Portable semantic traversal, identity, state, invalidation, reconciliation, hit-region, and action-routing contracts | Depends on the public declaration/geometry layer; imports no concrete runtime, layout implementation, renderer, or integration |
 | `GiftUITextResources` | Exact font-resource, font-instance, and glyph identities; canonical metrics/shaping and raster-resource view contracts; compatibility and integrity facts shared by layout, render operations, raster providers, host assembly, and tooling | Depends only on `GiftUI`; contains no concrete font assets, discovery, cache policy, platform handles, backend selection, layout implementation, or raster implementation |
 | `GiftUILayout` | Proposal-based measurement, placement, semantic-child adapter, cache contracts, resolved geometry, text measurement/positioning, and hit geometry | Depends on `GiftUI` and `GiftUITextResources`; owns the B3 consumer contract and imports no runtime implementation, render, backend, or platform integration |
 | `GiftUIRenderCore` | Normalized operations, exact text-resource references, one-shot ordered sinks, bounded producer workspace, non-text resources, and frame metadata | Depends on `GiftUI` and `GiftUITextResources`; exposes no semantic view or layout implementation types to backends |
-| RFC-004 execution contract module | Cycle/frame identities, admission, frame envelope, and synchronous handoff results | Depends on portable/render contracts; both runtimes and backends depend on it without depending on each other |
+| RFC-004 execution contract module | Cycle/frame identities, admission, frame envelope, and synchronous handoff results | Depends on portable/render contracts; the runtime and backends depend on it without depending on each other |
 | RFC-005 failure contract module | Cross-layer failure facts and composition-policy seam | Sits below producers and coordinators; imports no concrete runtime, backend, platform, or driver implementation |
-| `GiftUIRuntimeDynamic` / `GiftUIRuntimeStatic` | Profile-specific semantic storage and execution | Each coordinates semantic, layout, render, execution, failure, and other separately approved cross-feature contracts; neither imports a concrete backend |
+| `GiftUIRuntimeStatic` | Profile-specific semantic storage and execution | Coordinates semantic, layout, render, execution, failure, and other separately approved cross-feature contracts; imports no concrete backend |
 | `GiftUIBackend` | Frame acceptance, operation consumption, presentation, and surface contracts | Depends on render/execution/failure and portable geometry contracts; contains no application or semantic-runtime ownership and does not own input normalization |
 | `GiftUIRaster` | Converts normalized operations into pixels or bounded tiles | Depends on backend/render and pixel-surface contracts, not Linux or a controller |
 | Framebuffer backend targets | Present raster output to memory-surface contracts | Depend on render/raster and surface contracts, not a specific OS |
@@ -920,7 +924,7 @@ expected to define:
 
 - portable `View`, builder, primitive, container, modifier, state, and drawing
   contracts required by the Signal Analyzer;
-- the compile-time boundary between portable APIs and dynamic conveniences;
+- the compile-time boundary between portable APIs and platform-only conveniences;
 - profile-neutral semantic behavior and deterministic bounded failures;
 - which backend/render/device protocols are public, package SPI, or internal;
 - how a target host supplies configuration without exposing it to view code.
@@ -1043,13 +1047,9 @@ Static conformance requires resource accounting by ownership boundary:
 
 The streaming render boundary avoids making an array-backed `DisplayList` a
 universal RAM cost. Optional facilities such as a generic constraint solver,
-retained render tree, alpha compositor, image decoder, dynamic fonts, and
+retained render tree, alpha compositor, image decoder, runtime font loading, and
 unused drivers should remain outside the linked static configuration rather
 than merely disabled by runtime flags.
-
-Dynamic configurations may allocate for convenience, diagnostics, and
-retention, but tests should still measure allocation growth and ensure that a
-portable feature does not accidentally require unbounded storage.
 
 The module graph may increase module metadata, generic specialization, build
 graph, and cross-module optimization costs. Keeping the targets in one SwiftPM
@@ -1069,7 +1069,7 @@ help a native-widget backend exploit platform controls.
 
 It also couples every backend to identity, state, layout, modifiers, and
 semantic evolution. Backends would duplicate semantic interpretation, static
-and dynamic graph representations would leak across the SPI, and cross-backend
+and growable graph representations would leak across the SPI, and cross-backend
 conformance would become much harder. This alternative is preferable only if
 GiftUI intentionally delegates semantic ownership to another retained UI
 framework, which is not the current MVP goal.
@@ -1099,7 +1099,7 @@ become backend methods and the boundary drifts toward Alternative A. A typed
 ordered render sink preserves direct emission while making the intermediate
 vocabulary explicit and independently testable.
 
-### Alternative D — Separate static and dynamic architectures
+### Alternative D — Separate target architectures
 
 GiftUI could expose `GiftUI` and `GiftUIStatic` as distinct frameworks with
 different view, layout, rendering, and backend models. Each could optimize for
@@ -1165,8 +1165,7 @@ For the proposed MVP direction, Alternatives A and C are rejected because
 backends must consume the ordered render-operation IR rather than semantic
 views. Alternative B is rejected as an MVP requirement because a retained
 tree adds a second representation and bounded-storage problem; it remains
-preserved as FW-004. Alternative D is rejected because static and dynamic
-profiles share one portable semantic model. Alternative E is rejected because
+preserved as FW-004. Alternative D is rejected because the targets share one portable semantic model. Alternative E is rejected because
 platform modules are compositions rather than semantic owners. Alternative F
 is rejected because the Signal Analyzer does not justify a general solver.
 
@@ -1183,14 +1182,14 @@ post-MVP decision and its evidence triggers.
 
 Portable view syntax should remain familiar and existing conforming
 proof-of-concept views should migrate with limited changes. APIs that expose
-dynamic-only representations, backend types, or target mechanics may move or
+heap-dependent representations, backend types, or target mechanics may move or
 become unavailable to portable builds. Each downstream Specification should
 include source migration examples.
 
 ### Behavioral compatibility
 
 Shared semantic suites must preserve observable portable behavior across
-runtime profiles: layout, state lifetime, invalidation, render-operation
+target integrations: layout, state lifetime, invalidation, render-operation
 order, input routing, and capacity failure semantics. Pixel output may differ
 by quantization, font rasterization, rotation, or physical format while still
 conforming to one render contract.
@@ -1214,8 +1213,8 @@ conformance tests rather than serialized interchange formats.
 
 ### Semantic runtime conformance
 
-Run the same fixed Signal Analyzer and smaller fixtures through dynamic and
-static host runtimes. Compare structural identity behavior, state lifetime,
+Run the same fixed Signal Analyzer and smaller fixtures across
+the three Static integrations. Compare structural identity behavior, state lifetime,
 invalidation/coalescing, layout bounds, hit regions, action results, ordered
 render operations, and deterministic overflow behavior.
 
@@ -1242,10 +1241,9 @@ fixtures. Do not repeat all semantic tests for every driver.
 
 Validate the Signal Analyzer in progression:
 
-1. macOS dynamic for rapid semantic and pixel triage;
-2. macOS static for bounded composition and source invariance;
-3. Raspberry Pi 1/Linux dynamic with framebuffer, PiScreen, and real input;
-4. nRF52840 static with TFT and connected input/display hardware.
+1. macOS Static for semantic and pixel triage, bounded composition and source invariance;
+2. Raspberry Pi 1/Linux Static with framebuffer, PiScreen, and real input;
+3. nRF52840 Static with TFT and connected input/display hardware.
 
 Hardware-free builds, host tests, simulators, and ELF/resource checks do not
 substitute for connected-board evidence. Raspberry Pi validation must confirm
@@ -1283,7 +1281,7 @@ linked.
   builds, release code size, metadata, and cross-module specialization; use
   one distribution package and link-time optimization without reversing the
   target import graph.
-- **Dynamic and static behavior drifts.** Use shared semantic fixtures and
+- **Target behavior diverges.** Use shared semantic fixtures and
   compare resolved layout and render operations before backend-specific work.
 - **The separate capability RFC conflicts with these boundaries.** Treat
   RFC-002's dependency direction and non-inversion rules as constraints on
@@ -1366,6 +1364,10 @@ contracts.
 
 ## Deferred and Follow-up Work
 
+- [FW-063](../future-work/fw-063-additional-runtime-profile.md) preserves the
+  second-profile question. Revisit when a concrete product cannot meet its
+  needs with Static and the cost of another realization can be evaluated.
+
 - [FW-004](../future-work/fw-004-retained-render-tree.md) preserves exploration
   of a retained render tree. MVP uses only the ordered render-operation IR;
   the IR must allow a future retained producer without changing frontend or
@@ -1431,8 +1433,8 @@ to be extracted into separate ADRs:
 
 1. GiftUI owns semantic UI and proposal-based layout above a backend-neutral
    render boundary; backends do not consume the view/runtime graph.
-2. Static and dynamic runtimes are alternative storage and composition
-   strategies beneath one portable declarative semantic model.
+2. The Static runtime supports target-specific bounded storage beneath
+   one portable declarative semantic model.
 3. The MVP render boundary uses one normalized ordered operation vocabulary
    consumed once through synchronous streaming; no backend retains or replays
    the operation stream, and no retained render tree or replay storage is

@@ -6,7 +6,7 @@ status: draft
 authors:
   - Yauheni Lychkouski
 created: 2026-08-15
-updated: 2026-12-26
+updated: 2026-12-27
 proposal:
   - PROPOSAL-007
   - PROPOSAL-004
@@ -47,6 +47,17 @@ target_milestone: MVP
 ---
 
 # RFC-006: GiftUI Capability System Architecture
+
+## Static integration
+
+**Post-MVP draft amendment · 27 December 2026.** The maintainer narrowed
+the [Host matrix](rfc-013-external-application-and-backend-integration.md#static-runtime-scope)
+to one Static runtime to simplify integration. The earlier MVP profile comparisons at `7fdf9549` in this file
+retain their original scope. The new Host uses cross-target checks on macOS, Pi 1 ARMv6 and nRF52840.
+
+Compare resolution and rejection for equivalent inputs on the three targets. Keep all four raster contribution roles, even though the number of target configurations changes. Review SPEC-004 and its fixtures. See the
+[transition record](../reviews/rfc-013/q06/static-runtime.md) for owner
+review before any change to approved contracts.
 
 ## Resolution and evaluation amendment — 2026-12-23
 
@@ -148,7 +159,7 @@ the client. This supports a late product preference but requires the client
 and tools to repeat a selection step and recheck the selected identity.
 The selected order makes the choice reproducible. A fixed-size scan visits at most
 the declared variants and their conditions. Validate separately any permitted
-overlap during transitions. No general combination search or dynamic registry
+overlap during transitions. No general combination search or runtime registry
 is needed for these fixtures. Static storage and execution costs require
 measurement before approval.
 
@@ -235,7 +246,7 @@ and SPEC-015 remain authoritative pending owner review.
 **Draft amendment, reopened by explicit maintainer instruction:** “you can
 proceed with updating other related RFCs - putting them into draft state.”
 The maintainer separately directed that related ADRs remain unchanged until
-RFC acceptance. Prior approved text is preserved below; its approved revision
+RFC acceptance. The prior approved revision
 is recoverable with `git show 87490c93f792170891a21fad8446c8e93639bb33:docs/rfcs/rfc-006-capability-system-architecture.md`.
 The new draft does not revoke accepted ADRs or change approved Specs. Those
 remain the implementation authority. This amendment is post-MVP under accepted
@@ -309,7 +320,7 @@ The minimum catalogue contains one host/framework-facing family:
 `rasterPresentation`. It validates that the assembled render producer, raster
 realization, surface/display submission path, and resource policy can together
 present the Signal Analyzer's required opaque render vocabulary at the target
-extent. No single contributor can establish that result, so the four MVP
+extent. No single contributor can establish that result, so the reference
 fixtures demonstrate a real need for shared resolution rather than direct
 component-local configuration. The foundational `GiftUICapabilities` target
 owns only capability-specific values and pure resolution and fits RFC-002's
@@ -335,8 +346,8 @@ explicit evidence before this RFC advances.
 
 ## Context
 
-The same portable Signal Analyzer presentation must run on macOS dynamic,
-macOS static, Raspberry Pi/Linux dynamic, and nRF52840 static stacks. Those
+The same portable Signal Analyzer presentation must run on macOS Static,
+Raspberry Pi/Linux Static, and nRF52840 Static stacks. Those
 stacks differ in storage, surface, transfer, input, and presentation mechanics.
 A capability system is needed only where those differences affect a semantic
 promise or a bound that determines conformance.
@@ -405,9 +416,9 @@ Effective capability declarations MUST be frozen before the first runtime
 cycle. Device loss, backpressure, disconnection, and later failure MUST enter
 through operational outcomes rather than silently mutating the declaration.
 
-### R9 — Static/dynamic equivalence
+### R9 — Cross-target equivalence
 
-Static and dynamic profiles MAY use different storage and specialization, but
+Static targets MAY use different storage and specialization, but
 MUST agree on capability identity, effective results, absence behavior, and
 normalized conformance fixtures for equivalent configurations.
 
@@ -421,13 +432,10 @@ explicitly bounded storage and MUST NOT perform heap allocation. The static
 path also MUST NOT require reflection, string lookup, exceptions, unrestricted
 existentials, or an unbounded registry.
 
-Dynamic profiles MAY allocate for these operations, but their work, retained
-state, and failure behavior MUST still be explicitly bounded and deterministic.
-
 ## Constraints
 
 - MVP capability work is limited by PROPOSAL-004 and `docs/iterations/iteration-001-mvp.md`.
-- All four claimed configurations must still provide the complete required
+- All three Static configurations must still provide the complete required
   Signal Analyzer semantics; a different implementation alone is not
   necessarily a client-visible Capability.
 - Runtime profile, component graph, and selected implementations are immutable
@@ -573,15 +581,14 @@ a Specification.
 
 ### Normalized MVP fixtures and resolution evidence
 
-The following fixtures define the minimum evidence. Proof-of-concept values
+For the next Host, use the MVP workload on these three targets. Proof-of-concept values
 are feasibility evidence; later Specifications own exact declarations and
 budgets.
 
 | Fixture | Relevant owned facts | Required effective result |
 | --- | --- | --- |
-| macOS dynamic | Dynamic producer; complete MVP operation vocabulary; desktop raster and AppKit surface path; allocation permitted but explicitly bounded | Available desktop full-surface realization using the common stream contract, a compatible downstream submission lifetime, and a canonical host pixel encoding |
-| macOS static | Static producer for the same portable presentation; bounded operation/payload storage; desktop raster and surface path | Same semantic coverage as macOS dynamic, with allocator-independent capability contribution, resolution, validation, and effective-result access plus all static capacities explicit; runtime profile identity is not exposed as a Capability |
-| Raspberry Pi 1/Linux dynamic + PiScreen | Dynamic producer; RGB565 tiled raster candidate within the supported 480 x 320 bound; 240 x 240 PiScreen fixture; Linux framebuffer accepting 16-, 24-, or 32-bit layouts; default 240 x 16 x 2-byte GiftUI tile | Available bounded tiled realization using the common stream contract; resolver selects compatible encoding/conversion and downstream submission-lifetime inputs shared by renderer and framebuffer rather than probing a concrete display type |
+| macOS static | Static producer for the same portable presentation; bounded operation/payload storage; desktop raster and surface path | Complete semantic coverage with allocator-independent capability contribution, resolution, validation, and effective-result access plus all static capacities explicit; runtime profile identity is not exposed as a Capability |
+| Raspberry Pi 1/Linux Static + PiScreen | Static producer; RGB565 tiled raster candidate within the supported 480 x 320 bound; 240 x 240 PiScreen fixture; Linux framebuffer accepting 16-, 24-, or 32-bit layouts; default 240 x 16 x 2-byte GiftUI tile | Available bounded tiled realization using the common stream contract; resolver selects compatible encoding/conversion and downstream submission-lifetime inputs shared by renderer and framebuffer rather than probing a concrete display type |
 | nRF52840 static + TFT | Static bounded producer; required MVP operations; RGB565 tile raster; 480 x 320 display path; synchronous borrowed SPI submission; maximum 480 x 4 x 2-byte (3,840-byte) tile; no full framebuffer | Available RGB565 tiled realization whose capability contribution, initialization-time resolution, validation result, effective-result storage, and steady-state access require no heap allocator; uses the common stream contract and compatible borrowed submission within the configured storage bound; a full-surface RGBA realization is unavailable |
 
 The nRF geometry in this approved RFC records the original fixture, not a
@@ -763,11 +770,11 @@ needed by `rasterPresentation`.
 
 ### String-keyed runtime registry
 
-This is convenient for dynamic plugins but introduces allocation, casting,
+This is convenient for runtime plugins but introduces allocation, casting,
 ordering, identity, and bounded-storage problems unnecessary for the closed
 MVP stacks.
 
-**Rejected for MVP.** Its dynamic discovery and storage costs conflict with
+**Rejected for MVP.** Its runtime discovery and storage costs conflict with
 the closed, bounded static configuration required on nRF52840.
 
 ### Encode everything in generic types
@@ -786,7 +793,7 @@ Precomputing every result could minimize device initialization work, but it
 cannot validate facts learned only while opening the selected surface or
 device. The approved direction permits specialization of build-known facts
 while retaining one explicit bounded initialization-time resolver and the same
-normalized result across profiles.
+normalized result across targets.
 
 **Rejected for MVP.** Some required surface and device facts are not available
 until bounded initialization, so build-time resolution cannot be the sole
@@ -810,7 +817,7 @@ under a future measured requirement.
 This delays shared machinery but leaks identity, duplicates policy, and allows
 features to interpret the same stack inconsistently.
 
-**Rejected for MVP.** The four target fixtures require one comparable result
+**Rejected for MVP.** The target fixtures require one comparable result
 from facts owned across several components; local probing would duplicate that
 resolution and make concrete identity the implicit capability model.
 
@@ -864,7 +871,7 @@ proposed for MVP.
   without creating another MVP capability family.
 - Require every `rasterPresentation` field to cite at least one fixture
   assertion, and reject any second family without new accepted fixture need.
-- Compare equivalent static and dynamic resolution results.
+- Compare resolution results for equivalent inputs on all three targets.
 - Test order independence, missing required behavior, optional absence,
   incompatible constraints, duplicates, malformed values, and workspace
   exhaustion.
@@ -1008,7 +1015,7 @@ ADRs for:
 2. a fixture-driven typed capability model with explicit constraints and
    absence behavior rather than target checks or Boolean backend bags;
 3. target-host resolution through an acyclic bounded foundation compatible
-   with static and dynamic profiles; the four MVP fixtures demonstrate that
+   with Static targets; the MVP fixtures demonstrate that
    the minimum catalogue requires such resolution;
 4. one common synchronous borrowed operation stream across first-party MVP
    raster paths, with canonical pixel encoding and downstream submission
@@ -1031,7 +1038,7 @@ ADRs for:
 - [GiftUI Vision](../VISION.md)
 - [GiftUI Principles](../PRINCIPLES.md)
 - [GiftUI Framework Proof-of-Concept Specification](../engineering/POC_HISTORICAL_BASELINE.md) — legacy evidence only
-- [GiftUI Runtime Profile Migration Plan](../engineering/POC_HISTORICAL_BASELINE.md) — legacy static/dynamic feasibility evidence only
+- [GiftUI Runtime Profile Migration Plan](../engineering/POC_HISTORICAL_BASELINE.md) — legacy profile feasibility evidence only
 - [GiftUI Raspberry Pi Platform](../engineering/POC_HISTORICAL_BASELINE.md) — legacy PiScreen, framebuffer-format, and RGB565 tile evidence only
 - [GiftUI Embedded Layer Inventory](../engineering/POC_HISTORICAL_BASELINE.md) — legacy bounded RGB565 and linked-resource evidence only
 - [GiftUI nRF52840-DK Platform Specification](../engineering/POC_HISTORICAL_BASELINE.md) — legacy embedded-stack feasibility evidence only

@@ -74,3 +74,14 @@ The Proposal records the accepted revision and preserves the original baseline
 above. RFC design is authorized; RFC, ADR and Specification gates remain separate.
 The feature manifest retains its existing decision stage and ITERATION-004
 delivery assignment.
+
+
+## Revision acceptance — 2026-12-27
+
+Eugene explicitly approved the three Static targets for
+[PROPOSAL-007](../../proposals/proposal-007-external-application-integration.md),
+[ITERATION-004 revision 15](../iteration-004-backend-and-application-integration.md)
+and [ITERATION-005 revision 3](../iteration-005-authoring-and-storage-assessment.md).
+The scope includes porting Pi 1 and withdrawing the previous binding repair.
+The prior matrix remains in the historical record at `7fdf9549`.
+No change to an accepted ADR or approved Specification follows from this approval.

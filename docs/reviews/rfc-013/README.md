@@ -18,9 +18,14 @@ is [RFC-013 Open Questions](../../rfcs/rfc-013-external-application-and-backend-
 
 ## Current handoff
 
+**27 December 2026 · [Static integration](q06/static-runtime.md).**
+PROPOSAL-007, I4 revision 15 and I5 revision 3 use one Static configuration
+per Host. The Pi port and actual target checks remain outstanding. Earlier
+checkpoints and source references describe their original baselines.
+
 **27 December 2026 · [Preset resources](q06/README.md#минимум-для-базовых-пресетов).**
 The maintainer selected [mandatory reservations before activation](../../rfcs/rfc-013-external-application-and-backend-integration.md#mandatory-reservations-before-activation)
-with preset defaults and concrete product loans. Static and Dynamic remain.
+with preset defaults and concrete product loans.
 FW-061 and FW-062 separate public storage overrides from allocation policy.
 The [EXP-003 comparison](../../explorations/exp-003-runtime-profiles-and-allocation.md)
 provides design evidence. Q06.2–4 still require integration review.
@@ -35,7 +40,7 @@ describe their original baseline only. Q06.2–4 still need review.
 
 **27 December 2026 · [Q05 support scope](q05/README.md#generic-reference-integrations).**
 The maintainer chose the framework plus three Generic Reference Integrations.
-The four validation configurations remain unchanged. No release claim has
+No release claim has
 been issued. The [six minimum commitments](q05/README.md#минимум-обязательств)
 answer the design question for a future claim. No people are assigned.
 [FW-058](../../future-work/fw-058-integration-support-guide.md) defers the
@@ -221,8 +226,8 @@ device result is claimed. No external-framework analogy is used as proof.
 | E01 Authority | `git show 572614e --` [Proposal](../../proposals/proposal-007-external-application-integration.md) and [acceptance](../../iterations/iteration-003-review/proposal-007-acceptance.md#revision-acceptance--2026-11-28) | Explicit maintainer acceptance includes EI-006–008 and revised policy | Proposal authority only; Q08 closed, I4 delivery not automatically enlarged |
 | E02 External access | [DisplayContracts.swift](../../../Sources/GiftUIDisplayCore/DisplayContracts.swift), `DisplayTarget`; [HostPresetBootstrap.swift](../../../Sources/GiftUIHostConfiguration/HostPresetBootstrap.swift), enum; [OneShotRasterBackendEndpoint.swift](../../../Sources/GiftUIBackendIntegration/OneShotRasterBackendEndpoint.swift), struct | All three are package access at baseline | Confirms named barriers, not a fresh complete product inventory or compiler result; Q03 |
 | E03 Historical consumer | [SPIKE-014](../../spikes/spike-014-external-consumer-access-baseline.md), Results/Limitations | Historical native/Embedded declaration objects compiled; live Host/display access failed | No current full consumer, setup reduction, firmware or hardware proof; Q03/Q07 |
-| E05 Analyzer trace | [Pi entry](../../../Sources/SignalAnalyzerRaspberryPiARMv6/main.swift), validation/process loop → [presentation pipeline](../../../Sources/SignalAnalyzerTargetHost/DynamicSignalAnalyzerPresentationPipeline.swift), offer → [Pi endpoint](../../../Sources/SignalAnalyzerTargetHost/DynamicSignalAnalyzerPiEndpoint.swift), factory → [PiScreen target](../../../Sources/GiftUIPlatformRaspberryPi/PiScreenDisplayTarget.swift) | Reuses session/common endpoint; domain and platform wiring still present | Reuse observed structurally, not new runtime conformance; Q03/Q06 |
-| E06 Native gap | [Dynamic entry](../../../Sources/SignalAnalyzerMacOSDynamic/main.swift), [Static entry](../../../Sources/SignalAnalyzerMacOSStatic/main.swift) | Both call HardwareFreePresetRunner | Cannot claim proposed native application Host already demonstrated |
+| E05 Analyzer trace | [Pi entry](../../../Sources/SignalAnalyzerRaspberryPiARMv6/main.swift), validation/process loop → [presentation pipeline, offer and Pi endpoint](../../../Sources/SignalAnalyzerTargetHost/), factory → [PiScreen target](../../../Sources/GiftUIPlatformRaspberryPi/PiScreenDisplayTarget.swift) | Reuses session/common endpoint; domain and platform wiring still present | Reuse observed structurally, not new runtime conformance; Q03/Q06 |
+| E06 Native gap | [Static entry](../../../Sources/SignalAnalyzerMacOSStatic/main.swift) | Calls HardwareFreePresetRunner | Cannot claim proposed native application Host already demonstrated |
 | E07 Lifetime | [SPEC-014](../../specs/spec-014-backend-integration.md), lines 590–629 and [SPEC-009](../../specs/spec-009-execution-cycle-and-frame-handoff.md), synchronous offer | No retained operation/resource borrow; queued/transfer payload only zero-or-one full-surface | Async tiled borrow needs amendment; Q02 |
 | E08 Teardown | [SPEC-015](../../specs/spec-015-host-configuration.md), Operational state and teardown / State lifecycle, lines 1367–1403 | Synchronous idempotent ordered teardown; failed/quiescent terminal | Cooperative pending state is proposed amendment, not current guarantee; Q01/Q02 |
 | E09 Capabilities | [SPEC-004](../../specs/spec-004-capability-contribution-and-resolution.md), Public Contract and State/Lifecycle; [resolver](../../../Sources/GiftUICapabilities/GiftUICapabilities.swift), evaluateCandidate | Closed raster family, immutable snapshot; code intersects encodings/lifetimes and rejects incompatibility | Hardware-scroll/application façade not implemented by these facts; Q04 |

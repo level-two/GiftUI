@@ -3,7 +3,7 @@
 GiftUI is a SwiftUI-inspired declarative UI framework for Linux and embedded
 Swift targets, with macOS development and validation configurations. It provides
 views, layout, text and opaque color rendering, observable state, interaction,
-Canvas drawing, and dynamic and static runtime profiles.
+and Canvas drawing.
 
 For the long-term destination, read the [vision](docs/VISION.md). For the values
 guiding design choices, read the [principles](docs/PRINCIPLES.md). This README
@@ -11,10 +11,10 @@ covers the current implementation, validation status, and repository workflows.
 
 ## Project status
 
-GiftUI is under active development. The Signal Analyzer reference application
-exercises a substantially shared UI across macOS dynamic/static, Raspberry Pi
-1/Linux, and nRF52840 Embedded Swift configurations. Backend integration and
-target-host configuration connect the framework to those environments.
+GiftUI targets one Static runtime for the next Host on macOS, Raspberry Pi
+1/Linux and nRF52840. The [transition record](docs/reviews/rfc-013/q06/static-runtime.md)
+tracks the remaining Pi port, contract reviews and verification. The build
+and test commands below describe the current source tree.
 
 The [MVP iteration](docs/iterations/iteration-001-mvp.md) closed in October 2026
 with recorded exceptions. Its [closeout evidence](Tests/ContractFixtures/SPEC001/Evidence/milestone-10/iteration-closeout-20261003/README.md)
@@ -40,10 +40,10 @@ scripts/test.sh
 ```
 
 `scripts/test.sh` is the single repository-level check entry point. With no
-argument it runs the fast macOS-dynamic gate, including governance, root unit
+argument it runs the default macOS gate, including governance, root unit
 tests, Swift formatting, and every registered contract driver. Select another
 hardware-free profile explicitly (positionally or with `--profile`), or run
-all four while preserving per-profile results:
+the complete hardware-free suite:
 
 ```sh
 scripts/test.sh --profile macos-static
@@ -52,8 +52,8 @@ scripts/test.sh --profile nrf52840-embedded
 scripts/test.sh --profile all-hardware-free
 ```
 
-The package's minimum macOS deployment target is macOS 26.0 for both macOS
-profiles. Host development and macOS profile checks require macOS 26 and Xcode
+The package's minimum macOS deployment target is macOS 26.0.
+Host development and macOS profile checks require macOS 26 and Xcode
 26 or newer. macOS 15 deployment support was dropped by maintainer approval on
 2026-11-09. This does not change the Raspberry Pi or nRF52840 targets.
 
@@ -114,8 +114,8 @@ Focused tooling checks: `python3 scripts/api-browser/test_browser.py`.
 
 The GiftUI application shares its domain, data, and presentation under
 `Sources/SignalAnalyzerDomain`, `Sources/SignalAnalyzerData`, and
-`Sources/SignalAnalyzerPresentation`. The root package provides
-`SignalAnalyzerMacOSDynamic`, `SignalAnalyzerMacOSStatic`,
+`Sources/SignalAnalyzerPresentation`. The [root package](Package.swift) includes
+`SignalAnalyzerMacOSStatic`,
 `SignalAnalyzerRaspberryPiARMv6`, and the `SignalAnalyzerNRF52840HostOracle`
 validation executable. The nRF production application is
 `firmware/nrf52840/applications/signal-analyzer-static`.

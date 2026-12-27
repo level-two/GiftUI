@@ -7,20 +7,21 @@
 # docs/engineering/DOCUMENTATION_RULES.md.
 schema_version: 1
 iterations:
-  # ITERATION-003 closed. ITERATION-004 r14 schedules removal before Host implementation.
+  # ITERATION-003 closed. ITERATION-004 r15 retains preparation and targets three Static integrations.
   ITERATION-001: docs/iterations/iteration-001-mvp.md
   ITERATION-002: docs/iterations/iteration-002-cleanup.md
   ITERATION-003: docs/iterations/iteration-003-dev-ux-improvement.md
   # Mandatory MR rules link to concrete MP recipes: docs/iterations/iteration-003-review/memory-migration-practices.md (100-commit inventory ending 169174c9).
   # FW-042 assessment transferred to ITERATION-005 I5-01/I5-AC-001.
   ITERATION-004: docs/iterations/iteration-004-backend-and-application-integration.md
-  # ITERATION-005 r2 verifies RFC-016 authoring with focused tests and Signal Analyzer.
+  # ITERATION-005 r3 uses the I4 Static matrix for both assessment and authoring.
   ITERATION-005: docs/iterations/iteration-005-authoring-and-storage-assessment.md
 features:
   # 2026-11-28 maintainer-authorized RFC-013 companions: RFC-002/003/005/006 reopened draft.
   # Prior approved baseline 87490c93 retained in each RFC; accepted ADRs/Specs unchanged.
   # November answers and companion amendments: docs/reviews/rfc-013/answers-and-companion-amendments.md.
   external-application-integration:
+    # 2026-12-27 PROPOSAL-007 accepted matrix revision, I4 r15 and I5 r3: docs/reviews/rfc-013/q06/static-runtime.md
     # 2026-12-27 RFC-013 C02–03 preset reservations before activation, EXP-003, FW-061/062: docs/reviews/rfc-013/q06/README.md
     # 2026-12-27 RFC-013 Q06.1 supplier trust, FW-060 and ITERATION-004 revision 14, I4-11 removal before Host implementation: docs/reviews/rfc-013/q06/README.md
     # 2026-12-27 RFC-013 Q05 minimum for future support claims, FW-059: docs/future-work/fw-059-support-models-and-commitments.md
@@ -136,6 +137,7 @@ features:
       - canvas-drawing
     milestone: MVP
   giftui-mvp-architecture:
+    # RFC-002 / RFC-013: FW-063, docs/future-work/fw-063-additional-runtime-profile.md
     # EXP-003 scenario review, SPIKE-077 and SPIKE-078: docs/explorations/exp-003-runtime-profiles-and-allocation.md
     # Strategic context: docs/VISION.md; captured opportunities FW-044/FW-045 only, no stage or milestone change.
     # ADR-038 accepted: Option B docs approved 2026-10-12; implementation separate, not started.
@@ -147,7 +149,7 @@ features:
     # RFC-014 P01–P07 passed; historical2/2 stop and bench3997da73 preserved; Analyzer obligations transferred to I4.
     # SPEC-013 implementing; T11.1 open through P10–P12.
     # Minimal compiler comparison reviewed80161faa:6.4 candidate passes;6.3.3 accepts wrapped escape, matching frozen6.3.2.
-    # Actual native feasibility ceaed326/6a0fb348 passes25deps+positive+callbacknegative; independent review156f3fb4 passes bounded pair; Static coordinator/Dynamic-profile flags only.
+    # Actual native feasibility ceaed326/6a0fb348 passes25deps+positive+callbacknegative; independent review156f3fb4 passes bounded pair; limited to the coordinator and flags in that evidence.
     # Baseline correction approved267616c9; normative470137b7/pinsb594997b applied.
     # Activation blocker RESOLVED; independent final audit0555805f passes fresh component/baseline/resource/ABI/timing evidence.
     # SPEC-009 scoped coordinator correction implementing; T9.1 belongs to P07, amended conformance pending.

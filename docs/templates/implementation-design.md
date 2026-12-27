@@ -58,7 +58,7 @@ relevant.
 
 ## Runtime Profiles and Platforms
 
-Explain dynamic/static or backend/platform realization differences without
+Explain target, backend or platform realization differences without
 changing profile-equivalent semantics.
 
 ## Resource and Failure Behavior

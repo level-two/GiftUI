@@ -62,16 +62,22 @@ The table distinguishes ownership from observation. It does not reserve
 these Swift spellings, require Combine or authorize new wrappers. The
 existing `@State` model path and proposed markers below remain subject to
 their respective contracts. External object access requires an explicit
-lifetime proof on both profiles before it can be offered. This decision
+lifetime proof on each target before it can be offered. This decision
 adds no unbounded observer list or unrestricted mutation from callbacks.
 
 ## Current iteration allocation — 2026-12-27
 
-[ITERATION-005 revision 2](../iterations/iteration-005-authoring-and-storage-assessment.md)
+[ITERATION-005 revision 3](../iterations/iteration-005-authoring-and-storage-assessment.md)
 assigns I5-02 / I5-AC-002 to focused authoring tests and Signal Analyzer.
 Use the qualified I4 Analyzer Host and approved ownership, lifetime and
 Static contracts. No second application or separate bootstrap is required.
 RFC-016 remains draft. Iteration 4 has no dependency on this API.
+
+The maintainer narrowed the matrix from the baseline at `7fdf9549` to
+simplify the Host. OA-02, M3 and generated-source checks now use the
+three Static integrations. Preserve lifetime and mutation semantics.
+[Owner review](../reviews/rfc-013/q06/static-runtime.md) must reconcile
+ADR-026 and SPEC-010/013/015 before implementation.
 
 ## Summary
 
@@ -79,7 +85,7 @@ Propose a supported `GiftUI` model declaration and mutation authoring surface
 that generates observation plumbing and lowers reads/writes through the existing
 checked model boundary. Application authors would describe state, pure derived
 values and mutation intent without implementing registration or reporting SPI.
-Dynamic and Static/Embedded would retain the same authored source and accepted
+All three Static targets would retain the same authored source and accepted
 ownership, admission, invalidation, publication and failure semantics.
 
 This is a **draft**, requested by Eugene on 2026-11-07 after inspection of
@@ -111,7 +117,7 @@ not unrestricted references. Use the approved contracts delivered by I4
 when reviewing storage, dispatch and Native Static construction.
 
 The original requirement traces to ITERATION-001's changing Signal Analyzer
-capture, status, error and visible-window presentation across four stacks. This
+capture, status, error and visible-window presentation on the original targets. This
 refinement is subsequent authoring work, not a new MVP commitment. ITERATION-004
 already records an unresolved analyzer dispatcher/reference integration residual;
 ITERATION-005 I5-02 now schedules this RFC and gated migration; iteration 4
@@ -138,7 +144,7 @@ These are proposed review requirements; accepted constraints remain authoritativ
 - OA-01: Portable model/view source imports GiftUI and application Domain as
   needed, with no handwritten underscored observation symbols or runtime imports.
 - OA-02: One supported declaration produces equivalent authored reads and
-  admitted mutations on macOS Dynamic/Static, Pi 1 ARMv6 Dynamic and nRF52840
+  admitted mutations on macOS Static, Pi 1 ARMv6 Static and nRF52840
   Embedded Static. Unsupported source fails explicitly on the common surface.
 - OA-03: Preserve structural State identity, ignored repeated seeds, replacement,
   removal, bounded ownership, generation validation and deterministic refusal.
@@ -155,7 +161,7 @@ These are proposed review requirements; accepted constraints remain authoritativ
 ## Constraints
 
 No property dependency graph, Apple Observation, Combine, task-local resolution,
-reflection, `Any` registry, arbitrary unchecked `inout` callback or dynamic-only
+reflection, `Any` registry, arbitrary unchecked `inout` callback or heap-dependent
 escape hatch. No new scheduler, actor, lock, snapshot history or observer list.
 Existing capacity and resource budgets remain controlling. Authored reference
 identity does not imply an allocated class on Embedded Static.
@@ -266,7 +272,7 @@ levels until generated and external-consumer needs are established.
 | Host build tooling | Validate finite syntax; generate typed schema, witnesses and source mapping | Tooling stays out of deployed images |
 | Application-generated schema surface | Field types, pure reads and finite operations | Preserve ADR-036 schema/import direction |
 | GiftUIObservableState | Shared registration, ownership and checked operation machinery | Reuse existing owners, no observer subsystem |
-| Runtime Dynamic / Static and host bridge | Concrete backing and admitted execution | Same bounds and outcomes; profile-specific realization |
+| Static runtime and Host bridge | Concrete backing and admitted execution | Bounded storage and equivalent observable outcomes |
 | Client composition and actions | Bind application services and use cases, own subscriptions and domain effects | No framework dependency on domain factories. Keep the Analyzer sink adapter separate from the model. |
 | Application Presentation / Domain | Data, state declarations, intent and domain rules | Model authors need no handwritten UI registration plumbing. |
 
@@ -282,7 +288,7 @@ a promise that the complete current class compiles unchanged.
 ## Capabilities Impact
 
 No new runtime capability or negotiation. Supported model forms are build-time
-constraints shared across profiles. Missing required compiler/lowering features
+constraints shared across targets. Missing required compiler/lowering features
 fail the build; static capacity exhaustion retains explicit bounded outcomes.
 
 ## Backend Impact
@@ -294,8 +300,7 @@ turns backend refusal into replay of application effects.
 ## Static / Embedded Impact
 
 Generate concrete typed operations and use existing bounded storage/registration.
-Dynamic may retain objects internally; Embedded uses stable fixed/caller-supplied
-backing. Check Native Static construction against the adopted I4 contracts. Nonowning keys
+Use stable fixed or caller-supplied backing for the selected integration. Check Native Static construction against the adopted I4 contracts. Nonowning keys
 remain distinct from owning tickets, registrations and frame pins. Copying a key
 neither extends lifetime nor forks model state. No generated pointer may outlive
 its actual owner; numeric generations alone do not establish memory safety.
@@ -351,18 +356,18 @@ route may circumvent approved scoped access.
 | M0 | Freeze adopted source/compiler/profile baseline; inventory handwritten observation, generated bridges and Analyzer integration boundaries | Exact symbol/source inventory and separate existing-failure list; no claimed baseline pass from stale evidence |
 | M1 | Resolve Q1–Q5; review RFC; extract any new authoring-boundary ADR; amend SPEC-010 and affected SPEC-006/001/011/013/015 contracts | Explicit human approvals before implementation; current semantics remain controlling |
 | M2 | Derive a ready Implementation Plan mapping OA requirements to approved Spec criteria; implement finite declaration/lowering and diagnostics | Small positive and negative source examples and deterministic generated output |
-| M3 | Check a minimal model read, a mutation and rejected misuse with focused tests | Four-configuration evidence for generated behavior, diagnostics, ownership and resource costs |
+| M3 | Check a minimal model read, a mutation and rejected misuse with focused tests | Evidence across three Static targets for generated behavior, diagnostics, ownership and resource costs |
 | M4 | Migrate analyzer data/derived reads, then window intent, admitted capture/status facts and Start/Stop/Clear service integration | Nested/indexed reads, bounded capture preflight/commit, action ordering, errors and actual dispatcher lifetime checks |
 | M5 | Remove handwritten sink/attachment/report code from migrated Presentation; audit handwritten/generated source separation and consumer build path | No handwritten observation SPI in migrated models/views; generated code uses approved bridges only |
-| M6 | Compare profiles and resource totals; review conformance and migration documentation; remove obsolete compatibility fixtures only after evidence adoption | Criterion-by-criterion report and explicit human completion transition |
+| M6 | Compare target behavior and resource totals; review conformance and migration documentation; remove obsolete compatibility fixtures only after evidence adoption | Criterion-by-criterion report and explicit human completion transition |
 
 Use the adopted Analyzer baseline for the migration comparison. Focused
 tests cannot establish end-to-end application behavior or target fit.
 
 ## Testing Strategy
 
-- OA-01/02/06: compile the same small examples and Analyzer declarations on the four
-  governed configurations; assert source-located rejection for escaping facades,
+- OA-01/02/06: compile the same small examples and Analyzer declarations on the three
+  Static configurations; assert source-located rejection for escaping facades,
   mutable reference aliases, unchecked `inout`, unsupported nested mutation and
   service access from read facades. Inspect deterministic generated output and
   build dependency closure; do not equate a parsed marker with working lowering.
@@ -373,7 +378,7 @@ tests cannot establish end-to-end application behavior or target fit.
 - OA-04/05: changed/no-op/early-return paths, nested writes, compound capture
   preflight failure, committed changes before later failure, synchronous report
   timing, freeze rejection, coalescing and failed-derivation reattempt without
-  replaying use cases or facts. Use independent semantic traces across profiles.
+  replaying use cases or facts. Use independent semantic traces across targets.
 - OA-07: measured RAM/stack/code/allocation and bounded metadata; inspect ARMv6
   and Cortex-M4F artifacts under existing target rules. Hardware observations,
   where required by eventual acceptance criteria, remain distinct from builds.
@@ -386,7 +391,7 @@ cause no application factory, repository registration or acquisition call
 from generated UI machinery. Replace the client data provider under the same
 state schema. Verify one dispatch per admitted action and no domain replay
 after a failed frame. Test disposal of UI observation while the client
-continues measuring, including late delivery on both runtime profiles.
+continues measuring, including late delivery on each Static target.
 
 ## Risks
 

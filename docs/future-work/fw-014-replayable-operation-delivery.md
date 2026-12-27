@@ -6,7 +6,7 @@ status: captured
 authors:
   - Yauheni Lychkouski
 created: 2026-08-19
-updated: 2026-08-26
+updated: 2026-12-27
 source:
   - RFC-004
   - RFC-006
@@ -56,7 +56,7 @@ accepted handoff.
 
 - Enable a measured future multi-pass raster strategy without forcing repeated
   semantic derivation or target-specific operation reconstruction.
-- Give static and dynamic implementations one reviewed bounded replay contract
+- Give supported implementations one reviewed bounded replay contract
   if a supported feature truly needs it.
 - Keep future replay ownership and resource cost explicit rather than allowing
   an implementation-local lifetime extension.

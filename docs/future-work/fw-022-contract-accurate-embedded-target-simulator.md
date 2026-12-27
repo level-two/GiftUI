@@ -33,7 +33,7 @@ target_milestone: null
 GiftUI's accepted architecture and approved Specifications expose unusually
 strong seams for an embedded-target simulator: deterministic semantic, layout,
 render, execution, observable-state, interaction, and failure contracts;
-explicit dynamic and static runtime profiles; immutable target-host
+explicit runtime constraints; immutable target-host
 configuration; bounded storage and work; canonical pixel encodings; normalized
 input; recording endpoints; and separately identified backend, display,
 transport, clock, and hardware ownership.
@@ -53,10 +53,9 @@ must not be restored as the architecture of a future simulator.
 
 ## Why Deferred
 
-An interactive embedded-target simulator is not required by the current MVP
-scope. MVP completion requires the substantially shared Signal Analyzer to run
-on macOS dynamic, macOS static, Raspberry Pi/Linux with framebuffer and
-PiScreen, and nRF52840 with the supported TFT. Builds, host fixtures, emulators,
+The current Host scope requires Signal Analyzer on macOS, Raspberry Pi/Linux
+with framebuffer and PiScreen, and nRF52840 with the supported TFT. An
+interactive simulator remains outside this scope. Builds, host fixtures, emulators,
 and simulators cannot substitute for the required connected-target evidence.
 
 At capture, production owner availability and conformance were prerequisites
@@ -88,7 +87,7 @@ feasibility are established.
   endpoint responses, and injected faults for debugging and conformance.
 - Report precisely which results are contract-exact, target-image-exact,
   conservatively bounded, calibrated, estimated, or hardware-only.
-- Create a common place to compare dynamic and static realizations without
+- Create a common place to compare target realizations without
   leaking runtime-profile or target selection into portable Presentation.
 
 ## Candidate System Shape
@@ -211,7 +210,7 @@ Candidate categories include:
   transport, and driver storage;
 - observable, interaction, action, fact-admission, host-policy, diagnostic,
   and application storage;
-- dynamic allocator payload and allocator bookkeeping, reported separately;
+- simulator allocator payload and allocator bookkeeping, reported separately;
 - stack by phase and complete worst-case call chain; and
 - generated specialization and callable-table code size.
 
@@ -348,7 +347,7 @@ authority to implement or to claim embedded-hardware equivalence.
 - [GiftUI Proof-of-Concept Historical Baseline](../engineering/POC_HISTORICAL_BASELINE.md)
 - [GiftUI MVP Scope](../iterations/iteration-001-mvp.md)
 - [GiftUI Principles](../PRINCIPLES.md)
-- [SPEC-013: Dynamic and Static Runtime Profile Contract](../specs/spec-013-runtime-profiles.md)
+- [SPEC-013: Runtime profile contract](../specs/spec-013-runtime-profiles.md)
 - [SPEC-014: Raster Backend and Display Integration Contract](../specs/spec-014-backend-integration.md)
 - [SPEC-015: MVP Target-Host Configuration Contract](../specs/spec-015-host-configuration.md)
 - [SPEC-015 Implementation Plan](../implementation-plans/spec-015-implementation-plan.md)

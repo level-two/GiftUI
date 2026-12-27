@@ -1,6 +1,8 @@
 # GiftUI module dependencies and interfaces
 
-Source snapshot: 2026-11-07, current working tree.
+Historical working-tree snapshot of 7 November 2026. See the
+[Static transition](../reviews/rfc-013/q06/static-runtime.md) for the
+current delivery matrix and outstanding dependency changes.
 
 This is a descriptive implementation reference, not an ADR, Specification,
 approval, or conformance report. It includes working-tree changes that may

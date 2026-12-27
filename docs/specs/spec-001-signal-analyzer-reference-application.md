@@ -70,6 +70,9 @@ target_milestone: MVP
 
 # SPEC-001: Signal Analyzer Reference Application Contract
 
+> [I4–I5 Static transition](../reviews/rfc-013/q06/static-runtime.md) ·
+> Target and evidence changes await owner review. This contract remains in force.
+
 > **RFC-014 amendment approved — 2026-10-10.** Eugene explicitly approved the
 > coordinated amendments presented in `9b2ff666` and requested a precisely scoped
 > implementation plan. [Approval record](../iterations/iteration-003-review/rfc-014-spec-approval.md).
