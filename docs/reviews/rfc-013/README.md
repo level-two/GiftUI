@@ -18,6 +18,13 @@ is [RFC-013 Open Questions](../../rfcs/rfc-013-external-application-and-backend-
 
 ## Current handoff
 
+**27 December 2026 · [Q06.1 supplier trust](q06/README.md).** The maintainer
+selected contract-based trust, type constraints, targeted validation and
+verification of actual integrations. [FW-060](../../future-work/fw-060-reusable-component-verification.md)
+defers shared tools. The [I4/P08 scope proposal](q06/p08-scope-review.md)
+is for discussion only. Revision 13 and the restricted reuse register
+remain in force. Q06.2–4 still need review.
+
 **27 December 2026 · [Q05 support scope](q05/README.md#generic-reference-integrations).**
 The maintainer chose the framework plus three Generic Reference Integrations.
 The four validation configurations remain unchanged. No release claim has

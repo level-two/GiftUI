@@ -31,6 +31,7 @@ features:
   # Prior approved baseline 87490c93 retained in each RFC; accepted ADRs/Specs unchanged.
   # November answers and companion amendments: docs/reviews/rfc-013/answers-and-companion-amendments.md.
   external-application-integration:
+    # 2026-12-27 RFC-013 Q06.1 supplier trust, FW-060 and proposed I4/P08 scope review only: docs/reviews/rfc-013/q06/README.md
     # 2026-12-27 RFC-013 Q05 minimum for future support claims, FW-059: docs/future-work/fw-059-support-models-and-commitments.md
     # 2026-12-27 RFC-013 Q05 Generic Reference Integrations and FW-058: docs/reviews/rfc-013/q05/README.md
     # 2026-12-27 RFC-013 Q05 typed inputs, one HostConfiguration and owner review of evidence, FW-056/057: docs/reviews/rfc-013/q05/README.md

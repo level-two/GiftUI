@@ -84,6 +84,7 @@ related_future_work:
   - FW-057
   - FW-058
   - FW-059
+  - FW-060
 related_explorations:
   - EXP-002
 related_spikes:
@@ -312,6 +313,16 @@ the maintainer's choice of six conditions for a future support claim under
 C14 and EI-005/006/008. The project is moving from proof of concept toward
 MVP. Assignments, a public guide and formal service policies would be
 premature. FW-058 and FW-059 preserve the follow-up work.
+
+### Q06 trust boundary amendment — 2026-12-27
+
+The foreign bridge and P08 sections at `cefbfcf6` require evidence about
+actual integrations. A synchronous tile interface cannot tell whether a
+C driver retains its pointer. The maintainer chose [contract-based trust](#supplier-trust-boundary)
+for ordinary composition and targeted verification for adoption. This
+clarifies C03, C10, C11 and EI-004/007 without importing P08 infrastructure
+into the public API. The [scope proposal](../reviews/rfc-013/q06/p08-scope-review.md)
+requires a separate decision. Existing contracts and iteration gates apply.
 
 ## Scope and Decision Boundary
 
@@ -873,6 +884,41 @@ Build tools, simulators and tests can check the same rules for the facts
 they possess without starting a UI session. Their reports establish no
 live access rights. The Swift representation that keeps a report associated
 with its checked inputs remains open under Q03.
+
+### Supplier trust boundary
+
+**Q06.1 working direction · 27 December 2026.** GiftUI relies on a
+supplier's explicit contract unless evidence contradicts it. This applies
+equally to a first-party adapter and an external implementation. A language
+bridge, a borrowed resource and a shared device raise different obligations.
+
+1. The provider implements its published behavior, including the last
+   permitted access, callback context and failure behavior where applicable.
+   The integrator selects a binding whose promises meet the consumer's needs.
+2. Express constraints in types and scoped access where practical. The
+   caller respects those constraints across the bridge. A Swift borrow
+   cannot prevent arbitrary foreign code from retaining a pointer.
+3. Use the existing owner contracts and Assembly Validation for observable
+   facts such as capacity, placement and access rights. An absent mandatory
+   guarantee blocks the dependent use. A known contradiction invalidates
+   reliance on that binding. During execution preserve the owner's failure
+   and retirement rules, including outstanding loans.
+4. Qualify specific reference paths and strict resource claims using
+   [integration evidence](#reference-applications-and-driver-evidence)
+   and the applicable [resource checks](#memory--binary-size). A supplier
+   declaration alone cannot certify a linked Static image or clear an
+   existing safety finding.
+
+For example, the current tiled transport can promise to consume borrowed
+pixels before return. If the driver actually queues that pointer for DMA,
+the adapter must change or the combination must be rejected. A completed
+copy into suitable lower-owned storage remains an option only under the
+[applicable handoff contract](#borrowed-streams-are-not-retained-transfer-payloads).
+The validator does not execute the driver to discover its behavior.
+
+No trust flag, common evidence provider, registry or mandatory runtime
+monitor is added. [Q06 review](../reviews/rfc-013/q06/README.md) distinguishes
+declaration, compatibility, observations and qualification.
 
 ### Resource provision and ownership
 
@@ -2302,7 +2348,7 @@ formal RFC approval. Simulated outcomes do not close evidence gates.
 | Q03 — What public assembly/bindings serve independent client applications and integration authors? | EI-001/002/003/007 | Client assembles all application dependencies. Frontend exposes declarative state, observation and actions. Platform Execution uses Service Requirements, a Service Plan and a signal independently of Input. Assembly Validation checks compatibility before the factory supplies Host Core with verified bindings. | RFC-002/003 draft amendments; ADR-038 edge inventory and minimal export closure remain review work | Separately built client application uses a preset, substitutes input, reaches the same screen action via standard wake and binds exact resources; review every changed construction edge | **[Composition decision recorded](#q03-composition-decision).** Public access, graph review and running consumer proof remain open. No ADR or Spec change. |
 | Q04 — How are stack capabilities and screen requirements kept separate? | EI-006 and Host publication | Bounded typed façade; single GiftUICapabilities resolver; facts acquired outside pure validation; immutable Host snapshot; per-use implementation choices fixed at assembly and checked at admission | RFC-006 and RFC-002 placement amendment review; exact minimal scrolling vocabulary/representation remains open | Same region-only Host rejects required-scroll A, admits explicit-redraw B and independent C within validated capacities; test probe cleanup | **[Four decisions recorded](../reviews/rfc-013/q04/README.md#четыре-решения-для-rfc).** Public contract and owner review open. No global scrollMode or module re-export |
 | Q05 — What rules govern support claims, and who makes actual commitments? | EI-005/006/008 | [Generic Reference Integrations and minimum commitments](#support-claims-and-responsibilities). Configuration owner handles integration reports and verification. Release owner publishes scoped claims and changes. | Named assignments, supported variants and evidence remain release decisions. I4 expansion needs explicit scope approval. | For a future claim, review the covered overrides, reporting route and successor release rehearsal. | **Design direction answered.** [Minimal composition](#composition-inputs-and-effective-configuration) and six conditional commitments. No current support declaration. FW-058 and FW-059 defer organizational work. |
-| Q06 — What evidence qualifies each borrowed/foreign route and strict Static resource guarantee? | EI-004/007, resource and lifetime decisions | Explicit reservation ledger and unknowns; P08 S1–S3 restrictions remain; replace or resolve actual adopted path | Actual-path ownership, allocation/stack and target evidence plus independent safety review | RP-01/03/04/08/09 checks scoped to selected routes; no restart of stopped P08 campaigns | **Implementation/adoption blocker**; becomes RFC blocker if no feasible selected route is evidenced |
+| Q06 — What evidence qualifies each borrowed/foreign route and strict Static resource guarantee? | EI-004/007, resource and lifetime decisions | [Trust the declared contract](#supplier-trust-boundary), constrain access, check available facts and qualify the actual adopted path. | Static scope, unknown costs and exact path evidence remain under review. Existing S1–S3 restrictions apply. | RP-01/03/04/08/09 and independent review where required. No restart of stopped P08 campaigns. | **Q06.1 working direction recorded.** Adoption remains blocked on missing required evidence. Infeasibility reopens RFC design. [Scope proposal](../reviews/rfc-013/q06/p08-scope-review.md) pending. |
 | Q07 — What executable matched control demonstrates setup reduction on each configuration? | EI-003 | Existing SPIKE-014 proves access gaps, not setup reduction. Compare existing reference assembly and candidate with same behavior/toolchain | Reproducible controls, action and maintained-file counts; generated inputs/prerequisites inventory | Reproduce controls on all four configurations before reporting improvement | **Downstream acceptance evidence gate**; no current improvement claim |
 | Q08 — Is later Proposal acceptance verified? | EI-001–008 and resources | Accepted repository revision and explicit 28 November record supersede older local sketch and work-plan warning | No missing authority for this Proposal revision | Preserve accepted component ceilings separately from deferred new consumer ceilings | **Closed**, [acceptance record](../iterations/iteration-003-review/proposal-007-acceptance.md#revision-acceptance--2026-11-28) |
 
@@ -2331,6 +2377,7 @@ successful unit test constitutes an architecture decision.
 | [FW-057](../future-work/fw-057-automated-evidence-review.md) | Revisit automated evidence review when repeated changes expose missed checks or measurable retest costs. |
 | [FW-058](../future-work/fw-058-integration-support-guide.md) | Document support responsibilities when preparing the first public support claim or handing an integration to an independent maintainer. |
 | [FW-059](../future-work/fw-059-support-models-and-commitments.md) | Revisit support models and service commitments when a maintainer can cover a named integration, independent packages need coordination or a release needs stronger guarantees. |
+| [FW-060](../future-work/fw-060-reusable-component-verification.md) | Revisit shared verification tools when independent adapters need the same check or a demonstrated failure escapes the available controls. |
 | [FW-006](../future-work/fw-006-generated-target-configuration.md) | A3 requires concrete parameter values. Revisit a build generator or source format when repeated composition causes drift or measurements justify specialization. |
 | [FW-051](../future-work/fw-051-component-reselection.md) | Revisit component reselection only when a required application scenario on a concrete target cannot fit a fixed assignment. |
 | [SPIKE-076](../spikes/spike-076-static-requirement-discovery.md) | Completed type and branch probes. Recheck before selecting a public discovery hook, changing branch allocation or claiming Embedded cost bounds. |

@@ -32,6 +32,8 @@ FW-034 is reserved in the [preparation archive](../iterations/iteration-003-revi
 
 - [FW-059 · Support Models and Commitments](fw-059-support-models-and-commitments.md) records options for coverage, ownership and service commitments with the prerequisites for each.
 
+- [FW-060 · Reusable Component Verification](fw-060-reusable-component-verification.md) asks when independent adapters need shared tests, evidence exchange or targeted diagnostics.
+
 ## Platform-specific graphics and UI
 
 These are independent questions. The current Host accepts contributions for
