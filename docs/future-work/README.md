@@ -22,6 +22,16 @@ FW-034 is reserved in the [preparation archive](../iterations/iteration-003-revi
 
 - [FW-047: Independent Host and Application Lifetimes](fw-047-independent-host-and-application-lifetimes.md) asks when a product needs to preserve an initialized Host across application changes.
 
+- [FW-055 · Configuration Identity and Correlation](fw-055-configuration-identity-and-correlation.md) asks when a detached observation needs a way to locate its assembly beyond existing build and run records.
+
+- [FW-056 · Reusable Composition Inputs](fw-056-reusable-composition-inputs.md) asks when a tool needs to replay product choices, share a sizing rule or trace a parameter's origin.
+
+- [FW-057 · Automated Evidence Review](fw-057-automated-evidence-review.md) asks when to automate the identification of checks affected by an override or dependency change.
+
+- [FW-058 · Integration Support Guide](fw-058-integration-support-guide.md) asks how users find the right maintainer and how maintainers publish and transfer support commitments.
+
+- [FW-059 · Support Models and Commitments](fw-059-support-models-and-commitments.md) records options for coverage, ownership and service commitments with the prerequisites for each.
+
 ## Platform-specific graphics and UI
 
 These are independent questions. The current Host accepts contributions for
@@ -32,6 +42,8 @@ GiftUI-defined roles. The catalogue remains under GiftUI ownership.
 | [FW-048 · Frontend semantic extensions](fw-048-frontend-semantic-extensions.md) | Can a platform team add an operation to the standard Frontend while preserving layout, publication and input guarantees? |
 | [FW-049 · Replaceable Frontend](fw-049-replaceable-frontend.md) | Can a different Frontend reuse Host Core, Input and Backend through a checked assembly contract? |
 | [FW-050 · Provider-defined capability families](fw-050-provider-defined-capability-families.md) | When would suppliers need to introduce a new semantic guarantee into the official resolution process? |
+| [FW-053 · Inspectable Component Settings](fw-053-inspectable-component-settings.md) | When do tools need read-only access to selected supplier settings and their origins? |
+| [FW-054 · Configurable Component Settings](fw-054-configurable-component-settings.md) | When do tools need a common way to request permitted changes across providers? |
 
 ## Vision-related opportunities
 

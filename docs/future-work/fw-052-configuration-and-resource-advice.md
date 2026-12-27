@@ -13,6 +13,8 @@ source:
 related_future_work:
   - FW-007
   - FW-044
+  - FW-053
+  - FW-054
 related_explorations: []
 related_spikes: []
 promoted_to: []
@@ -68,7 +70,9 @@ exhaustive search, hardware verification or support for a suggested variant.
 ## Disposition
 
 Captured without a milestone. A first exploration could compare a suggested
-change with a known working configuration for one workload.
+change with a known working configuration for one workload. Advice can
+compare whole variants with Opaque settings. Generic inspection and editing
+are independent options if a concrete comparison needs them.
 
 ## References
 
@@ -76,3 +80,5 @@ change with a known working configuration for one workload.
 - [GiftUI Vision · Make resource costs understandable and actionable](../VISION.md#make-resource-costs-understandable-and-actionable)
 - [FW-007](fw-007-cost-aware-capability-planning.md) considers how to rank conforming implementations within a configuration.
 - [FW-044](fw-044-resource-accountability-development-loop.md) considers how to attribute and compare predicted and measured costs.
+- [FW-053](fw-053-inspectable-component-settings.md) considers read-only access to selected settings.
+- [FW-054](fw-054-configurable-component-settings.md) considers permitted changes to a new request.

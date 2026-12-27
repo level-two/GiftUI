@@ -6,7 +6,7 @@ status: draft
 authors:
   - codex
 created: 2026-10-05
-updated: 2026-12-26
+updated: 2026-12-27
 proposal:
   - PROPOSAL-007
 related_rfcs:
@@ -77,6 +77,13 @@ related_future_work:
   - FW-050
   - FW-051
   - FW-052
+  - FW-053
+  - FW-054
+  - FW-055
+  - FW-056
+  - FW-057
+  - FW-058
+  - FW-059
 related_explorations:
   - EXP-002
 related_spikes:
@@ -256,6 +263,55 @@ can combine incompatible paths. The maintainer chose to check the supplied
 configuration and explain rejection. The sizing rules and checks below
 preserve the Q03–04 decision order. [FW-052](../future-work/fw-052-configuration-and-resource-advice.md)
 captures developer advice across configurations.
+
+**Q05 descriptor and visibility · 26 December 2026.** The configuration model
+at `e5e8759b49d476d19a1a827cb91f4b25b70d5869` in this file distinguishes
+fixed and derived parameters to support both product control and automatic
+sizing. Two requests can produce equal values today and diverge on upgrade.
+The first [Q05 model](../reviews/rfc-013/q05/README.md#дескриптор-и-результат-композиции)
+used a separate descriptor for C01, EI-005/006 and C14 to preserve intent
+across upgrades. The maintainer chose to keep
+participant settings **Opaque** to generic consumers. This preserves the
+common checks without requiring a shared schema for every driver. FW-053
+and FW-054 defer tool access to individual settings. Validation order,
+runtime ownership and approval status are unchanged.
+
+**Q05 configuration identity · 26 December 2026.** At `e5e8759b` the
+capability and test sections used configuration identity to connect bounded
+device results to off-device evidence. The maintainer chose to keep results
+with the profile of the assembly being checked. That context distinguishes
+the default and override in EI-006 even when both use the same preset.
+EI-008 already records the release separately. C14, diagnostics and support
+therefore need no Host configuration ID or label. [FW-055](../future-work/fw-055-configuration-identity-and-correlation.md)
+captures correlation across detached reports. Existing binding, resource
+and session identities remain in force.
+
+**Q05 minimal composition · 27 December 2026.** The maintainer replaced
+the separate descriptor with [typed composition inputs](#composition-inputs-and-effective-configuration).
+The [upgrade comparison](../reviews/rfc-013/q05/README.md#проверка-минимального-варианта)
+shows that product code can preserve a preset choice, an explicit fixed
+limit or a request for derivation even when all three yield the same value.
+C01 needs one concrete HostConfiguration. C02 retains the construction
+audit. C14 can use build records and manual evidence review. FW-056 and
+FW-057 defer reusable tooling. This changes neither the Q03–04 checks nor
+the approval or delivery scope.
+
+**Q05 support scope · 27 December 2026.** The three reference Hosts at
+`e5e8759b` in this file bounded design validation. The maintainer chose
+[Generic Reference Integrations](#support-claims-and-responsibilities)
+as GiftUI's own maintenance direction. The [Q05 comparison](../reviews/rfc-013/q05/README.md#generic-reference-integrations)
+weighs a ready first screen for R02–03 against the cost of maintaining
+an open-ended hardware catalogue. C14 and EI-005/006/008 still require
+evidence and owners for each published claim. This choice adds no Host
+API, release guarantee or iteration deliverable.
+
+**Q05 minimum commitment · 27 December 2026.** The reference scope left
+open who would take a report when a display freezes on touch. The
+[Q05 review](../reviews/rfc-013/q05/README.md#минимум-обязательств) records
+the maintainer's choice of six conditions for a future support claim under
+C14 and EI-005/006/008. The project is moving from proof of concept toward
+MVP. Assignments, a public guide and formal service policies would be
+premature. FW-058 and FW-059 preserve the follow-up work.
 
 ## Scope and Decision Boundary
 
@@ -589,7 +645,7 @@ The composition records board and display revision, component versions, toolchai
 
 ### Configuration and Support Model
 
-**Q05 maintainer direction · 26 December 2026.**
+**Q05 maintainer direction · 26–27 December 2026.**
 A **GiftUI Target Integration Package** (short **Target Package**, or **Target** in an
 unambiguous package discussion) is an optional distribution unit. It can
 provide board definitions, bindings to an existing BSP, adapters, presets
@@ -613,8 +669,9 @@ description is incomplete. Never publish an unresolved automatic setting.
 **HostConfiguration** is a distinct, immutable object describing the fully
 determined infrastructure. It records the runtime profile, selected stack
 components and their connections, platform bindings as configured, policies
-and concrete limits. It contains the resulting values. Keep their origins
-available to the construction audit and tools. The object can be inspected
+and concrete limits. It is the only configuration object required by this
+model. Preserve origins needed for construction and reproducibility with
+their owners. The object can be inspected
 without a live session. It carries no application, device grant, probe
 transcript, validation verdict or support commitment. Static composition
 can express choices through types and bounded values without a heap object,
@@ -636,13 +693,13 @@ the dependent checks. A fully determined policy can permit several paths.
 Only [Capability Resolution](#capabilities-impact) selects the effective
 stack behavior at its ordered stage. Parameter computation never invokes
 the resolver or evaluates a UI body. Keep per-use choices with the checked
-assembly under Q04 option A. A workload change requires a fresh check even
-when every infrastructure value stays equal.
+assembly under Q04 option A. Validate each changed assembly afresh, including
+a workload change that leaves every infrastructure value equal.
 
 The [current MVP preset](../specs/spec-015-host-configuration.md#terminology)
 includes the workload. Its existing contract and exact limits remain in
 force. The [Q05 review](../reviews/rfc-013/q05/README.md) compares alternatives
-and identifies the remaining identity and evidence questions.
+and examines which evidence survives a change.
 
 #### Resource sizing and configuration validation
 
@@ -675,6 +732,45 @@ limiting owner or requirement, and required versus available amounts
 inspectable where known. Distinguish missing evidence from proven shortage.
 Detailed explanations can live in tools. Static execution retains bounded
 facts and the same failure behavior with diagnostics disabled.
+
+#### Composition inputs and effective configuration
+
+A preset supplies typed settings and permitted overrides. An integrator
+can supply equivalent settings directly. Both paths use the same composition
+rules and ordered validation. Each owner implements A3 for its own parameters.
+Composition combines the results into HostConfiguration before validation.
+Neither path requires a HostConfigurationDescriptor, a common parameter
+evaluator or a history of every field.
+
+For example, leaving a preset limit unchanged, explicitly requesting
+automatic sizing and fixing the limit can all produce 2,560 bytes. Product
+code can preserve those choices and reapply them after an upgrade. If a
+setting comes from mutable device storage, record the relevant input or
+reproducible conditions alongside the build and test evidence.
+
+Trace direct construction dependencies, including the origins of derived
+values that establish those dependencies, in the
+[ADR-038 construction inventory](../adrs/adr-038-construction-graph-and-operational-contracts.md#decision).
+Keep live handles and grants with their owners. A saved profile cannot
+establish an actual binding or replace the ordered checks in C02.
+
+**Hybrid ownership · Opaque.** GiftUI defines the roles, connections and
+facts needed to check the assembly. Each participant owns its specialized
+description, derivation rules and local checks. An integrator can use a
+supplier's typed options or replace the participant before composition.
+Generic consumers need no way to enumerate or edit private settings.
+
+The effective configuration remains inspectable at the contract boundary.
+Owners expose relevant limits, dependencies and guarantees, including
+constraints shared with other participants. Preserve attributable failures
+and enough provenance to reproduce the inputs, for example a pinned board
+definition and override record. A missing required guarantee blocks the
+dependent use. Private settings cannot hide a construction dependency or
+turn an unknown resource cost into zero.
+
+Measure peak temporary storage and linked cost on Static before choosing
+a representation. Static execution needs no settings registry, duplicate
+input storage or serialization format.
 
 ### Q03 composition decision
 
@@ -1447,24 +1543,57 @@ These are logical responsibilities. Product boundaries and public type names rem
 
 ## Support Claims and Responsibilities
 
-The RFC establishes claim rules. A claim covers a named, reproducible
-configuration and identifies its workload separately. For a preset-based
-assembly record the preset and revision. How to identify the origin of a
-custom assembly in a claim remains open under Q05. Record the runtime profile, relevant
-component and hardware revisions, performed checks, limitations and
-responsible owners. Distinguish configuration identity from unit/session probe
-observations. An override carries forward only evidence whose assumptions still
-hold; rerun affected checks before extending the claim.
+**Generic Reference Integrations · Q05 direction B.** GiftUI intends to
+maintain the framework and a small set of reusable integrations. Hobbyists
+can try a screen locally and indie developers can start on known hardware.
+The same paths can help evaluate GiftUI before migrating a product.
 
-The **configuration owner** maintains reproducibility, reruns affected checks
-and investigates regressions. The **release owner** decides whether to publish
-the claim. One person may hold both roles, but neither a component's local
-conformance nor a passing desktop test establishes whole-stack device support.
-Named people, supported variants and actual publication remain downstream
-release decisions requiring evidence, not RFC architectural approval blockers.
-Three reference Hosts/four configurations remain the design-validation boundary;
-a lab experiment adds no supported port. I4 delivery expansion requires an
-explicit scope decision. Q05 records this separation.
+| Integration | Current design and validation target |
+| --- | --- |
+| macOS Native Application Host | Native application lifecycle with Dynamic and Static Runtime |
+| Linux Display Host with framebuffer | Raspberry Pi 1 ARMv6, Dynamic Runtime |
+| Zephyr Generic Embedded Host with an SPI display | nRF52840-DK, Embedded Static Runtime |
+
+Generic describes reuse across applications. A release claim covers only
+the documented combinations and verified overrides it explicitly includes.
+For example, the Linux integration does not establish support for every
+framebuffer device. Vendors and community maintainers can undertake support
+for their own integrations independently. A passing test or use of a GiftUI
+component creates no maintenance obligation for the whole stack.
+
+The release owner names the reproducible configuration covered by a claim
+in the release documentation and identifies its workload separately.
+GiftUI defines no configuration ID or label, even as an optional input.
+For a preset record its revision and actual overrides. For a custom assembly
+cite the product's assembly source revision and build inputs. In both cases
+keep the target profile with the checks, limitations and responsible owners.
+Record unit and session observations separately where relevant. After a
+change, the configuration owner may compare the assumptions manually.
+Carry forward only evidence that still applies and rerun affected checks
+before extending the claim. If a dependency is uncertain, repeat the check
+or leave that claim unverified. No automated dependency analysis is required.
+
+**Minimum commitment for a future support claim.** The configuration owner
+accepts responsibility for the integration within the stated scope. The
+release owner authorizes publication and communicates changes to that scope.
+One person can do both. A claim entails six commitments.
+
+1. Keep the covered configuration reproducible.
+2. Document known limitations.
+3. Accept reports of integration failures without requiring users to
+   identify the faulty component first.
+4. Investigate and isolate regressions, including interactions across
+   component boundaries.
+5. Reassess the evidence after material changes and repeat affected checks
+   before carrying the claim forward.
+6. Announce changes to coverage or the end of support explicitly.
+
+These conditions set no repair deadline, mandatory test cadence for every
+release, indefinite backward compatibility or automatic release veto.
+Existing validation and delivery gates still apply. The draft assigns no
+people and publishes no claim. The three reference Hosts and four validation
+configurations retain their existing scope. Expanding I4 still requires an
+explicit decision.
 
 Record the inputs **actually linked**, including any foreign archive,
 configuration defines and its copy or borrow convention. If only a C archive
@@ -1567,7 +1696,7 @@ Use the following direction for the draft amendment to [SPEC-015 construction](.
 under Q04. Preserve its order and first-failure precedence.
 
 1. Before validation the platform owner exposes a bounded preparation
-   observation keyed to configuration and binding. A pending probe, failure
+   observation scoped to the exact assembly inputs and binding. A pending probe, failure
    or completed observation can be read by the product and tools without
    fabricating a Host report. Reject a late result for an expired binding.
    The authorized platform owner supplies any required probe result with
@@ -1704,20 +1833,23 @@ during a transition. A malformed shared manifest or missing mandatory
 resource remains a composition failure. A well-formed optional alternative
 outside the provision is locally ineligible.
 
-For each result expose the requirement, effective supported behavior, limiting
-component and configuration identity. Separate declared configuration,
+For each result expose the requirement, effective supported behavior and
+limiting component in the context of the assembly being checked. For
+example, report the actual region-only adapter under the selected target
+profile even if the preset defaults to a scrolling adapter. Separate
+declared configuration,
 probe observation, selected policy, operational health and evidence of support.
 Host and tools use identical resolver inputs/results. The façade supplies
 portable typed requirements/read-only results without re-exporting
 GiftUICapabilities; the separate capability-owner amendment defines resolution
 for required hardware scrolling and explicitly permitted redraw. The public
 façade and exact vocabulary remain open for review. A Static device needs
-the bounded effective values and failure facts required for execution. Full
-provenance, explanatory strings, dependency graph and evidence can be emitted
-at build time, joined by configuration identity. Keep that reproducible identity separate
-from observed target/unit identity, probe/session identity, time and evidence
-revision: two units with identical configured pins may produce different probe
-results. Expose the actual bounded observed result to execution and carry its
+the bounded effective values and failure facts required for execution. Tools
+can keep provenance, explanations and dependencies with the build records
+and include the relevant profile in each test report. Two units with the
+same configured pins may produce different probe results. Preserve the unit,
+probe session, observation time and evidence revision where relevant.
+Expose the actual bounded observed result to execution and carry its
 evidence lineage in the report/tool output. Probe-dependent values and
 resource safety checks cannot be erased merely because metadata is off-device.
 
@@ -1913,6 +2045,18 @@ Label results by source revision, compiler, flags and configuration. Record host
 
 ### Assembly Validation checks
 
+For [composition inputs](#composition-inputs-and-effective-configuration), compare
+the preset and explicit routes with equal concrete inputs. Expect the same
+ordered validation outcome. Change the preset default and then the workload
+independently. Trace which setting changed and why. Replace the device
+between preparation and use while preserving every setting. The previous
+grant must remain unusable for the replacement.
+
+Replace Input on a shared display bus. With private driver settings hidden,
+check that the owner can establish compatible access or identify the missing
+guarantee before use. A preset's permission to replace Input supplies no
+evidence of arbitration.
+
 Use the [Q05 budget cases](../reviews/rfc-013/q05/README.md#проверка-на-общем-бюджете)
 to check that resource evidence stays with the same variant. Reject an
 over-budget required path with its limiting amount. Reject an optional
@@ -1920,8 +2064,9 @@ variant locally and preserve an independent screen. Check that neither
 case changes the supplied limits or invokes a second resolver. Withhold
 placement evidence and verify that the cause differs from insufficient bytes.
 
-Compare a derived limit with an explicit equal limit. Expect equal values
-and distinct derivation records. Under the current SPEC-015 workload rules,
+Compare equal derived and explicit limits. Reapply the original product
+inputs after a workload change and verify that the fixed limit stays fixed
+while the owner recomputes the derived one. Under SPEC-015 workload rules,
 derive zero model-capture banks for Counter and one for Analyzer. Pin zero
 for Analyzer and require rejection without resizing or construction. Repeat
 with missing derivation inputs and verify that no incomplete configuration
@@ -2034,7 +2179,8 @@ points without retaining borrowed operations.
 | Delay retirement while advancing the clock | Last read of each loan, driver service, availability for reuse, visibility if known | An idle UI prevents progress or acceptance alone is used as proof of display. |
 | Inject startup failure or stop with an outstanding callback | Primary cause, finalization, release and a successful second bus client | A late callback touches the returned context or the shared bus is reset. |
 
-Report the first differing step with configuration and observation identity.
+Report the first differing step with the tested profile and the exact
+observation from each run.
 The test driver owns any trace storage. A run with observation disabled must
 make the same decisions. The shipping Static path requires no full trace.
 
@@ -2155,7 +2301,7 @@ formal RFC approval. Simulated outcomes do not close evidence gates.
 | Q02 — Which uncancellable operations satisfy synchronous teardown? | EI-004/006/007 | Host closes ordinary admission on terminal fault and completes shutdown through service. Retire all accesses synchronously or prove independent ownership. | Confirm control delivery, startup cancellation, reentry and last-access proof. Two-phase retirement needs separate review. | Inject partial registration, idle fault, competing stop and late DMA. Check presentation authority after storage reuse. | **Stop direction answered. Startup interface open.** Adapter qualification remains Q06. |
 | Q03 — What public assembly/bindings serve independent client applications and integration authors? | EI-001/002/003/007 | Client assembles all application dependencies. Frontend exposes declarative state, observation and actions. Platform Execution uses Service Requirements, a Service Plan and a signal independently of Input. Assembly Validation checks compatibility before the factory supplies Host Core with verified bindings. | RFC-002/003 draft amendments; ADR-038 edge inventory and minimal export closure remain review work | Separately built client application uses a preset, substitutes input, reaches the same screen action via standard wake and binds exact resources; review every changed construction edge | **[Composition decision recorded](#q03-composition-decision).** Public access, graph review and running consumer proof remain open. No ADR or Spec change. |
 | Q04 — How are stack capabilities and screen requirements kept separate? | EI-006 and Host publication | Bounded typed façade; single GiftUICapabilities resolver; facts acquired outside pure validation; immutable Host snapshot; per-use implementation choices fixed at assembly and checked at admission | RFC-006 and RFC-002 placement amendment review; exact minimal scrolling vocabulary/representation remains open | Same region-only Host rejects required-scroll A, admits explicit-redraw B and independent C within validated capacities; test probe cleanup | **[Four decisions recorded](../reviews/rfc-013/q04/README.md#четыре-решения-для-rfc).** Public contract and owner review open. No global scrollMode or module re-export |
-| Q05 — What rules govern support claims, and who makes actual commitments? | EI-005/006/008 | [Validate one configuration and explain rejection](#resource-sizing-and-configuration-validation). Configuration owner maintains checks for named configurations and verified overrides. Release owner publishes scoped claims. One person may hold both roles. | Named assignments, supported variants and evidence remain release decisions. I4 expansion needs explicit scope approval. | Review custom assembly identity, override evidence and successor release rehearsal. | **Sizing and validation direction recorded.** Advice across configurations is FW-052. Evidence applicability remains under review. Individual commitments stay downstream. |
+| Q05 — What rules govern support claims, and who makes actual commitments? | EI-005/006/008 | [Generic Reference Integrations and minimum commitments](#support-claims-and-responsibilities). Configuration owner handles integration reports and verification. Release owner publishes scoped claims and changes. | Named assignments, supported variants and evidence remain release decisions. I4 expansion needs explicit scope approval. | For a future claim, review the covered overrides, reporting route and successor release rehearsal. | **Design direction answered.** [Minimal composition](#composition-inputs-and-effective-configuration) and six conditional commitments. No current support declaration. FW-058 and FW-059 defer organizational work. |
 | Q06 — What evidence qualifies each borrowed/foreign route and strict Static resource guarantee? | EI-004/007, resource and lifetime decisions | Explicit reservation ledger and unknowns; P08 S1–S3 restrictions remain; replace or resolve actual adopted path | Actual-path ownership, allocation/stack and target evidence plus independent safety review | RP-01/03/04/08/09 checks scoped to selected routes; no restart of stopped P08 campaigns | **Implementation/adoption blocker**; becomes RFC blocker if no feasible selected route is evidenced |
 | Q07 — What executable matched control demonstrates setup reduction on each configuration? | EI-003 | Existing SPIKE-014 proves access gaps, not setup reduction. Compare existing reference assembly and candidate with same behavior/toolchain | Reproducible controls, action and maintained-file counts; generated inputs/prerequisites inventory | Reproduce controls on all four configurations before reporting improvement | **Downstream acceptance evidence gate**; no current improvement claim |
 | Q08 — Is later Proposal acceptance verified? | EI-001–008 and resources | Accepted repository revision and explicit 28 November record supersede older local sketch and work-plan warning | No missing authority for this Proposal revision | Preserve accepted component ceilings separately from deferred new consumer ceilings | **Closed**, [acceptance record](../iterations/iteration-003-review/proposal-007-acceptance.md#revision-acceptance--2026-11-28) |
@@ -2178,6 +2324,13 @@ successful unit test constitutes an architecture decision.
 | Existing record | Disposition and revisit trigger |
 | --- | --- |
 | [FW-052](../future-work/fw-052-configuration-and-resource-advice.md) | Search across configurations and suggest changes to a developer. Revisit when a reproducible rejection has a known working alternative that developers struggle to discover. |
+| [FW-053](../future-work/fw-053-inspectable-component-settings.md) | Inspectable. Revisit when QA or a tool needs to explain a difference that owner reports and build provenance cannot localize. |
+| [FW-054](../future-work/fw-054-configurable-component-settings.md) | Configurable. Revisit when a tool needs to vary permitted settings across providers and whole variants or typed overrides prove insufficient. |
+| [FW-055](../future-work/fw-055-configuration-identity-and-correlation.md) | Revisit configuration identity when QA or support cannot reliably match a detached result to its assembly using existing build and test records. |
+| [FW-056](../future-work/fw-056-reusable-composition-inputs.md) | Revisit a portable descriptor, shared derivation or detailed provenance when typed settings and existing records cannot serve a concrete consumer. |
+| [FW-057](../future-work/fw-057-automated-evidence-review.md) | Revisit automated evidence review when repeated changes expose missed checks or measurable retest costs. |
+| [FW-058](../future-work/fw-058-integration-support-guide.md) | Document support responsibilities when preparing the first public support claim or handing an integration to an independent maintainer. |
+| [FW-059](../future-work/fw-059-support-models-and-commitments.md) | Revisit support models and service commitments when a maintainer can cover a named integration, independent packages need coordination or a release needs stronger guarantees. |
 | [FW-006](../future-work/fw-006-generated-target-configuration.md) | A3 requires concrete parameter values. Revisit a build generator or source format when repeated composition causes drift or measurements justify specialization. |
 | [FW-051](../future-work/fw-051-component-reselection.md) | Revisit component reselection only when a required application scenario on a concrete target cannot fit a fixed assignment. |
 | [SPIKE-076](../spikes/spike-076-static-requirement-discovery.md) | Completed type and branch probes. Recheck before selecting a public discovery hook, changing branch allocation or claiming Embedded cost bounds. |

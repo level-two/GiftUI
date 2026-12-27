@@ -18,11 +18,41 @@ is [RFC-013 Open Questions](../../rfcs/rfc-013-external-application-and-backend-
 
 ## Current handoff
 
+**27 December 2026 · [Q05 support scope](q05/README.md#generic-reference-integrations).**
+The maintainer chose the framework plus three Generic Reference Integrations.
+The four validation configurations remain unchanged. No release claim has
+been issued. The [six minimum commitments](q05/README.md#минимум-обязательств)
+answer the design question for a future claim. No people are assigned.
+[FW-058](../../future-work/fw-058-integration-support-guide.md) defers the
+public guide and [FW-059](../../future-work/fw-059-support-models-and-commitments.md)
+records support options and their prerequisites.
+
+**27 December 2026 · [Q05 minimal composition](q05/README.md#проверка-минимального-варианта).**
+The maintainer selected [typed inputs and one HostConfiguration](../../rfcs/rfc-013-external-application-and-backend-integration.md#composition-inputs-and-effective-configuration).
+Parameter owners implement A3. Keep the construction audit and reproducible
+target profile. [FW-056](../../future-work/fw-056-reusable-composition-inputs.md)
+defers a common descriptor, shared derivation and detailed provenance.
+[FW-057](../../future-work/fw-057-automated-evidence-review.md) defers
+automation of evidence review.
+
+**26 December 2026 · [Q05 configuration identity](q05/README.md#без-configuration-id).**
+The maintainer chose no configuration ID or label. Keep the actual target
+profile with the results. [FW-055](../../future-work/fw-055-configuration-identity-and-correlation.md)
+captures correlation across detached reports.
+
+**26 December 2026 · [Q05 working model](q05/README.md#граница-opaque).**
+The [initial proposal](q05/README.md#дескриптор-и-результат-композиции)
+separated request, concrete configuration and provenance. The maintainer
+selected hybrid ownership and Opaque settings. Shared guarantees remain
+visible. [Inspectable](../../future-work/fw-053-inspectable-component-settings.md)
+and [Configurable](../../future-work/fw-054-configurable-component-settings.md)
+are deferred.
+
 **26 December 2026 · [Q05 resource sizing](q05/README.md#проверка-одной-конфигурации).**
 The maintainer selected option A. Validate one supplied or derived
 configuration, evaluate its permitted alternatives and explain rejection.
 [FW-052](../../future-work/fw-052-configuration-and-resource-advice.md) captures
-option B for developer tools. Identity and evidence after overrides are next.
+option B for developer tools.
 
 **26 December 2026 · [Q05 Configuration and Support Model](q05/README.md).**
 The maintainer selected a distinct infrastructure-only HostConfiguration,
