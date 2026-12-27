@@ -18,6 +18,11 @@ is [RFC-013 Open Questions](../../rfcs/rfc-013-external-application-and-backend-
 
 ## Current handoff
 
+**27 December 2026 · [Q06.2 allocation boundary](q06/README.md#q062--граница-zero-heap).**
+The maintainer scoped zero heap to GiftUI's own work. [FW-064](../../future-work/fw-064-external-allocation-guarantees.md)
+captures stronger external contracts and checks. Safe access, last use
+and actual target evidence remain in I4. Q06.3–4 remain open.
+
 **27 December 2026 · [Static integration](q06/static-runtime.md).**
 PROPOSAL-007, I4 revision 15 and I5 revision 3 use one Static configuration
 per Host. The Pi port and actual target checks remain outstanding. Earlier
@@ -28,7 +33,7 @@ The maintainer selected [mandatory reservations before activation](../../rfcs/rf
 with preset defaults and concrete product loans.
 FW-061 and FW-062 separate public storage overrides from allocation policy.
 The [EXP-003 comparison](../../explorations/exp-003-runtime-profiles-and-allocation.md)
-provides design evidence. Q06.2–4 still require integration review.
+provides design evidence. Actual integration checks remain outstanding.
 
 **27 December 2026 · [Q06.1 supplier trust](q06/README.md).** The maintainer
 selected contract-based trust, type constraints, targeted validation and
@@ -36,7 +41,7 @@ verification of actual integrations. [FW-060](../../future-work/fw-060-reusable-
 defers shared tools. [I4-11](../../iterations/iteration-004-backend-and-application-integration.md#preparation-before-host-implementation)
 is the required cleanup before Host implementation. I4-06 covers new
 ownership, lifetime and Static guarantees. Earlier checkpoint observations
-describe their original baseline only. Q06.2–4 still need review.
+describe their original baseline only.
 
 **27 December 2026 · [Q05 support scope](q05/README.md#generic-reference-integrations).**
 The maintainer chose the framework plus three Generic Reference Integrations.

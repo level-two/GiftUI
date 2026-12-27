@@ -37,6 +37,8 @@ FW-034 is reserved in the [preparation archive](../iterations/iteration-003-revi
 
 - [FW-063 · Additional Runtime Profile](fw-063-additional-runtime-profile.md) asks what product evidence would justify a heap-backed implementation.
 
+- [FW-064 · External Allocation Guarantees](fw-064-external-allocation-guarantees.md) asks when a product needs allocation contracts and checks beyond GiftUI.
+
 ## Platform-specific graphics and UI
 
 These are independent questions. The current Host accepts contributions for

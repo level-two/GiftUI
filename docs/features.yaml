@@ -21,6 +21,7 @@ features:
   # Prior approved baseline 87490c93 retained in each RFC; accepted ADRs/Specs unchanged.
   # November answers and companion amendments: docs/reviews/rfc-013/answers-and-companion-amendments.md.
   external-application-integration:
+    # 2026-12-27 RFC-013 Q06.2 limits the framework guarantee to GiftUI. FW-064: docs/future-work/fw-064-external-allocation-guarantees.md
     # 2026-12-27 PROPOSAL-007 accepted matrix revision, I4 r15 and I5 r3: docs/reviews/rfc-013/q06/static-runtime.md
     # 2026-12-27 RFC-013 C02–03 preset reservations before activation, EXP-003, FW-061/062: docs/reviews/rfc-013/q06/README.md
     # 2026-12-27 RFC-013 Q06.1 supplier trust, FW-060 and ITERATION-004 revision 14, I4-11 removal before Host implementation: docs/reviews/rfc-013/q06/README.md

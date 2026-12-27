@@ -84,6 +84,7 @@ related_future_work:
   - FW-061
   - FW-062
   - FW-063
+  - FW-064
 related_explorations:
   - EXP-002
   - EXP-003
@@ -325,7 +326,8 @@ for ordinary composition and targeted verification for adoption. This
 clarifies C03, C10, C11 and EI-004/007. [ITERATION-004](../iterations/iteration-004-backend-and-application-integration.md#preparation-before-host-implementation)
 requires removal of obsolete infrastructure before Host implementation.
 I4-06 will define ownership, lifetime and Static guarantees for the selected
-integrations. Q06 remains open on the scope and evidence for those guarantees.
+integrations. The [Q06.2 amendment](#static-allocation-boundary) below
+sets the scope of the framework guarantee. Integration evidence remains open.
 
 ### Preset resource amendment — 2026-12-27
 
@@ -1002,8 +1004,8 @@ Verify continuity of the actual binding before use as described under
 and arranges the required storage through the responsible participants.
 The application supplies workload bounds that composition cannot derive.
 An adapter can use a suitable region lent by the product or BSP. A loan
-leaves ownership with the lender. All providers must meet the same Static
-requirements.
+leaves ownership with the lender. Preset storage and loans must satisfy
+the same capacity, placement and access requirements for the selected use.
 
 1. **Size and check.** Make the requirements and available capacities
    inspectable by owner before activation. Follow the [Q05 sizing order](#resource-sizing-and-configuration-validation)
@@ -1018,11 +1020,34 @@ requirements.
    The owning contract governs exhaustion. Preserve the declared workload. Return each loan after its last consumer finishes,
    including any outstanding device access.
 
-Static requires bounded storage and zero heap through validation,
-construction, operation, failure and teardown on the covered path.
-Q06.2 still determines its precise integration boundary. Allocating a
-heap buffer at startup and reusing it later fails the Static guarantee.
-Check implicit allocation paths as well as explicit requests. Preserve [the same observable semantics](../adrs/adr-006-shared-semantics-runtime-profiles.md#decision).
+### Static allocation boundary
+
+**Q06.2 maintainer direction · 27 December 2026.** At `197598bb` the
+draft left the scope of zero heap open. The maintainer chose to cover
+GiftUI's own work. An integrator can reuse an existing driver without
+adopting a new allocation contract for its private implementation.
+
+GiftUI uses bounded storage and zero heap through preparation, validation,
+construction, activation, operation, failure cleanup, teardown and destruction.
+Include implicit allocations, generated GiftUI infrastructure and GiftUI's
+own side of adapters, bridges and callbacks in any language. GiftUI cannot
+require a heap allocation on its behalf, even before activation. Preserve
+[observable semantics](../adrs/adr-006-shared-semantics-runtime-profiles.md#decision).
+
+The application, external adapters, drivers, OS services and other firmware
+tasks retain their own allocation policies. GiftUI neither monitors them
+nor promises zero heap for the whole stack. A product can lend a suitable
+existing region without exposing its allocator. The [supplier boundary](#supplier-trust-boundary)
+still applies to access, lifetime and completion. A driver that retains a
+synchronous borrow is incompatible regardless of its allocation policy.
+
+For C03/C10/C11 and EI-004/007 distinguish framework behavior from evidence
+for the selected integration. I4-AC-007/012 retain their actual build,
+allocation, lifetime and target budget checks. An unknown external cost
+stays unknown and blocks any stronger claim that depends on it. If that
+claim is required for adoption, keep the target blocked for owner review.
+[FW-064](../future-work/fw-064-external-allocation-guarantees.md) captures
+optional external guarantees and enforcement.
 
 ### Frontend subsystem
 
@@ -2069,8 +2094,9 @@ proof of non-overlapping accesses, not equal pointer values or equal capacity.
 Include bridge staging, callback records and activation/retirement overlap.
 Account for bounded control flags, retained failure evidence, readiness and
 pending intent without requiring a second queue or a retained frame.
-Driver-private cost may be unknown for generic bring-up; unknown allocation
-behavior cannot establish strict Static zero-heap or target fit (Q06).
+Driver-private cost may be unknown for generic bring-up. Apply the
+[Static allocation boundary](#static-allocation-boundary) when reporting
+framework, integration and target results separately.
 
 Use the applicable target budget, including the 196,608-byte aggregate
 ceiling where required. Account for construction, failure and destruction,
@@ -2363,6 +2389,10 @@ each session acquisition/registration, preserve the primary error, retire only
 owned effects, then exercise the second peripheral client. RP-01 checks supplied
 backing; RP-08 rejects sufficient-looking but unsuitable/undersized capacity;
 RP-09 audits construction, bridge, operation and teardown allocation behavior.
+Compare a GiftUI bridge that allocates a temporary tile with a driver that
+allocates private storage after a valid copy. The former violates GiftUI's
+guarantee. The latter rules out a whole-route zero-heap claim. Check the
+applicable target limits in both cases.
 Select applicable existing fixtures before commissioning new bounded probes.
 
 A logical replay controls time, input and completion and compares state,
@@ -2397,7 +2427,7 @@ formal RFC approval. Simulated outcomes do not close evidence gates.
 | Q03 — What public assembly/bindings serve independent client applications and integration authors? | EI-001/002/003/007 | Client assembles all application dependencies. Frontend exposes declarative state, observation and actions. Platform Execution uses Service Requirements, a Service Plan and a signal independently of Input. Assembly Validation checks compatibility before the factory supplies Host Core with verified bindings. | RFC-002/003 draft amendments; ADR-038 edge inventory and minimal export closure remain review work | Separately built client application uses a preset, substitutes input, reaches the same screen action via standard wake and binds exact resources; review every changed construction edge | **[Composition decision recorded](#q03-composition-decision).** Public access, graph review and running consumer proof remain open. No ADR or Spec change. |
 | Q04 — How are stack capabilities and screen requirements kept separate? | EI-006 and Host publication | Bounded typed façade; single GiftUICapabilities resolver; facts acquired outside pure validation; immutable Host snapshot; per-use implementation choices fixed at assembly and checked at admission | RFC-006 and RFC-002 placement amendment review; exact minimal scrolling vocabulary/representation remains open | Same region-only Host rejects required-scroll A, admits explicit-redraw B and independent C within validated capacities; test probe cleanup | **[Four decisions recorded](../reviews/rfc-013/q04/README.md#четыре-решения-для-rfc).** Public contract and owner review open. No global scrollMode or module re-export |
 | Q05 — What rules govern support claims, and who makes actual commitments? | EI-005/006/008 | [Generic Reference Integrations and minimum commitments](#support-claims-and-responsibilities). Configuration owner handles integration reports and verification. Release owner publishes scoped claims and changes. | Named assignments, supported variants and evidence remain release decisions. I4 expansion needs explicit scope approval. | For a future claim, review the covered overrides, reporting route and successor release rehearsal. | **Design direction answered.** [Minimal composition](#composition-inputs-and-effective-configuration) and six conditional commitments. No current support declaration. FW-058 and FW-059 defer organizational work. |
-| Q06 — What evidence qualifies each borrowed/foreign route and strict Static resource guarantee? | EI-004/007 and I4-06 | [Trust the declared contract](#supplier-trust-boundary), constrain access, check available facts and verify the actual integration. | Redesign ownership, last access and Static guarantees for the selected participants. | RP-01/03/04/08/09 and review of the proposed owner contracts. | **Q06.1 and [preset provision](#mandatory-reservations-before-activation) settled for this draft.** [Q06.2–4](../reviews/rfc-013/q06/README.md#открытые-вопросы) remain open. |
+| Q06 — What evidence qualifies each borrowed/foreign route and strict Static resource guarantee? | EI-004/007 and I4-06 | [Trust the declared contract](#supplier-trust-boundary), check [mandatory reserves](#mandatory-reservations-before-activation) and scope [zero heap to GiftUI](#static-allocation-boundary). | Review ownership, last access and actual build evidence for selected participants. | RP-01/03/04/08/09 and review of the proposed owner contracts. | **Q06.1–2 direction settled for this draft.** [Q06.3–4](../reviews/rfc-013/q06/README.md#открытые-вопросы) and route feasibility remain open. |
 | Q07 — What executable matched control demonstrates setup reduction on each configuration? | EI-003 | Existing SPIKE-014 proves access gaps, not setup reduction. Compare existing reference assembly and candidate with same behavior/toolchain | Reproducible controls, action and maintained-file counts; generated inputs/prerequisites inventory | Reproduce controls on all three Static configurations before reporting improvement | **Downstream acceptance evidence gate**; no current improvement claim |
 | Q08 — Is later Proposal acceptance verified? | EI-001–008 and resources | The 28 November acceptance and 27 December matrix amendment supersede the earlier work plan | No missing authority for this Proposal revision | Preserve accepted component ceilings separately from deferred new consumer ceilings | **Closed**, [latest scope approval](../iterations/iteration-003-review/proposal-007-acceptance.md#revision-acceptance--2026-12-27) |
 
@@ -2430,6 +2460,7 @@ successful unit test constitutes an architecture decision.
 | [FW-061](../future-work/fw-061-preset-storage-overrides.md) | Revisit public storage overrides when changing one source requires copying a preset or a binding cannot support a needed refusal test. Concrete loans remain in scope. |
 | [FW-062](../future-work/fw-062-bounded-runtime-allocation.md) | Revisit allocation policies on measured demand. Any policy requiring heap depends on separate approval of a compatible profile. |
 | [FW-063](../future-work/fw-063-additional-runtime-profile.md) | Revisit only when a named workload or required integration demonstrates a limitation of Static and a meaningful alternative. |
+| [FW-064](../future-work/fw-064-external-allocation-guarantees.md) | Revisit external allocation contracts and checks when a product needs a stronger guarantee or an observed allocation exposes a concrete gap. |
 | [EXP-003](../explorations/exp-003-runtime-profiles-and-allocation.md) | Concluded. Revisit shared execution and storage choices if a real workload exceeds feasible startup reserves or a profile change requires target comparisons. |
 | [FW-006](../future-work/fw-006-generated-target-configuration.md) | A3 requires concrete parameter values. Revisit a build generator or source format when repeated composition causes drift or measurements justify specialization. |
 | [FW-051](../future-work/fw-051-component-reselection.md) | Revisit component reselection only when a required application scenario on a concrete target cannot fit a fixed assignment. |

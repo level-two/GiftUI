@@ -19,6 +19,10 @@ needed. A configuration can still identify Static for reproducibility.
 Changing state, runtime-derived view graphs and adaptive use of a bounded
 workspace remain possible. Swift standard-library linkage is independent.
 
+The [Q06.2 decision](../../../rfcs/rfc-013-external-application-and-backend-integration.md#static-allocation-boundary)
+scopes zero heap to GiftUI. External allocation policy stays with the
+provider. The target checks below remain necessary for adoption.
+
 ## Target and evidence
 
 | Integration | Source observation | Required check before adoption |
