@@ -247,11 +247,16 @@ Current ADRs, Specs and iteration gates remain in force.
 
 ### Platform execution amendment — 2026-12-23
 
-The maintainer selected [option C for Platform Execution](../reviews/rfc-013/q03/platform-execution.md#6-варианты-контракта).
-Participants report Service Requirements. Host Core returns a Service Plan
-and the platform delivers a signal when the owner must reconsider its wait.
-This settles the interaction model for Q03. Public Swift types and adapter
-qualification remain open. Existing ADRs, Specs and iteration gates still apply.
+The maintainer selected [plan plus signal](../reviews/rfc-013/q03/platform-execution.md#6-варианты-контракта)
+for Q03. The 28 December working direction revises who combines deadlines.
+
+**Q03 working direction · 28 December 2026.** With [UI timing outside
+Host Core](#ui-scheduling-authority), device polling alone does not justify
+a common scheduler in the session. Backend and Input ensure progress with
+the platform integration. Host coordinates the [effects on the session](#opportunity-and-device-progress).
+A preset or runner can offer a combined plan. Verify direct adapter access
+on Static before settling the public binding. Existing ADRs, Specifications
+and iteration gates still apply.
 
 ### Configuration amendment — 2026-12-26
 
@@ -456,12 +461,12 @@ They carry no module, allocation or public type requirement.
 | C03 | Profile and resource owners → assembly | Use [owner-specific contracts](#resource-provision-and-ownership) to match requirements to actual provision and evidence. Check permitted use, lifetime and last access. | Q03, Q06 |
 | C04 | Contributors → Assembly Validation → GiftUICapabilities → consumers | [Resolve the stack once](#capabilities-impact). Evaluate each screen independently against the frozen result. Admit only a variant with matching validated resources and workload. | Q03–04 |
 | C05 | Startup → product | Activate UI infrastructure once. Leave initial UI work pending without building a UI graph or starting product acquisition. Retire partial effects including those of a failing call before returning failure. | Q01–02 |
-| C06 | Client UI update or input → Execution → platform | Keep admitted facts distinct and ordered under SPEC-009. Report pending UI demand. Coalesce notifications without losing a pending initial invalidation or a control request. | Q01–03 |
-| C07 | Environment → session → runtime and back | Check the external UI grant, binding, phase, reentry, control and eligibility before acknowledging ordinary work. Finalize each admitted portion once. Return the outcome and [Service Plan](#opportunity-and-device-progress) to the owner. | Q01–03 |
-| C08 | Input → Host and target-gated observations → Execution | Report sampling needs separately from facts. Carry eligibility at observation through submission and seal. Cancel an ambiguous sequence. | Q03 |
+| C06 | Client UI update or input → Execution → platform | Keep admitted facts distinct and ordered under SPEC-009. Report initial and later UI demand through [`.ui`](#scheduler-notification). Coalescing must preserve shutdown. | Q01–03 |
+| C07 | Environment → session → runtime and back | Check the external UI grant, binding, phase, reentry, control and eligibility before acknowledging ordinary work. Finalize each admitted portion once. Report the outcome and [pending session work](#opportunity-and-device-progress) to the owner. | Q01–03 |
+| C08 | Input → Host and target-gated observations → Execution | Arrange sampling with the platform independently of UI steps. Carry eligibility at observation through submission and seal. Cancel an ambiguous sequence. | Q03 |
 | C09 | Execution → endpoint → execution owner | Offer once within the borrow. The [synchronous result](#direct-frame-offer) reports irreversible transfer for that offer. Preserve mutation, publication and transfer as distinct facts. | Q01–02 |
-| C10 | Backend → transport and Host | Report Service Requirements for device progress, who retains bytes, who advances outstanding work and what permits reuse. | Q02–03, Q06 |
-| C11 | Session and suppliers → product | Host services a required shutdown even without another UI step. Completion guarantees no further access to retired state or returned loans. The product keeps its services. | Q02, Q06 |
+| C10 | Backend → transport, platform and Host | Arrange physical progress with the platform. Report session-relevant readiness, failure and last access. Identify who retains bytes and what permits reuse. | Q02–03, Q06 |
+| C11 | Session and suppliers → product | Host signals `.shutdown` even behind pending UI work and retires through `service()` independently of frame timing. Completion guarantees no further access to retired state or returned loans. The product keeps its services. | Q02, Q06 |
 | C12 | Detecting owner → Host and product | Preserve cause, progress, containment and permitted responses with diagnostics disabled. Close normal admission immediately on session-wide failure. | Q01–02 |
 | C13 | External test driver → same session | Inject time, input and completions through supported bindings. Identify the level of each observation. | Q03, Q05 |
 | C14 | Configuration owner → release owner | Tie each claim to the actual build, device evidence, limitations and a responsible maintainer. | Q05–06 |
@@ -481,7 +486,7 @@ to observe data and start acquisition, including when UI work is delayed.
 1. The assembly checks rights and probe lineage, validates the configuration
    and admits a workload. Startup records provisional registrations before
    foreign calls. It returns active with the initial invalidation pending.
-2. The scheduler sees `onDirty` and grants an ordinary opportunity. Suppose the
+2. The scheduler receives `.ui` and grants an ordinary opportunity. Suppose the
    endpoint is busy. The producer body stays uncalled. A client update from the sensor arrives
    before readiness returns. The next permitted opportunity derives the latest
    output. Input waits for evidence of an eligible presented revision.
@@ -1020,7 +1025,7 @@ owners supply [capacity and lifetime evidence](#memory--binary-size).
 The platform grants specific rights over shared devices. Assembly Validation
 checks compatibility. Host Core retires only session effects on failed
 startup or stop. Access to an initialized device alone grants no permission
-to reset it. A service requirement can request progress on a transfer.
+to reset it. The adapter and its integration keep the transfer progressing.
 Return a loan only after every consumer has finished accessing it.
 
 **Resource checks at assembly.** Each owner checks internal invariants
@@ -1114,7 +1119,7 @@ object for each responsibility.
 | Host decision | Information the participant supplies | Internal detail the Host can leave to the owner |
 | --- | --- | --- |
 | Admit an ordinary opportunity | Pending UI demand, external grant, live binding, session phase and participant eligibility | Whether derivation is initial, incremental or complete |
-| Advance device work | Readiness, completion, timing and outstanding access | UI structure, pixel staging and queue implementation |
+| Respond to changes in device state | Readiness for pending output, failures, presentation eligibility and evidence of last access | Sampling, timer registration, transfer progress and buffer management |
 | Resolve a failure | Exact cause and phase, mandatory effects, scope, permitted dispositions and progress including any transfer | Whether a prior complete root exists and how a candidate was discarded |
 | Retire the session | Acquired obligations, finalization and proof of last access | Which UI nodes were materialized and which registrations became live |
 
@@ -1207,7 +1212,7 @@ amendment (Q02); they are not admitted by the recommended baseline.
 | Configure / validate | Assembly Validation checks inert inputs in owner order. The factory constructs only on success. | No live construction on validation failure. Retire a mismatched instance before exposing it. |
 | Attach / activate | Record provisional effects before foreign calls. Install required infrastructure bindings. Account for any facts actually admitted. | Success leaves initial work pending. Failure contains and retires acquired effects synchronously, preserving the original cause. |
 | Active / request work | Signal the authorized context. Keep control and device progress possible while UI work is blocked. | A callback records bounded signals. It cannot recursively enter the session or mutate models. |
-| Active / update | Admit one serialized runtime opportunity, including the first frame, only with an external UI grant and eligible work | Preserve admitted facts across coalescing. Expose UI demand separately from device and control requirements. |
+| Active / update | Admit one serialized runtime opportunity, including the first frame, only with an external UI grant and eligible work | Preserve admitted facts across coalescing. Distinguish UI demand, pending presentation and required shutdown. |
 | Submit | Raster owner obeys selected SPEC-014 lifetime/handoff | Refusal before transfer retains producer ownership; acceptance, backing release and visible presentation are distinct |
 | Stop required / quiescing | Close admission, finish mandatory in-flight work and let the Host run ordered teardown through service. Detach UI observation, cancel pointer sequences and pending Host callbacks, retire routing and model registrations. | Keep necessary completion paths alive. Establish the last direct and indirect access to Host backing and loans, including callback contexts. Independent work may survive only with the proof below. |
 | Quiescent | Release session owners, reset profile storage only after quiescence, invalidate runtime report | Return establishes no future access to retired Host state or reclaimable caller loans; borrowed product services remain initialized |
@@ -1228,13 +1233,12 @@ handover. A stalled driver has no finite teardown-duration guarantee. Admitted
 bindings must establish safe access and completion progress; a cancellation
 request or timeout alone cannot prove quiescence.
 
-The Platform Execution Binding provides a bounded pending-completion mechanism and explicit
-overflow/failure behavior. Runtime owns **exactly one SPEC-009 canonical wake
-reason set and outstanding bit**, with one requester bound to the platform
-under ADR-038/SPEC-015. Driver completion
-records do not create another runtime admission or scheduler authority. Preserve
-wake coalescing, independent device progress, required checks and non-reentry. Exact public outcome
-and work bounds stay Q01; no arbitrary driver wall-clock bound is promised.
+The owner of each asynchronous completion keeps the necessary evidence in
+bounded storage and specifies overflow and failure behavior. A full or
+closed UI queue cannot erase the last-access acknowledgement. Runtime keeps
+**one SPEC-009 reason set and outstanding bit** with one platform requester
+under ADR-038/SPEC-015. A device callback cannot introduce another Runtime
+wake authority or enter the session recursively.
 
 ### Opportunity and device progress
 
@@ -1249,37 +1253,57 @@ The binding supplies one monotonic time scale for the session. Convert local
 device ticks to this scale with known precision or signal a change. The
 external owner accounts for clock resolution and dispatch latency.
 
-**Service Requirements.** Each participant reports the conditions for its
-own next action. These can coexist — work due now, an absolute next check,
-an applicable latest start and a signal or independent source of progress.
-An idle participant needs no scheduled check. An outstanding operation needs
-a credible path to progress even when its completion time is unknown.
-Shared semantics require no common Swift protocol or growable collection.
+**Progress between frames (Q03 working direction).** Each assembly
+identifies how required work proceeds with no UI calls, including a static
+screen, backpressure and shutdown. An autonomous driver, a platform callback
+or a direct poll in an existing loop can supply progress. Neither a thread
+per participant nor a universal `ServiceRequirements` interface is required.
 
-| Contributor | Source of the requirement | What stays local |
+| Owner | Work between frames | What crosses the session boundary |
 | --- | --- | --- |
-| Frontend and Runtime | Pending UI demand, including initial invalidation and admitted facts. | Graph state, ordering, seal and the single Runtime acknowledgement. |
-| Host Core | Session control and eligibility for the work the caller permits. | Control takes priority. Device service alone cannot authorize a UI step. |
-| Backend | Report required polls, completion signals or independent progress after handoff and service. | Driver policy, last buffer access and readiness for new output. A poll or timeout proves no release. |
-| Input, when present | Report sampling times or signal observations from an event source. | A due poll authorizes no action. Preserve C08 provenance, admission and seal checks. |
+| Input, when present | Arrange sampling or event delivery with the platform. | Submit observations through bounded admission with C08 provenance. Polling grants no UI step. |
+| Backend | Advance transport, track buffer use and check device readiness. | Report readiness relevant to pending output, presentation eligibility, failures and last access when needed. A timeout alone proves no release. |
+| Host Core | Preserve pending UI work and presentation intent. Coordinate admission, failure containment and retirement. | Expose the session outcome, remaining UI demand, pending presentation and urgent control. |
+| Platform integration | Bind the chosen progress paths, schedule any required polls, combine deadlines and arm waits. | Make ready work, due checks and pending output visible to the scheduler. A preset can hide the wiring from application code. |
 
-**Service Plan.** Successful activation and each completed authorized service
-turn return an outcome and the conditions for the next call. Report pending
-UI demand separately from immediate control work, the next required device
-check, applicable participant deadlines and outstanding signal paths. Keep
-each constraint tied to its action. The scheduler combines these conditions
-with its own UI timing. Pending UI demand alone requires no polling while
-the scheduler waits. A foreign or recursive call cannot replace the owner's
-plan. Completed retirement ends service for that session.
+**Optional Service Plan.** An existing firmware loop can poll an adapter
+directly. A runner or preset can instead expose one plan for the whole
+assembly. Only work requiring the caller's participation needs scheduling
+there. Host Core need not track device timers or return an aggregate plan
+from `start()` or `service()`. Platform Execution remains required even
+without Input. Check [exclusive access on Static](#inter-frame-progress-checks)
+before relying on direct calls into a session-owned adapter.
 
-**Signal.** Install wake delivery before the first possible notification.
-If asynchronous work makes the current wait unsafe, preserve a signal until
-the owner revisits the plan. This includes earlier device checks behind a
-coalesced Runtime wake and shutdown while UI work is blocked. A signal
-requests reconsideration without synchronously entering Host or granting a
-UI step. Recheck time after long work and before waiting. A signal racing
-with sleep must prevent sleep or wake the owner. The product combines this
-plan with its own timers and other sessions outside Host.
+#### Scheduler notification
+
+**Q01–03 · option B for notification, 28 December 2026.** The maintainer
+selected one Host notification carrying the reason for work and one
+serialized service operation. A bare wake leaves the scheduler unable to distinguish a frame
+request from a stop that must interrupt the wait. The following names
+illustrate the two cases. Swift types and callback representation remain
+open.
+
+| Host → scheduler | When to notify | Scheduler → Host |
+| --- | --- | --- |
+| `onWorkAvailable(.ui)` | Initial invalidation, ordinary UI demand or readiness that makes pending output actionable. | Schedule `service()` under the product's UI policy. The call grants at most one eligible step. |
+| `onWorkAvailable(.shutdown)` | An active session requires retirement after a product stop or loss of operability. Close ordinary admission and retain the cause before notifying. | Arrange `service()` at the first safe opportunity, independent of frame pacing, if the current turn has not already completed retirement. |
+
+`onDirty` feeds `.ui` internally. Host owns `.shutdown`. It works even
+with a full or closed UI queue and an outstanding Runtime wake. Keep the
+single [SPEC-009 requester and reason set](../specs/spec-009-execution-cycle-and-frame-handoff.md#wake-requests-and-pending-presentation)
+unchanged. Neither notification acknowledges Runtime work, reports completed
+stop or synchronously calls back into the session.
+
+Repeated `.ui` requests may coalesce. A transition to `shutdownRequired`
+must still signal `.shutdown` and interrupt any outstanding frame wait.
+If both notifications are pending, shutdown wins in either delivery order.
+A late UI notification cannot delay retirement or reopen admission. A
+shared physical wake is sufficient if it preserves that distinction.
+
+Install delivery before the first possible notification. Preserve the
+reason until the owner can reconsider its wait. A signal racing with sleep
+must prevent sleep or wake the owner. The platform handles earlier device
+checks separately and rechecks time after long work.
 
 C06–07 bind the requester, runtime, scheduler and backing for the lifetime
 of one live session. An equal configuration report proves compatibility only.
@@ -1288,19 +1312,20 @@ if the report, address and local revision numbers have been reused. A scoped
 owner can enforce this structurally. An external producer must isolate old
 queues or carry valid connection identity from observation onward.
 
-The environment drives serialized Host service. It can allow a UI step on
-the same turn as device work. Without that permission, service cannot enter
-`runOpportunity`, consume the Runtime wake or seal a batch. With permission,
-Host checks the live binding, control, phase, non-reentry and eligibility
-before admitting at most one step. A grant alone forces no frame. Each
-acknowledgement covers only the work consumed.
+The scheduler makes the same parameterless `service()` call for either
+reason. No `allowUI` argument or preliminary Host state read is required.
+Host checks binding and non-reentry, then current phase and control before
+ordinary eligibility. If shutdown intervenes after a UI call was scheduled,
+the next valid call handles retirement at the safe boundary. Otherwise a permitted
+active call can enter `runOpportunity` at most once. A notification alone
+cannot consume the Runtime wake, seal a batch or force a frame.
 
 | Condition | What the caller learns | Required progress |
 | --- | --- | --- |
 | Wrong binding, phase or recursive entry | Exact rejection and whether the caller can try again | Leave work unacknowledged. No runtime entry. |
-| No UI grant or no eligible UI work | Remaining UI demand and independent service requirements | Advance required control or device work. Arm the wait without losing a concurrent signal. |
+| Active call with no eligible UI work | Remaining UI demand and pending output | Preserve pending work. Wait for the next applicable condition. |
 | Granted and eligible | One finalized opportunity with the owning outcome | Seal once. Work arriving after seal belongs to the next portion. Preserve required retry state. |
-| Device service outstanding, possibly alongside UI work | Independent executor, completion signal or next poll time and relevant failure | Service the device even without new UI input. No frame solely to retire a buffer. |
+| Presentation pending | Whether another attempt awaits readiness and any relevant failure | Backend and platform continue independently of UI input. Reconsider outstanding intent on readiness. No frame solely to retire a buffer. |
 | Product stop or terminal session fault, including from a callback | Shutdown required until retirement completes, then stopped with any original cause | Service control even in an idle session. No new ordinary work. A nested call cannot report completed stop. |
 
 The pointer prefix is checked at seal. On successful seal, apply state
@@ -1346,8 +1371,8 @@ the first pending fact. Activation imposes no extra initial interval.
 
 Initial invalidation and admitted UI work request the next eligible step
 through the existing wake path. Coalesce notifications and dirty intent
-only. Preserve admitted facts across device service and apply the sealed
-portion in SPEC-009 order, subject to its eligibility and failure rules.
+only. Preserve admitted work across device service and apply the sealed
+portion in SPEC-009 order, subject to eligibility, cancellation and failure rules.
 The next derived frame reflects the resulting state. Several changes can
 contribute to one frame. A busy Backend can postpone output while the
 latest presentation intent remains pending.
@@ -1477,14 +1502,14 @@ eligible presentation from this session yet. Absence of a publication is
 distinct from a successfully published empty screen.
 
 The first **permitted UI opportunity** uses the normal derivation path with
-no previous publication. A service call may instead retire a loan or stop
+no previous publication. If shutdown intervenes, `service()` can retire
 the session without ever evaluating `body`. No mandatory public `mount()`
 or Host lifecycle phase is introduced.
 
 * Bring-up establishes infrastructure and returns active without deriving,
   rendering, reserving, offering or waiting for the first frame. Initial
-  invalidation leaves work pending. `onDirty` signals demand to the external
-  scheduler. Only a separate, permitted opportunity starts frame work.
+  invalidation leaves work pending. Host maps `onDirty` to [`.ui`](#scheduler-notification)
+  for the scheduler. Only a separate, permitted opportunity starts frame work.
   Neither dirty state nor active status proves endpoint readiness.
 * Use the ordinary path from the first opportunity onward. Temporary
   backpressure leaves the session active. Retain the latest **pending
@@ -1913,9 +1938,9 @@ The following names illustrate responsibilities under Q01–Q03.
 
 | Candidate operation | Responsibility |
 | --- | --- |
-| `start()` | Product or runner executes one controlled activation and observes its result before any frame. Success includes the initial Service Plan. |
-| `onWorkAvailable` | Prompt the bound owner to reconsider its wait for control, input, device progress or ordinary demand, including `onDirty`. Preserve the single runtime wake binding. A notification grants no execution authority. |
-| `service()` | Check control first. Complete required retirement at a safe boundary, advance device work and admit at most one eligible runtime opportunity if the scheduler permits UI work. Return the exact outcome and updated Service Plan, including completed stop when applicable. |
+| `start()` | Product or runner executes one controlled activation and observes its result before any frame. Success exposes initial UI demand. |
+| `onWorkAvailable(reason)` | One [notification](#scheduler-notification) for `.ui` or `.shutdown`. Shutdown takes precedence even when UI work is already scheduled. No synchronous reentry. |
+| `service()` | Recheck the live session. Retire at a safe boundary if required, otherwise admit at most one eligible step on the scheduled UI turn. Report the exact outcome, pending session work and completed stop when applicable. |
 | `requestStop()` | Product requests orderly shutdown. The Host can require shutdown independently. Keep servicing until completion. |
 
 A demo `run()` can hide the explicit startup turn. A runner may deliver
@@ -1931,7 +1956,7 @@ Use direct conformance for existing components when semantics match. A thin lang
 | --- | --- | --- |
 | Application author | Portable view and action definition, selected preset, validated resource binding, allowed overrides, first-screen result | No handwritten framework offsets, internal modules or board types in the portable UI. |
 | Integration author | Independent adapter and source bindings, typed transport and capability contributions, requirements on borrowed services | A supplier cannot grant itself access to another owner's bus, screen or storage. |
-| Product loop | Startup authority, work notification, UI scheduling and grants, serialized service, participant deadlines and completed stop | Preserve exact owner rejections. Maintain backing and service until retirement, including after a terminal fault. |
+| Product loop | Startup authority, work notification, UI scheduling, serialized service, pending presentation, deadlines from the integration and completed stop | Preserve exact owner rejections. Maintain backing and service until retirement, including after a terminal fault. |
 | Test driver | Same supported assembly and step, controllable clock, input, recording target and completion delivery | No privileged imports, direct model mutation or bypass of presentation eligibility. |
 
 ## Capabilities Impact
@@ -2279,7 +2304,7 @@ the actual linked image. I4-06 defines the Static guarantee and its evidence.
 | Preset factories or explicit typed assembly        | Factories simplify known boards. Explicit assembly fits product-owned firmware.                                                           | Compare both using the same application-substitution scenario and adapter. Prefer shared lifecycle machinery if it keeps setup smaller and supports component replacement. |
 | Mandatory caller allocator, preset-only storage or preset defaults with concrete loans | An allocator can centralize pool policy. Fixed backing simplifies setup but can force duplicate buffers on existing boards. | Choose preset defaults with concrete loans. Up-front reservation can increase idle RAM. Compare that cost with first-use latency and the risk of a late refusal before adding allocation policies. |
 | Host runner or application-driven service | A runner simplifies desktop integration. Firmware retains scheduler authority. | Both use the same activation, runtime and teardown. Check responsiveness during transfers. |
-| Periodic polling, Host-issued timer commands or plan plus signal | Polling fits continuously serviced loops. Timer commands suit a dedicated runner. | Choose plan plus signal. Firmware can combine deadlines and a runner can arm timers. Either must handle newly urgent work during a wait. |
+| Central device plan, autonomous participants or integration-owned progress | A single plan simplifies a sleeping loop. Mandatory registrations add lifetime and storage obligations. A polling adapter may need neither. | Working choice — let the assembly use autonomous progress or direct calls and optionally combine deadlines in the runner. Verify an opaque preset and a shared firmware loop. |
 | Validate inside Host Core or at assembly | Core could check inputs at activation. A separate validator can also check inert inputs in tests and tools. | Choose Assembly Validation. Keep checks for actual binding identity at construction and access validity during use. |
 | Common resource provider, independent local contracts or local contracts with shared rules | A provider centralizes discovery. Local contracts preserve specialized constraints. | Choose local contracts with shared rules. Two locally valid components can still disagree on capacity, identity or the lifetime of a shared allocation. Check those relationships at assembly. |
 | Build UI at startup, in ordinary execution or through a separate mount | Eager construction exposes UI failures earlier. Ordinary execution reuses derivation. A separate mount could enable independent replacement. | Choose ordinary execution. Require a concrete replacement or prewarming need before adding another lifecycle. |
@@ -2405,16 +2430,16 @@ reaches the driver, including in the recording test.
    Count a permitted shared reservation once. Exercise rollback and stop
    with the other client still using the platform service.
 
-### Service Plan checks
+### Inter-frame progress checks
 
 Exercise [UI scheduling authority](#ui-scheduling-authority) with a manual
 loop and a sleeping runner using the same stack.
 
-1. Withhold the first UI grant after initial invalidation. Service Input
-   and Backend without entering Runtime. Grant one eligible step and check
-   the first seal. Repeat with a different grant time and unchanged Host
-   configuration. Model optional Input separately from the required
-   SPEC-015 binding.
+1. Withhold the first UI grant after initial invalidation. Drive Input and
+   Backend through the integration without entering Runtime. Grant one
+   eligible step and check the first seal. Repeat with a different grant
+   time and unchanged Host configuration. Model optional Input separately
+   from the required SPEC-015 binding.
 2. Start a step at 0 ms. Admit a post-seal fact at 1 ms, sample Input at
    20 ms and retire a DMA loan at 50 ms without a UI grant. Admit another
    fact behind the wake. At a 270 ms grant, check that both facts survive
@@ -2425,10 +2450,22 @@ loop and a sleeping runner using the same stack.
    intent without spinning or replaying an action. Retire a completed loan
    even if the UI queue is full or closed. A refused derived UI fact
    cannot swallow the physical completion acknowledgement.
-4. Inject stop or an earlier device check between plan publication and
-   sleep. Verify timely service without a UI grant despite coalescing.
-   Reject stale notifications after replacement. Measure dispatch latency
-   separately on each target.
+4. Deliver `.ui` at 10 ms and schedule a frame for 250 ms. At 40 ms
+   require shutdown. Verify `.shutdown` interrupts the wait and service
+   retires without entering Runtime. Repeat with no UI timer, a full UI
+   queue, reversed notification delivery and stop racing with sleep.
+   A queued frame call racing with stop must recheck control. Verify one
+   teardown and reject stale callbacks after replacement. Separately
+   inject an earlier device check without authorizing UI work.
+5. On Static, compare direct polling in a firmware loop with a preset that
+   hides polling. Preserve exclusive access to adapter state, scoped UI
+   admission and callback lifetimes through stop. Check bounded storage
+   and zero heap. If a necessary poll cannot reach a session-owned adapter
+   safely, revisit mediation for that assembly with the failing trace.
+6. With a single lower-owned copy slot, request another tile while the
+   first transfer is in flight. Prove progress or a valid owner outcome
+   inside the synchronous offer. A future call on the same blocked loop
+   cannot free that slot. Repeat the last-access check during teardown.
 
 ### Client independence checks
 
@@ -2627,9 +2664,9 @@ formal RFC approval. Simulated outcomes do not close evidence gates.
 
 | ID and exact question | Why / affected outcome | Options and current evidence | Missing evidence or deciding authority | Next discriminating action | Disposition |
 | --- | --- | --- | --- | --- | --- |
-| Q01 — What execution and failure contract bounds an opportunity and retires callbacks? | EI-004/005 | [Q01.1](#frame-failures-and-containment) applies ordinary frame rules and mandatory containment. [Q01.2](#initial-state-and-observation) keeps the model with the client and commits UI observation at publication. [Q01.3](#direct-frame-offer) carries transfer evidence in the synchronous offer result. | Review first-seal delivery, how service conveys UI permission, participant timing failures, normalization under SPEC-009/013/014, [Q01.4](#failure-case-disposition-for-public-review) owner retention and combined failure routing, and the F-04/F-05 client boundary. | Contrast busy, counted refusal, partial mutation and failure after acceptance with diagnostics off. | **Q01.1–4 and [UI scheduling authority](#ui-scheduling-authority) settled for the draft.** Grant representation and owner mappings remain open. |
-| Q02 — Which uncancellable operations satisfy synchronous teardown? | EI-004/006/007 | Host closes ordinary admission on terminal fault and completes shutdown through service. Retire all accesses synchronously or prove independent ownership. | Confirm control delivery, startup cancellation, reentry and last-access proof. Two-phase retirement needs separate review. | Inject partial registration, idle fault, competing stop and late DMA. Check presentation authority after storage reuse. | **Stop direction answered. Startup interface open.** Adapter qualification remains Q06. |
-| Q03 — What public assembly/bindings serve independent client applications and integration authors? | EI-001/002/003/007 | Client assembles all application dependencies. Frontend exposes declarative state, observation and actions. Platform Execution uses Service Requirements, a Service Plan and a signal independently of Input. Assembly Validation checks compatibility before the factory supplies Host Core with verified bindings. | RFC-002/003 draft amendments; ADR-038 edge inventory and minimal export closure remain review work | Separately built client application uses a preset, substitutes input, reaches the same screen action via standard wake and binds exact resources; review every changed construction edge | **[Composition decision recorded](#q03-composition-decision).** Public access, graph review and running consumer proof remain open. No ADR or Spec change. |
+| Q01 — What execution and failure contract bounds an opportunity and retires callbacks? | EI-004/005 | [Q01.1](#frame-failures-and-containment) applies ordinary frame rules and mandatory containment. [Q01.2](#initial-state-and-observation) keeps the model with the client and commits UI observation at publication. [Q01.3](#direct-frame-offer) carries transfer evidence in the synchronous offer result. | Review first-seal delivery, participant timing failures, normalization under SPEC-009/013/014, [Q01.4](#failure-case-disposition-for-public-review) owner retention and combined failure routing, and the F-04/F-05 client boundary. | Contrast busy, counted refusal, partial mutation and failure after acceptance with diagnostics off. | **Q01.1–4 and [UI scheduling authority](#ui-scheduling-authority) settled for the draft.** [Notification and service](#scheduler-notification) settled. Exact types and owner mappings remain open. |
+| Q02 — Which uncancellable operations satisfy synchronous teardown? | EI-004/006/007 | Host closes ordinary admission on terminal fault and completes shutdown through service. Retire all accesses synchronously or prove independent ownership. | Verify [shutdown delivery](#scheduler-notification) and last access. Resolve startup cancellation and reentry. Two-phase retirement needs separate review. | Inject partial registration, idle fault, competing stop and late DMA. Check presentation authority after storage reuse. | **Stop direction answered. Startup interface open.** Adapter qualification remains Q06. |
+| Q03 — What public assembly/bindings serve independent client applications and integration authors? | EI-001/002/003/007 | Client assembles all application dependencies. Frontend exposes declarative state, observation and actions. Platform Execution remains independent of Input. [Working direction](#opportunity-and-device-progress) assigns device progress to participants and platform integration. A combined plan is optional in the runner. Assembly Validation checks compatibility before the factory supplies Host Core with verified bindings. | RFC-002/003 draft amendments; ADR-038 edge inventory and minimal export closure remain review work | Separately built client application uses a preset, substitutes input, reaches the same screen action via standard wake and binds exact resources; review every changed construction edge | **[Composition decision recorded](#q03-composition-decision).** Public access, graph review and running consumer proof remain open. No ADR or Spec change. |
 | Q04 — How are stack capabilities and screen requirements kept separate? | EI-006 and Host publication | Bounded typed façade; single GiftUICapabilities resolver; facts acquired outside pure validation; immutable Host snapshot; per-use implementation choices fixed at assembly and checked at admission | RFC-006 and RFC-002 placement amendment review; exact minimal scrolling vocabulary/representation remains open | Same region-only Host rejects required-scroll A, admits explicit-redraw B and independent C within validated capacities; test probe cleanup | **[Four decisions recorded](../reviews/rfc-013/q04/README.md#четыре-решения-для-rfc).** Public contract and owner review open. No global scrollMode or module re-export |
 | Q05 — What rules govern support claims, and who makes actual commitments? | EI-005/006/008 | [Generic Reference Integrations and minimum commitments](#support-claims-and-responsibilities). Configuration owner handles integration reports and verification. Release owner publishes scoped claims and changes. | Named assignments, supported variants and evidence remain release decisions. I4 expansion needs explicit scope approval. | For a future claim, review the covered overrides, reporting route and successor release rehearsal. | **Design direction answered.** [Minimal composition](#composition-inputs-and-effective-configuration) and six conditional commitments. No current support declaration. FW-058 and FW-059 defer organizational work. |
 | Q06 — What evidence qualifies each borrowed/foreign route and strict Static resource guarantee? | EI-004/007 and I4-06 | [Trust the declared contract](#supplier-trust-boundary), check [mandatory reserves](#mandatory-reservations-before-activation), scope [zero heap to GiftUI](#static-allocation-boundary) and apply [one set of startup rules](#required-facts-for-startup-and-resource-use). | Review ownership, last access and actual build evidence for selected participants. | RP-01/03/04/08/09 and review of the proposed owner contracts. | **Q06.1–4 direction settled for this draft.** [Q06.4](../reviews/rfc-013/q06/README.md#q064--применимость-результатов-проверок) follows Q05. Route feasibility remains open. |
@@ -2640,9 +2677,9 @@ formal RFC approval. Simulated outcomes do not close evidence gates.
 
 | Register | Proposed resolution to review | Distinguishing evidence or judgement |
 | --- | --- | --- |
-| Q01 | Verify [Q01.2](#initial-state-and-observation) delivery and [scheduler authority](#ui-scheduling-authority) across the first seal. Check Analyzer timing at integration. Map [Q01.1](#frame-failures-and-containment) to the existing owner restrictions. Reconcile [Q01.3 normalization](#direct-frame-offer) and verify the result size. Verify Q01.4 preserves the first cause, the exact owner error and one safe disposition for combined faults. Review how service carries UI permission and how owners report clock or required device timing failures. | SPEC-001/009/010/013/014/015 owners check initial state, active-only execution, first routing, false acceptance and both error orders. RFC-005 checks F-01–06 without diagnostics. |
+| Q01 | Verify [Q01.2](#initial-state-and-observation) delivery and [scheduler authority](#ui-scheduling-authority) across the first seal. Check Analyzer timing at integration. Map [Q01.1](#frame-failures-and-containment) to the existing owner restrictions. Reconcile [Q01.3 normalization](#direct-frame-offer) and verify the result size. Verify Q01.4 preserves the first cause, the exact owner error and one safe disposition for combined faults. Verify shutdown preempts the frame wait. Review reporting of clock or required device timing failures. | SPEC-001/009/010/013/014/015 owners check initial state, active-only execution, first routing, false acceptance and both error orders. RFC-005 checks F-01–06 without diagnostics. |
 | Q02 | Confirm [service delivery](#opportunity-and-device-progress), [controlled startup](#startup-authority-and-service) and [cleanup-only access](#failed-start-cleanup-ownership-and-failure-delivery). Decide cancellation before active and nested entry outcomes. | SPEC-015 and ADR-038/039 review authority and lifetime. Qualify actual adapters under Q06, including queued callbacks and blocked executors. |
-| Q03 | Specify the minimal work and outcome contracts for the selected [Frontend subsystem](#frontend-subsystem). Keep domain roles outside the reusable interface. Define Swift representations for the selected [Platform Execution Binding](#opportunity-and-device-progress) and verify [plan delivery](#service-plan-checks) independently of Input. Specify how [Assembly Validation](#assembly-validation) results stay bound to the checked inputs. Review scoped access, UI workload, modeled eligibility, input and assets. | RFC-002/003 review exports and constructor edges. Demonstrate that equal reports cannot redirect work and stale contacts cannot activate a new binding. |
+| Q03 | Specify the minimal work and outcome contracts for the selected [Frontend subsystem](#frontend-subsystem). Keep domain roles outside the reusable interface. Define Swift representations for the selected [Platform Execution Binding](#opportunity-and-device-progress) and verify [progress and exclusive access](#inter-frame-progress-checks) with and without Input. Specify how [Assembly Validation](#assembly-validation) results stay bound to the checked inputs. Review scoped access, UI workload, modeled eligibility, input and assets. | RFC-002/003 review exports and constructor edges. Demonstrate that equal reports cannot redirect work and stale contacts cannot activate a new binding. |
 | Q04 | Review [public screen declarations](#public-screen-contract) against the selected [endpoint handoff](#independent-endpoint-validation), safe optional probe exclusion and [ordered alternatives](rfc-006-capability-system-architecture.md#q04-composing-requirements). | Reconcile [mixed failure precedence](rfc-006-capability-system-architecture.md#q04-mixed-failure-precedence) with SPEC-004. Verify one resolution, reject a changed projection or device and isolate an over-budget redraw. |
 
 Q05 keeps release assignments downstream. Q06 can reopen feasibility.
@@ -2713,7 +2750,7 @@ All entries below are **candidate ADRs**, without assigned IDs or acceptance.
 | Candidate | Alternatives / consequence | Affected contract owners after human acceptance |
 | --- | --- | --- |
 | Composition and public extension | Client-owned application composition. Shared typed UI assembly with independent Frontend and Backend subsystems and scoped bindings versus a minimal wrapper or fixed pipeline. Preserves product authority and requires graph and public access review | SPEC-002 dependency/public topology; SPEC-015 construction/validation; SPEC-005 asset binding/public access; SPEC-009/011 pointer provenance and ADR-033 test eligibility, SPEC-014 external adapter access, ADR-038 graph and the I4-06 contract review |
-| Session execution and retirement | Controlled bring-up, externally scheduled UI steps including the first, direct one-shot offer and Host-driven shutdown through service. Startup API open. Synchronous retirement covers failed start. A two-phase alternative needs separate review. No finite stall guarantee | SPEC-009 opportunities/admission/handoff, SPEC-015 lifecycle, SPEC-014 post-transfer result and payload lifetime, SPEC-003 failures, SPEC-010/011/013 registration/action/runtime retirement |
+| Session execution and retirement | Controlled bring-up, one notification for UI or shutdown, externally scheduled UI steps including the first, participant and platform progress between frames, direct one-shot offer and Host-driven shutdown through service. Startup API open. Synchronous retirement covers failed start. A two-phase alternative needs separate review. No finite stall guarantee | SPEC-009 opportunities/admission/handoff, SPEC-015 lifecycle, SPEC-014 post-transfer result and payload lifetime, SPEC-003 failures, SPEC-010/011/013 registration/action/runtime retirement |
 | Effective capability publication | Independent endpoint constraints, one resolver and a bounded façade versus a restricted expected value. Check each fallback against validated limits | SPEC-004 resolver vocabulary/results; SPEC-015 probe/publication and access; SPEC-002 portable imports |
 | Static integration and reservation evidence | One Static runtime serves three targets. Presets arrange mandatory reserves before activation through owner-specific bindings. Retain build provenance and bounded execution facts without mandatory runtime metadata. Keep support claims separate from technical compatibility. | ADR-006/026 profile obligations and SPEC-001/002 target matrix, SPEC-015 assembly report and resource provenance; SPEC-013 storage audit; SPEC-014 payload capacity/lifetime; no new numerical consumer ceilings |
 

@@ -18,13 +18,28 @@ is [RFC-013 Open Questions](../../rfcs/rfc-013-external-application-and-backend-
 
 ## Current handoff
 
+**28 December 2026 · [Q01–03 scheduler notification, option B](../../rfcs/rfc-013-external-application-and-backend-integration.md#scheduler-notification).**
+C06–07 / C11, REQ-17–18 / 23–24. One notification carries `.ui` or
+`.shutdown`. Both lead to `service()`. Shutdown interrupts a frame wait
+even with a pending UI wake. Recheck session state on every call. Keep the
+SPEC-009 wake binding unchanged. Verify [both delivery orders](q03/platform-execution.md#3-почему-одного-ondirty-недостаточно)
+and retirement without a frame.
+
+**28 December 2026 · [Q03 working direction for progress between frames](q03/platform-execution.md).**
+C06–08 / C10–11 / C13, REQ-17–19 / 21 / 23–24. Backend and Input arrange
+progress with the platform. Host Core coordinates effects on the session.
+This revises the 23 December plan owner. A preset or runner can aggregate
+deadlines. Keep wake delivery and urgent stop independent of UI scheduling.
+Check [exclusive adapter access on Static](../../rfcs/rfc-013-external-application-and-backend-integration.md#inter-frame-progress-checks).
+The exact Swift representation remains open.
+
 **28 December 2026 · [Q01 scheduling authority revised](checkpoint-6/lifecycle.md#q01--первое-окно-обслуживания).**
-C06–07 / REQ-17–18. This supersedes option B for Host Core. The product
+C06–07 / REQ-17–18. This supersedes the earlier timing window for Host Core. The product
 scheduler controls frame pacing and UI grants. The client owns source
 rates and application buffering. Host preserves admitted work across
 device service and coalesced wakes. Check Analyzer timing separately
 under SPEC-001/015. The [binding review](q03/platform-execution.md)
-leaves the form of UI permission open.
+records the subsequent notification decision.
 
 **28 December 2026 · [Q01.4 revised](checkpoint-6/lifecycle.md#q014--совмещённые-ошибки).**
 R6-03 / C09, C12 / REQ-16, REQ-21–22. Report the first detected failure

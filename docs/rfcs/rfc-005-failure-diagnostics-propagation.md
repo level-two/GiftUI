@@ -112,7 +112,11 @@ at `26bf6c34` left the response before the first publication open.
 [The ordinary frame rule](rfc-013-external-application-and-backend-integration.md#frame-failures-and-containment)
 now applies after activation. Subsystems perform mandatory containment.
 Host continues permitted work on a noncritical failure and initiates
-retirement on loss of session operability. Preserve mandatory containment,
+retirement on loss of session operability. Host closes ordinary admission
+and retains the cause before [signaling `.shutdown`](rfc-013-external-application-and-backend-integration.md#scheduler-notification),
+even behind pending UI work. The scheduler needs only the work reason.
+The service outcome preserves the failure and confirms completed retirement
+only after last access. Preserve mandatory containment,
 including SPEC-010 restrictions when no prior root exists. SPEC-015
 routing still needs owner review. Frame order adds no policy call.
 

@@ -136,12 +136,16 @@ names/signatures and product selection follow Specification review; neither a
 stable foreign binary ABI nor one package per board/profile combination is
 selected.
 
-**Q01 · 28 December 2026.** Under [RFC-013](rfc-013-external-application-and-backend-integration.md#ui-scheduling-authority)
-the product or its runner schedules ordinary UI work and enforces any frame
-rate cap. A preset may supply that scheduler. Host Core reports pending
-demand and coordinates permitted work, including device progress and stop
-without a UI grant. The application owns measurement rates and buffering
-before UI admission. Current SPEC-015 target obligations remain in force.
+**Q01 and Q03 · 28 December 2026.** Under [RFC-013](rfc-013-external-application-and-backend-integration.md#opportunity-and-device-progress)
+the product or runner schedules UI work and enforces any frame rate cap.
+The client owns measurement rates and buffering before admission. In the
+working composition Backend and Input arrange progress with the platform.
+A preset can supply a runner that combines deadlines. Host Core coordinates
+session effects. One [Host notification](rfc-013-external-application-and-backend-integration.md#scheduler-notification)
+distinguishes `.ui` from `.shutdown`. Both use `service()`. Keep the single
+Runtime requester and its reason set intact. Check scoped access,
+registration and retirement for the actual bindings under ADR-038. Current
+SPEC-015 target obligations remain in force.
 
 For each proposed construction edge, record its supplier, consumer, supplied
 backing/configuration origin and lifetime against ADR-038. Existing lower
