@@ -6,14 +6,17 @@ status: captured
 authors:
   - Yauheni Lychkouski
 created: 2026-08-17
-updated: 2026-08-26
+updated: 2026-12-28
 source:
   - RFC-002
   - RFC-004
+  - RFC-005
+  - RFC-013
   - ADR-010
   - SPEC-009
 related_future_work:
   - FW-011
+  - FW-013
   - FW-014
 related_explorations: []
 related_spikes: []
@@ -39,6 +42,24 @@ for the recovery lifetime. Future design must determine whether recovery uses
 only backend-derived presentation data or whether a separately justified
 replayable normalized-operation representation is needed. GiftUI Core should
 not provide generic retry loops, timers, allocation, or exception machinery.
+
+### Stack-specific recovery after partial output
+
+The [Q01.3 decision](../reviews/rfc-013/checkpoint-6/lifecycle.md#q013--необратимая-передача)
+on 27 December 2026 defers the recovery strategy itself. Start with one
+affected backend, transport and display. For example, after four accepted
+tiles and a fault on the fifth, determine which image data remain valid,
+which writes can still complete and how the stack can establish a known
+visible revision before restoring dependent input. A completed DMA read
+alone gives no such evidence.
+
+The [28 December Q01.3 direction](../rfcs/rfc-013-external-application-and-backend-integration.md#direct-frame-offer)
+provides the transfer fact in the synchronous offer result. Evaluate it
+alongside device health, last access and input eligibility. Measure
+additional storage and time to a usable screen on that stack. No recovery
+hook or retained frame is required now.
+[FW-013](fw-013-fine-grained-failure-containment-recovery.md) covers
+broader changes to failure handling.
 
 ## Why Deferred
 
@@ -72,6 +93,8 @@ first-party backends.
 
 ## Revisit Triggers
 
+- A reproducible partial update on a named stack leaves the screen or
+  dependent input unusable beyond a product's required availability window.
 - A supported MVP or post-MVP backend records recoverable post-handoff device
   or transport failures for which bounded abandonment, reset, or full redraw
   does not meet an accepted product requirement.
@@ -91,6 +114,8 @@ item.
 
 ## References
 
+- [RFC-013 Q01.3](../rfcs/rfc-013-external-application-and-backend-integration.md#direct-frame-offer)
+- [RFC-005 failure outcomes](../rfcs/rfc-005-failure-diagnostics-propagation.md#bounded-public-execution-and-failure-outcomes)
 - [RFC-002: GiftUI MVP Layered Architecture](../rfcs/rfc-002-giftui-mvp-layered-architecture.md)
 - [RFC-004: Run Cycle and Frame Transaction Architecture](../rfcs/rfc-004-run-cycle-and-frame-transaction.md)
 - [SPEC-009: Execution Cycle and Frame Handoff Contract](../specs/spec-009-execution-cycle-and-frame-handoff.md)

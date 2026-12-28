@@ -6,7 +6,7 @@ status: draft
 authors:
   - Yauheni Lychkouski
 created: 2026-08-15
-updated: 2026-12-27
+updated: 2026-12-28
 proposal:
   - PROPOSAL-007
   - PROPOSAL-003
@@ -34,8 +34,10 @@ related_specs:
   - SPEC-015
 related_future_work:
   - FW-009
+  - FW-010
   - FW-012
   - FW-013
+  - FW-065
 related_explorations: []
 related_spikes: []
 supersedes: []
@@ -97,12 +99,58 @@ is the proposed Host projection review input, not a replacement error catalogue.
 Review activation versus active cycle, actual mutation, semantic publication,
 accepted handoff and permitted recovery separately. Current SPEC-015 treats
 first-root failure as failed activation with cleanup and a fresh Host.
-Under RFC-013 a failed first derivation after successful startup is a
-runtime failure. The permitted response without a prior root remains
-open under Q01. With a prior complete root, owner-permitted containment may
-discard a candidate and retain publication.
+
+**Q01 · 28 December 2026.** Under [external UI scheduling](rfc-013-external-application-and-backend-integration.md#ui-scheduling-authority),
+missing a product frame target alone creates no Host failure. Application
+buffer overflow belongs to the client before admission. Preserve explicit
+GiftUI admission refusals, required device timing failures, mandatory paced
+recovery and operational health checks. Current SPEC-001/015 conformance
+still requires the target integration to meet its service bounds.
+
+**Q01.1 maintainer direction · 27 December 2026.** The preceding draft
+at `26bf6c34` left the response before the first publication open.
+[The ordinary frame rule](rfc-013-external-application-and-backend-integration.md#frame-failures-and-containment)
+now applies after activation. Subsystems perform mandatory containment.
+Host continues permitted work on a noncritical failure and initiates
+retirement on loss of session operability. Preserve mandatory containment,
+including SPEC-010 restrictions when no prior root exists. SPEC-015
+routing still needs owner review. Frame order adds no policy call.
+
 Applied mutation is not rolled back. After backend acceptance, never convert a
 fault to late refusal or replay application effects/one-shot production.
+
+**Q01.3 maintainer direction · 28 December 2026.** The
+[direct offer decision](rfc-013-external-application-and-backend-integration.md#direct-frame-offer)
+settles how Execution distinguishes two incomplete producer outcomes
+previously indistinguishable from disposition alone. The Backend reports
+irreversible transfer in the same synchronous offer result. Without transfer,
+an incomplete body paired with acceptance is a contract violation. After
+transfer, preserve acceptance, commit once and retain the exact producer
+error with runtime-scoped `.safetyNotProven` and quiescence. A completed
+zero-damage frame can be accepted without a payload. Transfer evidence
+is independent of the reported cause and diagnostic delivery. Review
+SPEC-009/013/014 normalization and SPEC-015 routing before adoption.
+
+Q01.3 defers stack-specific repair. The references to integration-local
+recovery below describe where such a policy would belong. They impose no
+new requirement to repair the display or resume a failed transport.
+
+**Q01.4 maintainer revision · 28 December 2026.** The
+[frame offer boundary](rfc-013-external-application-and-backend-integration.md#failure-case-disposition-for-public-review)
+preserves the first detected failure through finalization with its
+original cause, origin and phase. A later failure may change the safe
+disposition without replacing that cause. The earlier collection for
+debugging added storage and configuration without a demonstrated caller
+need. This revision removes the collection, its default and capacity checks.
+
+Preserve each owner's required evidence, including the exact producer
+error after transfer under SPEC-014. Complete all mandatory effects before
+any permitted residual policy call. The public result communicates the
+actual handoff and remaining safe actions even if diagnostic delivery fails.
+Additional failures may be projected diagnostically. This change is scoped
+to one frame offer. The separate client and UI failures described in
+[client failure ownership](#client-failure-ownership--2026-12-23) retain
+their respective owners.
 
 F-01/02 require owner-specific classification/normalization; F-03 keeps mandatory
 mechanics separate from product choice; F-04 keeps ordinary business recovery
@@ -729,6 +777,14 @@ tool, persisted record, or device protocol requires a failure identifier to be
 interpreted across builds. Revisit the item when an accepted post-MVP need
 introduces such a consumer; the future design must then pass the normal
 Proposal, RFC, ADR, and Specification gates as applicable.
+
+[FW-010](../future-work/fw-010-backend-transport-submission-retry.md)
+tracks post-handoff recovery for a specific display and transport.
+Health reporting, input gating and safe release remain mandatory.
+
+[FW-065](../future-work/fw-065-secondary-frame-failures.md) preserves the
+earlier multi-cause reporting option. Revisit when a missing secondary
+cause demonstrably impedes diagnosis or a permitted client decision.
 
 [FW-013](../future-work/fw-013-fine-grained-failure-containment-recovery.md)
 preserves possible relaxation of the conservative MVP safety rule, finer

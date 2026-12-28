@@ -18,6 +18,50 @@ is [RFC-013 Open Questions](../../rfcs/rfc-013-external-application-and-backend-
 
 ## Current handoff
 
+**28 December 2026 · [Q01 scheduling authority revised](checkpoint-6/lifecycle.md#q01--первое-окно-обслуживания).**
+C06–07 / REQ-17–18. This supersedes option B for Host Core. The product
+scheduler controls frame pacing and UI grants. The client owns source
+rates and application buffering. Host preserves admitted work across
+device service and coalesced wakes. Check Analyzer timing separately
+under SPEC-001/015. The [binding review](q03/platform-execution.md)
+leaves the form of UI permission open.
+
+**28 December 2026 · [Q01.4 revised](checkpoint-6/lifecycle.md#q014--совмещённые-ошибки).**
+R6-03 / C09, C12 / REQ-16, REQ-21–22. Report the first detected failure
+per offer and the final safe disposition after all mandatory effects.
+Verify retention of the exact producer error by its owner with diagnostics
+disabled. [FW-065](../../future-work/fw-065-secondary-frame-failures.md)
+preserves the earlier proposal for reporting multiple causes.
+
+**28 December 2026 · [Q01.3 transfer evidence](checkpoint-6/lifecycle.md#q013--необратимая-передача).**
+R6-02 / C09 / REQ-20–22. The Backend reports irreversible transfer in the
+[synchronous offer result](../../rfcs/rfc-013-external-application-and-backend-integration.md#direct-frame-offer).
+Execution uses the same call for correlation, normalization and finalization.
+Reconcile SPEC-009/013/014 and check false acceptance, zero damage, consecutive
+offers and the two-byte result ceiling. [RFC-005](../../rfcs/rfc-005-failure-diagnostics-propagation.md#bounded-public-execution-and-failure-outcomes)
+preserves the independent producer failure. The draft decisions confer no contract approval.
+
+**27 December 2026 · [Q01.4 combined faults](checkpoint-6/lifecycle.md#q014--совмещённые-ошибки).**
+The maintainer initially chose an ordered collection for debugging.
+The 28 December revision supersedes that decision and removes the capacity setting.
+
+**27 December 2026 · [Q01.3 irreversible handoff](checkpoint-6/lifecycle.md#q013--необратимая-передача).**
+Keep transfer evidence, failure containment and payload lifetime distinct.
+[FW-010](../../future-work/fw-010-backend-transport-submission-retry.md)
+defers recovery for the affected stack. The 28 December entry above resolves the evidence channel.
+Combined failure routing remains under review.
+
+**27 December 2026 · [Q01.2 model before publication](checkpoint-6/lifecycle.md#q012--модель-до-первой-публикации).**
+The client owns its application model and subscriptions across UI sessions.
+Frontend commits UI observation at semantic publication. Verify initial
+delivery across the first seal, candidate discard and early shutdown.
+
+**27 December 2026 · [Q01.1 frame failures](checkpoint-6/lifecycle.md#q011--ошибки-кадра).**
+All frames use the same rule after activation. Subsystems perform mandatory
+containment. Host retires a session that can no longer operate safely.
+[FW-013](../../future-work/fw-013-fine-grained-failure-containment-recovery.md#host-recovery-options)
+records when to revisit more complex handling. Owner failure mappings still need review.
+
 **27 December 2026 · Q07 client responsibilities.** The maintainer
 [approved option C](../../iterations/iteration-003-review/proposal-007-acceptance.md#ei-003-amendment--2026-12-27)
 for EI-003 and I4-AC-003, revision 16. Verify [preset setup and display

@@ -21,6 +21,12 @@ features:
   # Prior approved baseline 87490c93 retained in each RFC; accepted ADRs/Specs unchanged.
   # November answers and companion amendments: docs/reviews/rfc-013/answers-and-companion-amendments.md.
   external-application-integration:
+    # 2026-12-28 RFC-013 Q01 external UI scheduling supersedes option B for Host Core (C06/C07): docs/reviews/rfc-013/checkpoint-6/lifecycle.md#q01--первое-окно-обслуживания
+    # 2026-12-28 RFC-013 / RFC-005 Q01.3 synchronous offer result (R6-02, C09): docs/reviews/rfc-013/checkpoint-6/lifecycle.md#q013--необратимая-передача
+    # 2026-12-28 RFC-013 / RFC-005 Q01.4 first detected failure (R6-03, C09/C12), FW-065: docs/reviews/rfc-013/checkpoint-6/lifecycle.md#q014--совмещённые-ошибки
+    # 2026-12-27 RFC-013 Q01.3 irreversible handoff and deferred stack recovery (FW-010): docs/reviews/rfc-013/checkpoint-6/lifecycle.md
+    # 2026-12-27 RFC-013 Q01.2 client model and initial delivery: docs/reviews/rfc-013/checkpoint-6/lifecycle.md
+    # 2026-12-27 RFC-013 / RFC-005 Q01.1 ordinary frame failures and containment. FW-013: docs/reviews/rfc-013/checkpoint-6/lifecycle.md
     # 2026-12-27 EI-003 / I4 r16 / RFC-013 Q07: docs/iterations/iteration-003-review/proposal-007-acceptance.md#ei-003-amendment--2026-12-27
     # 2026-12-27 RFC-013 Q06.4 applies Q05 evidence review outside Host: docs/reviews/rfc-013/q06/README.md
     # 2026-12-27 RFC-013 Q06.3 applies the same startup rules to all uses: docs/reviews/rfc-013/q06/README.md

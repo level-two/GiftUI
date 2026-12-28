@@ -39,6 +39,8 @@ FW-034 is reserved in the [preparation archive](../iterations/iteration-003-revi
 
 - [FW-064 · External Allocation Guarantees](fw-064-external-allocation-guarantees.md) asks when a product needs allocation contracts and checks beyond GiftUI.
 
+- [FW-065 · Secondary Frame Failures](fw-065-secondary-frame-failures.md) records when a client might need additional causes from one frame offer.
+
 ## Platform-specific graphics and UI
 
 These are independent questions. The current Host accepts contributions for

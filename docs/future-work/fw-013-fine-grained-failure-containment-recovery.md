@@ -9,8 +9,10 @@ created: 2026-08-19
 updated: 2026-12-27
 source:
   - RFC-005
+  - RFC-013
   - ADR-014
-related_future_work: []
+related_future_work:
+  - FW-010
 related_explorations: []
 related_spikes: []
 promoted_to: []
@@ -35,6 +37,23 @@ invariant-violation subclasses, before-effect rejection or deferral for more
 reentrancy cases, condition-specific continuation, or another bounded recovery
 mechanism. Such refinement must preserve RFC-004 publication and handoff
 boundaries and must never reinterpret an unknown condition less safely.
+
+### Host recovery options
+
+On 27 December 2026 the maintainer chose ordinary frame handling and
+mandatory containment for [RFC-013 Q01.1](../rfcs/rfc-013-external-application-and-backend-integration.md#frame-failures-and-containment).
+Recovery design remains deferred. Investigate partial display updates
+first for the affected stack under [FW-010](fw-010-backend-transport-submission-retry.md).
+Revisit the following options independently.
+
+| Question | Existing enablers | What would justify investigation |
+| --- | --- | --- |
+| Does a failure before the first publication need different handling? | Frontend knows which publication survived. Tests can observe activation, publication, handoff and input eligibility separately. | A supported application cannot reach a usable screen under the ordinary rule and a safe initial recovery action would change that outcome. Compare the same fault after publication. |
+| Would richer recovery decisions help across subsystems? | Owners already retain exact failure causes, mandatory effects, scope and progress. Service scheduling and controlled completion can exercise delayed work. | A named fault cannot be resolved locally, or measurements show that repeated work or full restarts cost significant latency, energy or memory. Compare the smallest owner-local optimization with a bounded coordinated alternative. |
+
+Keep the current Host free of speculative recovery states and callbacks.
+Any candidate must preserve at-most-once effects, last access, Static bounds
+and mandatory shutdown. Review the affected owner contracts before adoption.
 
 ## Why Deferred
 
@@ -67,6 +86,7 @@ publication if introduced without concrete evidence.
 
 ## Revisit Triggers
 
+- A [Host recovery case](#host-recovery-options) meets its stated condition.
 - An accepted product or target requirement cannot meet its availability goal
   because the conservative MVP rule quiesces a component or runtime that could
   be proven safe to continue.
@@ -89,6 +109,7 @@ Specification gates.
 
 ## References
 
+- [Q01.1 review](../reviews/rfc-013/checkpoint-6/lifecycle.md#q011--ошибки-кадра)
 - [RFC-005: Failure and Diagnostics Propagation Architecture](../rfcs/rfc-005-failure-diagnostics-propagation.md)
 - [RFC-004: Run Cycle and Frame Transaction Architecture](../rfcs/rfc-004-run-cycle-and-frame-transaction.md)
 - [GiftUI MVP Scope](../iterations/iteration-001-mvp.md)
