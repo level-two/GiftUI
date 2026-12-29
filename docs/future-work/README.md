@@ -41,6 +41,10 @@ FW-034 is reserved in the [preparation archive](../iterations/iteration-003-revi
 
 - [FW-065 · Secondary Frame Failures](fw-065-secondary-frame-failures.md) records when a client might need additional causes from one frame offer.
 
+- [FW-066 · Asynchronous Host Startup](fw-066-asynchronous-host-startup.md) records when a product might need a separate start request or resumable activation.
+
+- [FW-067 · Cooperative Startup Cancellation](fw-067-cooperative-startup-cancellation.md) tracks when stop intent during activation could justify skipping later steps.
+
 ## Platform-specific graphics and UI
 
 These are independent questions. The current Host accepts contributions for

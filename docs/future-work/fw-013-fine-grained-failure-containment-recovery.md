@@ -6,7 +6,7 @@ status: captured
 authors:
   - Yauheni Lychkouski
 created: 2026-08-19
-updated: 2026-12-27
+updated: 2026-12-29
 source:
   - RFC-005
   - RFC-013
@@ -37,6 +37,12 @@ invariant-violation subclasses, before-effect rejection or deferral for more
 reentrancy cases, condition-specific continuation, or another bounded recovery
 mechanism. Such refinement must preserve RFC-004 publication and handoff
 boundaries and must never reinterpret an unknown condition less safely.
+
+**Scope clarification · 29 December 2026.** The draft
+[RFC-013 Q02 decision](../rfcs/rfc-013-external-application-and-backend-integration.md#public-lifecycle-entry)
+covers a public call rejected before it reaches an owner. Relaxing the
+response to an internal reentrancy violation remains deferred here.
+Existing owner containment rules continue to apply.
 
 ### Host recovery options
 

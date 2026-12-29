@@ -18,6 +18,44 @@ is [RFC-013 Open Questions](../../rfcs/rfc-013-external-application-and-backend-
 
 ## Current handoff
 
+**29 December 2026 · [Q01/Q03 timing ownership](q03/platform-execution.md#часы-и-временные-требования).**
+C02 / C06–08 / C10 / C12–13, REQ-17–19 / 22 / 24. [Clock dependencies](../../rfcs/rfc-013-external-application-and-backend-integration.md#clock-dependencies)
+belong to consumers. Verify event-only service, substitution of a timed
+adapter and existing failure dispositions. The [Analyzer dependency review](q03/client-composition.md#проверка-независимости-от-analyzer)
+identifies current migration constraints for Q03 and Q04. I4-AC-012
+continues to qualify the Analyzer integration.
+
+**29 December 2026 · [Q02 shutdown delivery, option A](checkpoint-6/lifecycle.md#доставка-управления-при-остановке).**
+C06–07 / C11–12, REQ-17–18 / 22–24. The platform delivers service.
+[Host retains shutdown](../../rfcs/rfc-013-external-application-and-backend-integration.md#shutdown-delivery)
+without requiring a notification result or monitoring the external loop.
+Verify safe retention during a delivery outage separately from actual
+delivery during idle, saturation and product exit. Q02 direction is
+settled for the draft. Owner review and integration evidence remain due.
+
+**29 December 2026 · [Q02 public lifecycle entry](checkpoint-6/lifecycle.md#повторный-вход).**
+C05 / C07 / C11–12, REQ-16–18 / 22–24. Reject invalid public calls
+before owner entry with an explicit result and optional warning. Preserve
+valid stop signals during active service and all internal containment
+rules. Check the [entry cases](../../rfcs/rfc-013-external-application-and-backend-integration.md#public-lifecycle-entry)
+with diagnostics disabled and saturated.
+
+**29 December 2026 · [Q02 stop during startup, option A](checkpoint-6/lifecycle.md#остановка-во-время-запуска).**
+C05 / C11–12, REQ-16 / 22–25. The product retains stop intent while
+`start()` runs. On success it can request ordinary shutdown before the
+first UI grant. On failure verify the original cause and cleanup before
+return. [FW-067](../../future-work/fw-067-cooperative-startup-cancellation.md)
+captures cooperative cancellation.
+
+**29 December 2026 · [Q02 synchronous startup](checkpoint-6/lifecycle.md#запуск-под-контролем-продукта).**
+C02 / C05–07 / C11, REQ-13–14 / 16–17 / 24. The product or runner calls
+[`start()`](../../rfcs/rfc-013-external-application-and-backend-integration.md#startup-authority-and-service)
+explicitly. Compare direct and runner calls with an early poll, an early
+UI signal and a failing registration. Check one activation, zero frames
+during startup and cleanup before failure returns.
+[FW-066](../../future-work/fw-066-asynchronous-host-startup.md)
+captures the conditions for revisiting asynchronous startup.
+
 **28 December 2026 · [Q01–03 scheduler notification, option B](../../rfcs/rfc-013-external-application-and-backend-integration.md#scheduler-notification).**
 C06–07 / C11, REQ-17–18 / 23–24. One notification carries `.ui` or
 `.shutdown`. Both lead to `service()`. Shutdown interrupts a frame wait
@@ -210,7 +248,7 @@ records the maintainer's answers on the ordinary first frame and terminal
 shutdown through service. It supersedes the earlier guidance on R6-01 and
 R6-04. The [startup proposal](../../rfcs/rfc-013-external-application-and-backend-integration.md#startup-authority-and-service)
 compares an explicit start with an authorized first service turn and a
-separate start request. The public interface remains open. The
+separate start request. The 29 December decision above settles this choice. The
 [RFC delta](checkpoint-6/cp6-to-lifecycle.patch) preserves the CP6 boundary.
 
 ### CP6 review

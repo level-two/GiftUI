@@ -21,6 +21,17 @@ features:
   # Prior approved baseline 87490c93 retained in each RFC; accepted ADRs/Specs unchanged.
   # November answers and companion amendments: docs/reviews/rfc-013/answers-and-companion-amendments.md.
   external-application-integration:
+    # 2026-12-29 RFC-013 / RFC-002 / RFC-005 Q01/Q03 consumer timing (C02/C06–08/C10/C12–13).
+    # docs/rfcs/rfc-013-external-application-and-backend-integration.md#clock-dependencies
+    # Q03/Q04 Analyzer dependency evidence in docs/reviews/rfc-013/q03/client-composition.md#проверка-независимости-от-analyzer
+    # 2026-12-29 RFC-013 / RFC-002 / RFC-005 Q02 delivery option A (C06/C07/C11/C12).
+    # docs/rfcs/rfc-013-external-application-and-backend-integration.md#shutdown-delivery
+    # 2026-12-29 RFC-013 / RFC-002 / RFC-005 Q02 public entry and stop signals (C05/C07/C11/C12), FW-013 boundary.
+    # docs/rfcs/rfc-013-external-application-and-backend-integration.md#public-lifecycle-entry
+    # 2026-12-29 RFC-013 / RFC-002 / RFC-005 Q02 option A during start() (C05/C11/C12), FW-067.
+    # docs/rfcs/rfc-013-external-application-and-backend-integration.md#stop-intent-during-startup
+    # 2026-12-29 RFC-013 / RFC-002 / RFC-005 Q02 synchronous start() (C02/C05–07/C11), FW-066.
+    # docs/reviews/rfc-013/checkpoint-6/lifecycle.md#запуск-под-контролем-продукта
     # 2026-12-28 RFC-013 / RFC-002 / RFC-005 Q01–03 scheduler notification B (C06/C07/C11).
     # One notification (.ui or .shutdown), one service() entry. See docs/rfcs/rfc-013-external-application-and-backend-integration.md#scheduler-notification.
     # 2026-12-28 RFC-013 / RFC-002 Q03 working direction revises the 23 December plan owner (C06–08/C10–11/C13).
@@ -56,7 +67,7 @@ features:
     # 2026-12-23 RFC-013 Q03 selects owner-specific resource contracts with shared rules. See docs/reviews/rfc-013/q03/resource-provision.md.
     # 2026-12-23 Client composition outside GiftUI. RFC-013 with RFC-002/005/006/007/016. See docs/reviews/rfc-013/q03/client-composition.md.
     # 2026-12-22 Maintainer selected an independent Frontend subsystem in draft RFC-013. See docs/reviews/rfc-013/checkpoint-6/frontend.md. FW-047 preserves independent lifetimes.
-    # 2026-12-22 Q01/Q02 follow-up and startup alternatives: docs/reviews/rfc-013/checkpoint-6/lifecycle.md. Startup API open.
+    # 2026-12-22 Q01/Q02 follow-up and startup alternatives: docs/reviews/rfc-013/checkpoint-6/lifecycle.md. Startup choice settled 2026-12-29.
     # 2026-12-21 CP6 independent review: docs/reviews/rfc-013/checkpoint-6/README.md. RFC-013 remains draft.
     # 2026-12-21 RFC-013 draft synthesis and owner review map: docs/reviews/rfc-013/checkpoint-5/README.md
     # R01–10 / REQ-01–32 / C01–14 / T01–24: docs/reviews/rfc-013/checkpoint-5/traceability.yaml

@@ -6,7 +6,7 @@ status: draft
 authors:
   - Yauheni Lychkouski
 created: 2026-08-14
-updated: 2026-12-28
+updated: 2026-12-29
 proposal:
   - PROPOSAL-007
   - PROPOSAL-003
@@ -135,6 +135,35 @@ preserves the current SPEC-015 input requirement. Concrete public
 names/signatures and product selection follow Specification review; neither a
 stable foreign binary ABI nor one package per board/profile combination is
 selected.
+
+**Q02 · 29 December 2026.** The product or its runner invokes
+[synchronous `start()`](rfc-013-external-application-and-backend-integration.md#startup-authority-and-service)
+on the authorized context. Assembly and scheduler registration can precede
+that call without activating the Host. A runner preserves any early work
+signal until it can schedule service. Under [Q02 option A](rfc-013-external-application-and-backend-integration.md#stop-intent-during-startup)
+the product or runner retains stop intent outside Host until the call
+returns. On success it can request stop before granting any UI step.
+The same boundary applies to a preset and an explicit assembly.
+
+**Q02 public entry · 29 December 2026.** Under the
+[Host entry decision](rfc-013-external-application-and-backend-integration.md#public-lifecycle-entry),
+prefer bindings that prevent overlapping mutable access. Where a call
+can reach the boundary safely, reject invalid nested entry before invoking
+an owner. An active callback can signal stop without calling service or
+teardown recursively. Check the actual signal path and its lifetime on
+Static before selecting a Swift representation.
+
+**Q02 delivery · 29 December 2026.** [Platform integration](rfc-013-external-application-and-backend-integration.md#shutdown-delivery)
+owns delivery of the serialized service turn. The common notification
+requires no acknowledgement. Verify that a sleeping owner can receive
+shutdown and that the execution path stays available through retirement.
+Host does not supervise the product loop.
+
+**Q01 and Q03 · 29 December 2026.** [Clock dependencies](rfc-013-external-application-and-backend-integration.md#clock-dependencies)
+belong to the selected consumers. Platform Execution supplies wake delivery
+and serialized access even in an event-only configuration. Host Core needs
+no session clock. Integration checks time scales only where participants
+exchange values for comparison.
 
 **Q01 and Q03 · 28 December 2026.** Under [RFC-013](rfc-013-external-application-and-backend-integration.md#opportunity-and-device-progress)
 the product or runner schedules UI work and enforces any frame rate cap.

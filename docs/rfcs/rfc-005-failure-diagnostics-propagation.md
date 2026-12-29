@@ -6,7 +6,7 @@ status: draft
 authors:
   - Yauheni Lychkouski
 created: 2026-08-15
-updated: 2026-12-28
+updated: 2026-12-29
 proposal:
   - PROPOSAL-007
   - PROPOSAL-003
@@ -99,6 +99,39 @@ is the proposed Host projection review input, not a replacement error catalogue.
 Review activation versus active cycle, actual mutation, semantic publication,
 accepted handoff and permitted recovery separately. Current SPEC-015 treats
 first-root failure as failed activation with cleanup and a fresh Host.
+
+**Q02 · 29 December 2026.** In the [synchronous startup decision](rfc-013-external-application-and-backend-integration.md#startup-authority-and-service),
+`start()` returns the original activation failure after
+[retiring partial effects](rfc-013-external-application-and-backend-integration.md#failed-start-cleanup-ownership-and-failure-delivery),
+including registrations made by a failing call. Cleanup does not depend on
+a later `service()`. Once active, first-frame failures follow Q01.1.
+Under [Q02 option A](rfc-013-external-application-and-backend-integration.md#stop-intent-during-startup)
+product stop intent during activation creates no cancellation outcome.
+A failing registration retains its original cause even if its callback
+also recorded stop intent for the product.
+
+**Q02 public entry · 29 December 2026.** The
+[RFC-013 admission boundary](rfc-013-external-application-and-backend-integration.md#public-lifecycle-entry)
+returns an explicit rejection when it can prevent an invalid public call
+before any nested operation starts. A diagnostic warning is optional
+under ADR-016. The rejection leaves the outer operation and session health
+unchanged. A valid stop signal during active service still takes effect.
+Preserve the exact SPEC-009 or SPEC-015 failure, scope and mandatory effects
+if an internal invariant has been violated. This distinction requires
+owner review under ADR-014/015 and SPEC-003/009/013/015.
+
+**Q02 delivery · 29 December 2026.** If the platform cannot deliver
+[shutdown service](rfc-013-external-application-and-backend-integration.md#shutdown-delivery),
+ordinary admission stays closed. Host retains shutdown and the original
+cause. A failed post or elapsed time cannot authorize release, substitute
+for last access or move teardown into a callback. The common notification
+requires no delivery result. Completion depends on a safe service turn.
+
+**Q01 and Q03 · 29 December 2026.** The [consumer of time](rfc-013-external-application-and-backend-integration.md#clock-dependencies)
+assesses a clock fault or missed deadline against its own contract. Apply
+ordinary containment and reporting to the resulting failure. Host closes
+ordinary admission on loss of session operability. A timeout alone cannot
+establish last access to borrowed storage.
 
 **Q01 · 28 December 2026.** Under [external UI scheduling](rfc-013-external-application-and-backend-integration.md#ui-scheduling-authority),
 missing a product frame target alone creates no Host failure. Application
@@ -792,8 +825,10 @@ cause demonstrably impedes diagnosis or a permitted client decision.
 
 [FW-013](../future-work/fw-013-fine-grained-failure-containment-recovery.md)
 preserves possible relaxation of the conservative MVP safety rule, finer
-affected scopes, recoverable invariant subclasses, before-effect reentrancy
-handling, and specialized recovery. These are outside MVP because the simple
+affected scopes, recoverable invariant subclasses, additional internal
+reentrancy cases and specialized recovery. The post-MVP Q02 decision above
+only covers safe rejection at the public Host boundary. The broader
+changes are outside MVP because the simple
 containment-plus-scope model handles the required faults safely and no current
 Signal Analyzer or target-validation requirement needs more availability.
 Revisit only when concrete evidence shows that the conservative rule prevents
