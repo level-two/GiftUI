@@ -6,7 +6,7 @@ status: captured
 authors:
   - Yauheni Lychkouski
 created: 2026-08-15
-updated: 2026-12-26
+updated: 2026-12-29
 source:
   - RFC-006
   - ADR-019
@@ -15,6 +15,7 @@ related_future_work: []
 related_explorations: []
 related_spikes:
   - SPIKE-002
+  - SPIKE-076
 promoted_to: []
 supersedes: []
 superseded_by: []
@@ -75,6 +76,37 @@ its cost or failure modes.
 - Repeated measurements show that RFC-006's bounded on-target resolver spends
   material startup time or storage on facts already fixed by static target
   composition.
+
+## Optional dependency analysis
+
+**29 December 2026 · [RFC-013 Q03](../rfcs/rfc-013-external-application-and-backend-integration.md#construction-dependencies).**
+If a generator or configuration editor must explain which consumers depend
+on a changed resource, derive that information from actual factory inputs
+where possible. Keep construction inputs distinct from activation wiring
+and individual calls. Preserve owner and backing origins in the integration
+evidence. These are the inputs a build tool could use without a second
+handwritten graph or a mandatory runtime format.
+
+Revisit when a concrete tool needs that analysis or repeated integration
+defects show that typed composition and direct checks miss a specific
+dependency. Compare the tool with a focused check on the failing assembly.
+An inferred edge cannot prove a live grant, exclusivity or last access.
+This proposal adds no generator or device-side topology check to I4.
+
+## Optional UI workload bounds
+
+**29 December 2026 · [RFC-013 Q04](../rfcs/rfc-013-external-application-and-backend-integration.md#public-screen-contract).**
+Component policies, explicit supplier bounds and the bounded inputs to
+Assembly Validation allow tools to derive some workload facts independently
+of Host Core. [SPIKE-076](../spikes/spike-076-static-requirement-discovery.md)
+shows why unknown wrappers and repeated uses need explicit treatment.
+
+Revisit if maintained integrations repeatedly drift from handwritten
+bounds or measurements show that preparing known facts on the device
+exceeds a target budget. Compare generated and explicit inputs for the
+same workloads, including opaque components, conditional uses and missing
+evidence. Measure Flash, RAM and preparation work. Preserve runtime
+topology ownership and validation. No generator is required for option C.
 
 ## Disposition
 

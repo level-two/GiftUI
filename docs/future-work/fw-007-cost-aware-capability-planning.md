@@ -6,10 +6,11 @@ status: captured
 authors:
   - Yauheni Lychkouski
 created: 2026-08-15
-updated: 2026-12-27
+updated: 2026-12-29
 source:
   - docs/VISION.md
   - RFC-006
+  - RFC-013
   - ADR-018
   - docs/implementation-designs/spec-015-p08-structured-operations.md
 related_future_work:
@@ -65,6 +66,28 @@ policy cannot express adequately.
   paths under real target budgets.
 - Repeated target-specific preference rules demonstrate a shared planning
   problem rather than intentional product policy.
+
+## Competing uses at assembly
+
+**29 December 2026 · [RFC-013 Q04](../rfcs/rfc-013-external-application-and-backend-integration.md#public-screen-contract).**
+Two components might each prefer the only hardware scroll window. A
+fixed combination using redraw for one component could satisfy both.
+Finding a feasible combination is a separate question from optimizing
+measured costs. The scroll example alone supplies no product requirement.
+
+[Declared alternatives](../rfcs/rfc-006-capability-system-architecture.md#q04-composing-requirements),
+per-use bounds, simultaneous demand and access lifetimes already let
+assembly validate a supplied combination. Defer automatic search, tie
+breaking between competing uses and any general arbitration mechanism.
+
+Revisit this question only when a supported workload on a concrete target
+is rejected because independent choices compete for a limited resource
+and a permitted fixed combination demonstrably fits. Record the competing
+uses, actual limits, overlap and a passing assignment. First compare an
+explicit combined alternative with a bounded automatic choice. Check
+order independence, RAM, Flash and assembly work. If satisfying the
+workload instead requires changing a choice during a session, see
+[FW-051](fw-051-component-reselection.md).
 
 ## Disposition
 

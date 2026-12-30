@@ -6,7 +6,7 @@ status: captured
 authors:
   - codex
 created: 2026-12-27
-updated: 2026-12-27
+updated: 2026-12-29
 source:
   - RFC-013
 related_future_work: []
@@ -59,6 +59,21 @@ convey live grants or a validation verdict.
 - Two consumers demonstrably disagree when applying the same sizing rule.
 - An upgrade regression cannot be explained from the recorded inputs and
   owner reports without tracing a particular derivation.
+
+## Checked inputs across calls
+
+**29 December 2026 · [Q03 option A](../reviews/rfc-013/q03/conclusion.md#единая-операция-сборки).**
+Replaying settings and retaining verified inputs are separate needs. The
+[public assembly operation](../rfcs/rfc-013-external-application-and-backend-integration.md#public-assembly-operation)
+keeps verified inputs internal. Independent inspection covers planning.
+An inactive assembly covers delayed startup.
+
+Revisit a typed handoff only if a concrete integration must validate now,
+cannot yet construct the participants, and repeating validation later
+would violate a measured budget or a required integration constraint.
+Use the existing separation of pure checks, the checked projection and
+owner verification to test that case. Account for retained bytes, loans,
+abandonment and revocation between calls. A report alone grants no access.
 
 ## Disposition
 

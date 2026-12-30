@@ -14,6 +14,8 @@ does not require a feature-manifest entry merely to be captured.
 
 FW-034 is reserved in the [preparation archive](../iterations/iteration-003-review/preparation-archive.md); FW-035 is retained by the reconstructed preparation. Check existing artifacts and reservations before allocating the next ID.
 
+- [FW-006 · Generated Target Configuration](fw-006-generated-target-configuration.md#optional-dependency-analysis) includes optional analysis of construction inputs and [generation of UI workload bounds](fw-006-generated-target-configuration.md#optional-ui-workload-bounds).
+
 - [FW-040: Compiler-Specialized View Derivation](fw-040-compiler-specialized-view-derivation.md): candidate investigation for a future performance-focused iteration after runtime-derivation conformance, or earlier on a measured resource problem.
 - [FW-042: InlineArray and Span for Fixed Buffer Storage](fw-042-inline-array-and-span-storage-assessment.md): ITERATION-005 I5-01 assessment of tuple-buffer replacement with precise allocation, ownership and lifetime evidence; adoption remains separately gated.
 
@@ -21,7 +23,7 @@ FW-034 is reserved in the [preparation archive](../iterations/iteration-003-revi
 
 - [FW-055 · Configuration Identity and Correlation](fw-055-configuration-identity-and-correlation.md) asks when a detached observation needs a way to locate its assembly beyond existing build and run records.
 
-- [FW-056 · Reusable Composition Inputs](fw-056-reusable-composition-inputs.md) asks when a tool needs to replay product choices, share a sizing rule or trace a parameter's origin.
+- [FW-056 · Reusable Composition Inputs](fw-056-reusable-composition-inputs.md) covers replaying choices, sharing sizing rules and tracing origins. It separately records when to reconsider retaining checked inputs across calls.
 
 - [FW-057 · Automated Evidence Review](fw-057-automated-evidence-review.md) asks when to automate the identification of checks affected by an override or dependency change.
 
@@ -72,6 +74,6 @@ building the whole platform vision first.
 | [FW-022: Target simulator](fw-022-contract-accurate-embedded-target-simulator.md) | Can production owners support useful target previews and reproducible interaction/capture comparisons? |
 | [FW-044: Resource accountability](fw-044-resource-accountability-development-loop.md) | Can predictions, build costs, and runtime observations be compared and attributed for one workload? |
 | [FW-052 · Configuration and Resource Advice](fw-052-configuration-and-resource-advice.md) | Which permitted changes could make a configuration fit, and how can a developer verify the suggestion? |
-| [FW-007: Realization planning](fw-007-cost-aware-capability-planning.md) | When do measured trade-offs justify more than explicit target policy? |
+| [FW-007: Realization planning](fw-007-cost-aware-capability-planning.md) | When do measured costs or [competing uses](fw-007-cost-aware-capability-planning.md#competing-uses-at-assembly) justify planning beyond explicit alternatives? |
 | [FW-045: Frontends and migration](fw-045-frontend-neutral-migration-platform.md) | What can a representative existing UI or alternate frontend express through GiftUI, and where are the gaps? |
 | [FW-035: Generated graphs](fw-035-generated-view-graph-for-interchangeable-frontends.md) | Does a concrete frontend consumer actually need graph generation? |

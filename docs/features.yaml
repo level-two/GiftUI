@@ -29,6 +29,18 @@ features:
     # docs/rfcs/rfc-013-external-application-and-backend-integration.md#clock-dependencies
     # 2026-12-29 RFC-013 / RFC-002 / RFC-006 Q03/Q04 application independence (R6-05/R6-12/R6-13). I4-AC-012 retained.
     # docs/reviews/rfc-013/q03/client-composition.md#проверка-независимости-от-analyzer and FW-068, docs/future-work/fw-068-raster-operation-coverage.md
+    # 2026-12-29 RFC-013 / RFC-002 Q03 participant access option C (C02–03/C07–08/C10–11/C13).
+    # docs/rfcs/rfc-013-external-application-and-backend-integration.md#participant-access-after-assembly
+    # Static access evidence pending (R6-06, I4-06). See docs/reviews/rfc-013/q03/platform-execution.md#проверка-внешнего-доступа
+    # 2026-12-29 RFC-013 / RFC-002 Q03 public assembly option A (C01–05, EI-003). Inspection grants no construction authority.
+    # docs/rfcs/rfc-013-external-application-and-backend-integration.md#public-assembly-operation
+    # FW-056: docs/future-work/fw-056-reusable-composition-inputs.md#checked-inputs-across-calls
+    # 2026-12-29 RFC-013 / RFC-002 / RFC-006 Q03 option C: concrete construction dependencies (C01–04/C11).
+    # docs/rfcs/rfc-013-external-application-and-backend-integration.md#construction-dependencies
+    # ADR-038 / SPEC-015 migration pending. FW-006: docs/future-work/fw-006-generated-target-configuration.md#optional-dependency-analysis
+    # 2026-12-29 RFC-013 / RFC-002 Q03 option B: test-target modeled eligibility (R6-07, C08/C13, T12/T18).
+    # docs/rfcs/rfc-013-external-application-and-backend-integration.md#deterministic-replay-across-bindings
+    # docs/reviews/rfc-013/q03/conclusion.md#моделируемая-ревизия-в-test-host
     # 2026-12-29 RFC-013 / RFC-002 / RFC-005 Q02 delivery option A (C06/C07/C11/C12).
     # docs/rfcs/rfc-013-external-application-and-backend-integration.md#shutdown-delivery
     # 2026-12-29 RFC-013 / RFC-002 / RFC-005 Q02 public entry and stop signals (C05/C07/C11/C12), FW-013 boundary.
@@ -61,6 +73,11 @@ features:
     # 2026-12-26 RFC-013 Q05 working descriptor model, Opaque settings and deferred FW-053/054: docs/reviews/rfc-013/q05/README.md
     # 2026-12-26 RFC-013 Q05 resource review: docs/reviews/rfc-013/q05/README.md and docs/future-work/fw-052-configuration-and-resource-advice.md
     # 2026-12-26 RFC-013 Q05 review and FW-006 boundary: docs/reviews/rfc-013/q05/README.md
+    # 2026-12-29 RFC-013 / RFC-006 Q04 retains joint validation of declared alternatives.
+    # Automatic search deferred to docs/future-work/fw-007-cost-aware-capability-planning.md#competing-uses-at-assembly
+    # 2026-12-29 RFC-013 / RFC-002 / RFC-006 Q04 option C for UI declarations (R6-08).
+    # docs/reviews/rfc-013/q04/public-contract.md#граница-декларации-требований-ui
+    # SPIKE-076 and optional automation in docs/future-work/fw-006-generated-target-configuration.md#optional-ui-workload-bounds
     # 2026-12-26 RFC-006 / RFC-013 Q04 option A fixes component choices at Host assembly. Live reselection deferred to FW-051.
     # 2026-12-26 SPIKE-076 feeds RFC-013 Q04 with evidence on bounded type discovery and conditional workload admission. No production change.
     # 2026-12-26 Q04 component choice, Body hints and shared hardware limits under review in RFC-002/006/013. See docs/reviews/rfc-013/q04/public-contract.md.

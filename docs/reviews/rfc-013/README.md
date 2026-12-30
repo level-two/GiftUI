@@ -37,12 +37,57 @@ integration gates. The five-operation raster requirement stays in force.
 [FW-068](../../future-work/fw-068-raster-operation-coverage.md) records
 when adapter exclusion or measured resource cost would warrant review.
 
+**29 December 2026 · [Q04 declaration ownership, option C](q04/public-contract.md#граница-декларации-требований-ui).**
+Components define behavior and permitted alternatives. Frontend prepares
+bounded data with additional supplier and application guarantees where
+needed. [Composition](../../rfcs/rfc-013-external-application-and-backend-integration.md#public-screen-contract)
+binds the evidence per alternative before validation. Check opaque
+components and unresolved geometry under Q06. [Joint validation](q04/public-contract.md#совместимость-и-поиск-комбинаций)
+remains mandatory. [FW-007](../../future-work/fw-007-cost-aware-capability-planning.md#competing-uses-at-assembly)
+defers automatic combination search until independent choices block a
+supported workload with a proven feasible fixed assignment. Admission and
+public results remain open. R6-08 still needs independent client proof.
+
 **29 December 2026 · [Q01/Q03 timing ownership](q03/platform-execution.md#часы-и-временные-требования).**
 C02 / C06–08 / C10 / C12–13, REQ-17–19 / 22 / 24. [Clock dependencies](../../rfcs/rfc-013-external-application-and-backend-integration.md#clock-dependencies)
 belong to consumers. Verify event-only service, substitution of a timed
 adapter and existing failure dispositions. The [Analyzer dependency review](q03/client-composition.md#проверка-независимости-от-analyzer)
 identifies current migration constraints for Q03 and Q04. I4-AC-012
 continues to qualify the Analyzer integration.
+
+**29 December 2026 · [Q03 participant access, option C](q03/conclusion.md#доступ-к-участникам-после-сборки).**
+C02–03 / C07–08 / C10–11 / C13, REQ-08 / 17–19 / 23–26.
+The [assembly](../../rfcs/rfc-013-external-application-and-backend-integration.md#participant-access-after-assembly)
+supplies verified bindings to Host Core and manages any instances needed
+only by the external integration. [RFC-002](../../rfcs/rfc-002-giftui-mvp-layered-architecture.md#public-assembly-and-integration-boundary)
+keeps those interfaces out of Core dependencies. R6-06 still requires
+[exclusive access and lifetime evidence](q03/platform-execution.md#проверка-внешнего-доступа)
+under I4-06.
+
+**29 December 2026 · [Q03 public assembly, option A](q03/conclusion.md#единая-операция-сборки).**
+C01–04 / C05, REQ-01 / 06–07 / 10–11 / 13 / 16, EI-003, I4-AC-003/007.
+The [public operation](../../rfcs/rfc-013-external-application-and-backend-integration.md#public-assembly-operation)
+keeps checked inputs with the factory through verification of both routes.
+Check that a prior inspection cannot authorize a changed workload or
+substituted binding. [FW-056](../../future-work/fw-056-reusable-composition-inputs.md#checked-inputs-across-calls)
+records when to reconsider a separate handoff.
+
+**29 December 2026 · [Q03 construction dependencies, option C](q03/conclusion.md#зависимости-конструирования).**
+C01–04 / C11, REQ-06–10 / 13 / 16 / 24–25, EI-003/007, I4-AC-003/007.
+The [target composition](../../rfcs/rfc-013-external-application-and-backend-integration.md#construction-dependencies)
+expresses dependencies directly. RFC-002 preserves module constraints.
+RFC-006 preserves capability checks. [Q04](q04/README.md#один-вызов-на-сборку)
+separates the current graph-first test from the proposed storage failure
+case. Review ADR-038 and SPEC-015 before changing any current gate.
+Optional tooling is tracked in [FW-006](../../future-work/fw-006-generated-target-configuration.md#optional-dependency-analysis).
+
+**29 December 2026 · [Q03 modeled presentation, option B](q03/conclusion.md#моделируемая-ревизия-в-test-host).**
+R6-07, C08/C13, REQ-03/19/26/27, T12/T18, EI-002/006.
+The [test target](../../rfcs/rfc-013-external-application-and-backend-integration.md#deterministic-replay-across-bindings)
+controls modeled eligibility. Recording alone grants none. Q03 direction
+is settled for the draft. Review [B10/B16](../../rfcs/rfc-002-giftui-mvp-layered-architecture.md#modeled-presentation-in-tests)
+and verify the ordinary input path rejects stale phases and old bindings.
+Contract migration, Static checks and independent consumer evidence remain open.
 
 **29 December 2026 · [Q02 shutdown delivery, option A](checkpoint-6/lifecycle.md#доставка-управления-при-остановке).**
 C06–07 / C11–12, REQ-17–18 / 22–24. The platform delivers service.

@@ -197,13 +197,28 @@ Runtime requester and its reason set intact. Check scoped access,
 registration and retirement for the actual bindings under ADR-038. Current
 SPEC-015 target obligations remain in force.
 
-For each proposed construction edge, record its supplier, consumer, supplied
-backing/configuration origin and lifetime against ADR-038. Existing lower
-consumer-owned import direction remains. A callback, pointer or adapter cannot
-hide an edge; any graph change requires explicit review. Operational wake and
-input calls are distinguished from required constructor inputs. RFC-013 owns
-the composition proposal and graph inventory; this owner preserves the import
-and access boundary. No new graph edge is approved here.
+**Q03 · 29 December 2026 · option A.** The [public assembly operation](rfc-013-external-application-and-backend-integration.md#public-assembly-operation)
+keeps validation, construction and verification together for both preset
+and explicit inputs. Integration authors can supply components through
+their typed contracts without wiring the validator to the factory. A
+separate report supports inspection only. Activation still requires `start()`.
+
+**Q03 · 29 December 2026.** Under [participant access after assembly](rfc-013-external-application-and-backend-integration.md#participant-access-after-assembly),
+the concrete assembly supplies verified session bindings to Host Core.
+It can also supply instances with only the operations a particular loop
+needs. The assembly arranges their lifetime. Host Core and portable views
+need no dependency on those external interfaces. A driver can conform
+directly. Check exclusive access and last use across both routes even
+when the public interfaces share no types.
+
+**Q03 · 29 December 2026 · construction dependencies.** Under
+[RFC-013](rfc-013-external-application-and-backend-integration.md#construction-dependencies),
+typed inputs and concrete factory order express required dependencies.
+Keep suppliers, consumers, backing, derived configuration origins and
+lifetimes reviewable, including callbacks and foreign adapters. Check
+activation wiring and operational calls separately. The target B2 boundary
+requires no second representation of the topology. The module import
+constraints of ADR-007/008 remain independent and unchanged.
 
 The proposed boundary inventory below is a review map, not a certified 18-role
 mask. SPEC-015's *HostComponentGraph* rules require exact selected symbols and
@@ -237,15 +252,40 @@ record the current review scope. The retained sections below describe the
 prior design; where this amendment proposes a difference, it remains a candidate
 until RFC review, ADR acceptance and the affected Spec gates.
 
+### Modeled presentation in tests
+
+**Q03 · R6-07 · 29 December 2026.** Under [RFC-013 option B](rfc-013-external-application-and-backend-integration.md#deterministic-replay-across-bindings),
+the test assembly can expose a display control to its runner. The test
+target alone can establish modeled eligibility for a committed revision
+of its own live surface. The runner cannot set eligibility on a physical
+target. A recording alone establishes no presentation evidence.
+
+This proposed extension concerns how B16 obtains eligibility on a test
+surface. B10 still carries observations through the ordinary input path.
+Keep provenance checks at observation, submission and seal, cancellation
+of stale sequences and Runtime-only dispatch. The control belongs to the
+test integration. Host Core and portable UI have no dependency on it.
+The physical rules below remain in force pending ADR-033 and
+SPEC-009/011/014/015 review.
+
 ### Portable screen declarations
 
-**Q04 proposal · 2026-12-26.** Preserve the [SPEC-002 public contract](../specs/spec-002-portable-foundation.md#public-contract)
-for portable presentation. Portable code imports only `GiftUI` and can
-express adaptive or strict behavior through component choice. Frontend
-may derive structural hints from compiler-inferred `Body` and typed child
-positions. Containers with `Body == Never` still need explicit rules
-for their children. A type cannot establish instance arguments, current
-branch, final geometry or resource entitlement.
+**Q04 maintainer decision · 2026-12-29 · Option C for declarations.**
+Preserve the [SPEC-002 public contract](../specs/spec-002-portable-foundation.md#public-contract).
+The UI author selects a component and adopts its documented behavior and
+permitted implementations. Frontend prepares the available requirements
+before [Assembly Validation](rfc-013-external-application-and-backend-integration.md#public-screen-contract).
+Simple UI with sufficient evidence needs no handwritten inventory.
+
+Compiler-inferred `Body` and typed child positions can supply hints.
+Containers with `Body == Never` still need explicit rules for their
+children if using this technique. Preserve multiplicity and distinguish
+simultaneous uses from alternatives. A type alone cannot establish
+instance arguments, the active branch, geometry or resource entitlement.
+The application or component supplier provides any necessary bounds that
+Frontend cannot derive. For example, a chart translates an application
+sample limit into a drawing bound covering all supported states. The
+sample model stays in the application.
 
 The [isolated Swift experiment](../reviews/rfc-013/q04/public-contract.md#опыт-со-структурой-типов)
 used a static protocol requirement with a default implementation. It
@@ -261,10 +301,11 @@ the other. Keep snapshot access, validated workload bindings, raw probe
 observations and diagnostic provenance out of the portable types. Do not
 re-export resolver types through aliases or generic constraints.
 
-An integration-only declaration avoids new portable values but splits
-the authoring of behavior from the UI that relies on it. Compare both
-using the [screen contract review](../reviews/rfc-013/q04/public-contract.md)
-and verify compiled dependencies, public signatures and adapter round trips.
+Requiring integration authors to repeat all component policies risks
+drift. Requiring full inference leaves opaque components and value-dependent
+costs uncovered. [Option C](../reviews/rfc-013/q04/public-contract.md#граница-декларации-требований-ui)
+requires neither a universal View protocol extension nor code generation.
+Verify compiled dependencies, public signatures and adapter round trips.
 Placement, exact exposure and any new dependency edge remain subject to
 SPEC-002/004/006/015 review. No target or dependency is added here.
 
@@ -660,7 +701,7 @@ work within the physical owners and partial order established above.
 | ID | Ownership and valid lifetime | Invocation and synchronization model |
 | --- | --- | --- |
 | B1 | Application view values are transient. The runtime owns any derived identity and persistent state separately; it must not retain borrowed declaration storage beyond its declared evaluation lifetime. | Runtime-directed synchronous evaluation inside a sealed cycle. |
-| B2 | The host owns selected implementations and long-lived storage. Profile, component graph, capacities, approved cross-feature configuration state, explicitly supplied environmental contracts, and policy are immutable for the assembled runtime lifetime. | Construction and validation complete before the first cycle. Runtime operational state may change only through admitted inputs and outcomes, not graph mutation. |
+| B2 | The assembly fixes the profile, participant bindings, capacities, configuration and environmental contracts for the session. Each owner keeps its backing valid through last access. | Verify actual construction dependencies and compatibility before activation. Admitted operations can change runtime state. Replacing a participant requires fresh assembly. Current ADR-038 and SPEC-015 still require the graph checks pending amendment. |
 | B3 | Inputs are borrowed from cycle-stable semantic state. Layout results and hit geometry are owned by staged runtime/frame state for at least the lowering and hit-test lifetimes defined by RFC-004. Cache lifetime is explicit and cannot affect results. | Synchronous, deterministic measurement and placement within a cycle. Layout does not call a concrete backend or accept asynchronous mutation. |
 | B4 | The host owns each concrete immutable font package for the assembled runtime lifetime. `GiftUITextResources` owns the shared identity and view contracts, not the assets. Text, line, glyph, and shaping workspaces are explicitly borrowed or caller-owned for a declared cycle/frame scope; no implementation may assume heap retention. | The assembled package exposes its canonical metrics/shaping view during deterministic layout-time resolution and its matching raster view during operation consumption. Raster acquisition may occur later but cannot translate the exact identity or change positioned geometry. Exact streaming/borrowing rules remain with RFC-003. |
 | B5 | Resolved values are cycle-stable. Operations and their borrowed resources are valid only during the synchronous one-shot sink call and cannot be retained or replayed by the backend. The separate runtime-owned hit map outlives every input routed against its committed revision. | Ordered emission after layout. Producers cannot concurrently mutate staged semantics or resources while operations are consumed. Hit-map publication follows RFC-004 but is not operation-sink traffic. |

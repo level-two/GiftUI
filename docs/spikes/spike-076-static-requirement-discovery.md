@@ -6,10 +6,11 @@ status: completed
 authors:
   - codex
 created: 2026-12-26
-updated: 2026-12-26
+updated: 2026-12-29
 source:
   - RFC-013
 related_future_work:
+  - FW-006
   - FW-051
 related_explorations: []
 related_spikes: []
@@ -140,6 +141,11 @@ Host assembly. [FW-051](../future-work/fw-051-component-reselection.md)
 records when to revisit live reselection. Compare generated trusted rules
 with explicit evidence for opaque components. The experiment does not
 authorize generating a second topology or trusting user callbacks.
+
+**29 December 2026.** [Option C](../reviews/rfc-013/q04/public-contract.md#граница-декларации-требований-ui)
+permits type hints with supplementary guarantees. [FW-006](../future-work/fw-006-generated-target-configuration.md#optional-ui-workload-bounds)
+records triggers for evaluating generated bounds. The experimental results
+above are unchanged.
 
 ## References
 

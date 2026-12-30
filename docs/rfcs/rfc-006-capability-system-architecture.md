@@ -167,14 +167,22 @@ the client. This supports a late product preference but requires the client
 and tools to repeat a selection step and recheck the selected identity.
 The selected order makes the choice reproducible. A fixed-size scan visits at most
 the declared variants and their conditions. Validate separately any permitted
-overlap during transitions. No general combination search or runtime registry
-is needed for these fixtures. Static storage and execution costs require
+overlap during transitions. Static storage and execution costs require
 measurement before approval.
+
+**Q04 maintainer decision · 2026-12-29.** Check compatibility and aggregate
+limits for each declared combination. Skip an incompatible or unverified
+combination and consider later permitted alternatives in order. Never
+allocate a contested resource by traversal order. If none passes, report
+the failure within the declared alternatives. Automatic construction and
+ranking of additional combinations are deferred to
+[FW-007](../future-work/fw-007-cost-aware-capability-planning.md#competing-uses-at-assembly).
+This leaves fixed per-use choices and the single stack resolution intact.
 
 ### Q04 mixed failure precedence
 
-Keep the raw-input adapter, the typed resolver and the Host's nine validation
-stages separate. For constructible inputs follow [SPEC-004 Error Handling](../specs/spec-004-capability-contribution-and-resolution.md#error-handling),
+Keep the raw-input adapter, the typed resolver and ordered assembly checks
+separate. For constructible inputs follow [SPEC-004 Error Handling](../specs/spec-004-capability-contribution-and-resolution.md#error-handling),
 including insufficient workspace before producer mismatch. The overview in
 [Behavior](../specs/spec-004-capability-contribution-and-resolution.md#behavior)
 lists those checks in the opposite order. Align the overview in owner review.
@@ -199,7 +207,18 @@ implementations once at Host assembly. The same choice holds for each
 declared use throughout that Host's lifetime. Different uses can have
 different choices. Changing an implementation requires a new assembly.
 
-**Maintainer proposal · 2026-12-26.** In the scroll fixture, a generic
+**Maintainer decision · 2026-12-29 · Option C for declarations.**
+The component defines the required behavior and ordered alternatives.
+[Frontend](rfc-002-giftui-mvp-layered-architecture.md#portable-screen-declarations)
+prepares their requirements, supplemented where needed by application
+and supplier guarantees. Composition binds each alternative to its own
+workload evidence. GiftUICapabilities evaluates the resulting bounded
+data against the immutable stack result. It never inspects View types,
+executes a body or interprets domain data. An unknown requirement cannot
+be treated as zero demand. Exclude only choices that lack necessary
+evidence and preserve the declared order among eligible choices.
+
+**Illustrative scroll fixture.** A generic
 `ScrollView` offers ordered, behaviorally equivalent implementations.
 The component can prefer hardware scrolling where the whole path supports
 the requested region, axis, clipping and pointer mapping. Otherwise it can
@@ -285,7 +304,7 @@ before its workload starts. Screen B explicitly permitting redraw activates on
 **the same Host** if its prevalidated resource envelope permits it; an independent
 screen likewise remains usable. There is no Host-wide `scrollMode` that binds all
 screens to A's or B's policy. Applying requirements is not a second resolution of
-the stack. A new component graph or larger capacity requires fresh assembly.
+the stack. A changed composition or larger capacity requires fresh assembly.
 
 Alternatives: controller Boolean union overclaims support; Host-wide fallback
 couples independent screens; mutable snapshot violates existing lifetime rules.
@@ -334,9 +353,16 @@ component-local configuration. The foundational `GiftUICapabilities` target
 owns only capability-specific values and pure resolution and fits RFC-002's
 partial order without an upward import.
 
-Full Signal Analyzer startup validation is the conjunction of two distinct
-checks: RFC-002 B2 validates the assembled component graph, required approved
-contracts, and capacities; RFC-006 resolves the single `rasterPresentation`
+**Q03 · 29 December 2026.** [Construction dependencies](rfc-013-external-application-and-backend-integration.md#construction-dependencies)
+belong to composition. Removing the mandatory graph representation from
+the draft leaves the resolver's typed contributions and their cardinality
+intact. An earlier storage failure still prevents resolution. An admitted
+resolution runs once. The existing graph stage remains mandatory under
+ADR-038 and SPEC-015 until amended.
+
+Full Signal Analyzer startup validation requires two distinct checks.
+RFC-002 B2 covers the selected composition, contracts and capacities.
+RFC-006 resolves the single `rasterPresentation`
 family and rejects an incompatible presentation path. Passing capability
 resolution does not replace B2 structural validation. Input, observable state,
 and every required component do not become additional Capability families
@@ -446,7 +472,7 @@ existentials, or an unbounded registry.
 - All three Static configurations must still provide the complete required
   Signal Analyzer semantics; a different implementation alone is not
   necessarily a client-visible Capability.
-- Runtime profile, component graph, and selected implementations are immutable
+- Runtime profile, participant bindings and selected implementations are immutable
   for one assembled MVP runtime under RFC-002.
 - Capability work must not create upward imports or expose concrete target
   identity to portable views.
@@ -490,8 +516,8 @@ runtime
 ```
 
 Facts known only after opening a selected surface or device may be contributed
-during one bounded initialization phase. Materially changing the component
-graph or semantic declaration requires constructing a new runtime.
+during one bounded initialization phase. Materially changing the
+composition or semantic declaration requires constructing a new runtime.
 
 ### Signal Analyzer startup validation boundary
 
@@ -500,8 +526,8 @@ cycle:
 
 1. RFC-002 B2 structural validation proves that the selected runtime profile,
    component implementations, required approved contracts, capacities,
-   environmental contracts, and product policy form a valid assembled graph.
-2. This RFC's resolver proves that the same structurally valid graph provides
+   environmental contracts and product policy form a valid composition.
+2. This RFC's resolver proves that the same composition provides
    the one admitted semantic capability, `rasterPresentation`, at the required
    extent and within compatible operation, encoding, submission-lifetime, and
    resource bounds.
@@ -987,9 +1013,10 @@ catalogue and resolution need are established.
   zero-heap proof, and positive RAM, stack, flash, and initialization-work
   evidence for the target gate.
 - [FW-006](../future-work/fw-006-generated-target-configuration.md) preserves
-  generated target composition.
+  generated target composition and optional derivation of UI workload bounds.
 - [FW-007](../future-work/fw-007-cost-aware-capability-planning.md) preserves a
-  general measured realization planner.
+  general measured realization planner and a separate trigger for competing
+  uses that defeat independent selection despite a feasible fixed assignment.
 - [FW-008](../future-work/fw-008-generalized-component-traits.md) preserves an
   open generalized Trait subsystem.
 - [FW-050](../future-work/fw-050-provider-defined-capability-families.md)
