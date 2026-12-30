@@ -6,7 +6,7 @@ status: captured
 authors:
   - codex
 created: 2026-11-07
-updated: 2026-12-27
+updated: 2026-12-29
 source:
   - RFC-013
   - docs/iterations/iteration-004-backend-and-application-integration.md
@@ -93,11 +93,17 @@ The proposed direction for review is:
   permit unsafe publication or continuation. Client-requested unmount/restart
   and ordinary UI updates remain legitimate effects on GiftUI.
 
-Open decisions include whether a bounded opaque rejection carrier is still
-needed, which failure notification belongs to host versus portable client,
-and who owns admission exhaustion/sequence failure at each boundary. Determine
-whether application-only failure can preserve a healthy mounted UI, and how to
-handle the current reserved-failure path without recursive failure reporting.
+**29 December 2026 · F-03/F-06.** [Option C in the RFC-013 draft](../rfcs/rfc-013-external-application-and-backend-integration.md#product-response-after-return)
+places product choices after safe return. The proposed common Host needs
+no residual policy input or callback. I4-08 still requires mapping the
+existing policy contexts, ownership, graph and tests before migration.
+
+**29 December 2026 · F-04/F-05.** The [RFC-013 draft decision](../rfcs/rfc-013-external-application-and-backend-integration.md#client-errors-at-integration-boundaries)
+keeps client errors in client code even at the integration boundary.
+The target design excludes opaque transport of client errors through GiftUI.
+Review the current reserved-failure path, exact owner mappings and safe
+finalization after partial mutation under I4-08. Current contracts remain
+in force. The broader review stays captured.
 No replacement API, module topology or universal error protocol is selected.
 
 ## Why Deferred

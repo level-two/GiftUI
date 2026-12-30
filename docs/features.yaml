@@ -21,9 +21,14 @@ features:
   # Prior approved baseline 87490c93 retained in each RFC; accepted ADRs/Specs unchanged.
   # November answers and companion amendments: docs/reviews/rfc-013/answers-and-companion-amendments.md.
   external-application-integration:
+    # 2026-12-29 RFC-013 / RFC-002 / RFC-005 Q01 external product response C (R6-03, FW-041 F-03/F-06, I4-08).
+    # docs/rfcs/rfc-013-external-application-and-backend-integration.md#product-response-after-return
+    # 2026-12-29 RFC-013 / RFC-002 / RFC-005 Q01/Q03 client errors (FW-041 F-04/F-05, I4-08 / I4-AC-009).
+    # docs/rfcs/rfc-013-external-application-and-backend-integration.md#client-errors-at-integration-boundaries
     # 2026-12-29 RFC-013 / RFC-002 / RFC-005 Q01/Q03 consumer timing (C02/C06–08/C10/C12–13).
     # docs/rfcs/rfc-013-external-application-and-backend-integration.md#clock-dependencies
-    # Q03/Q04 Analyzer dependency evidence in docs/reviews/rfc-013/q03/client-composition.md#проверка-независимости-от-analyzer
+    # 2026-12-29 RFC-013 / RFC-002 / RFC-006 Q03/Q04 application independence (R6-05/R6-12/R6-13). I4-AC-012 retained.
+    # docs/reviews/rfc-013/q03/client-composition.md#проверка-независимости-от-analyzer and FW-068, docs/future-work/fw-068-raster-operation-coverage.md
     # 2026-12-29 RFC-013 / RFC-002 / RFC-005 Q02 delivery option A (C06/C07/C11/C12).
     # docs/rfcs/rfc-013-external-application-and-backend-integration.md#shutdown-delivery
     # 2026-12-29 RFC-013 / RFC-002 / RFC-005 Q02 public entry and stop signals (C05/C07/C11/C12), FW-013 boundary.
@@ -229,6 +234,7 @@ features:
       - giftui-mvp-baseline
     milestone: MVP
   capability-system:
+    # 2026-12-29 RFC-006 / RFC-013 Q04 retain all five raster operations. Review triggers in docs/future-work/fw-068-raster-operation-coverage.md.
     title: GiftUI Capability System
     status: implemented
     proposal:

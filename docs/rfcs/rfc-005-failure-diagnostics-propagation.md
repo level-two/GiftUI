@@ -66,13 +66,29 @@ F-04/F-05 discussion preserved partial mutation and exact rejections but
 left the term *host* ambiguous. Client setup, subscription failure, domain
 recovery and partial subscription cleanup belong to client code. A client
 may surface an error through UI state. GiftUI owns the outcome of admitting
-and applying that update. Preserve both causes if UI delivery also fails.
+and applying that update. If delivery also fails, each cause stays with
+its owner.
 UI shutdown must not stop a client's repository or retry its business action.
 
 Test a failing second subscription while the UI remains usable, an admitted
 partial mutation and a terminal UI fault while measurement continues.
 Reconcile SPEC-001/003/009/013/015 before changing owner policy. Existing
 mandatory effects and no-policy cases remain authoritative.
+
+### Client code at the integration boundary
+
+**29 December 2026 · Q01/Q03.** The [F-04/F-05 decision](rfc-013-external-application-and-backend-integration.md#client-errors-at-integration-boundaries)
+also covers client errors inside integration callbacks. The proposed
+GiftUI failure path carries no client cause, even opaquely. The client
+may handle a failed action and finish a valid update. GiftUI can then
+publish that state normally. A separate refusal of UI admission or an
+incomplete GiftUI operation follows its own contract.
+
+For migration, vary the client cause while keeping the GiftUI operation
+and effects identical. Require identical GiftUI outcomes. Then vary the
+applied effects and check finalization, prior dirty intent, publication
+and permitted work with diagnostics disabled. Preserve the current exact
+rejection and context until the SPEC-013/015 changes are approved.
 
 ## RFC-013 companion amendment — 2026-11-28
 
@@ -91,7 +107,7 @@ Recommend bounded public outcomes that preserve the caller's valid next actions
 without requiring application code to reproduce internal framework catalogues.
 One non-reentrant wake binding requests a later serialized opportunity. Existing
 owners retain admission, exact rejection/context, containment, publication and
-handoff authority; mandatory effects precede residual product policy and optional
+handoff authority. Mandatory effects precede product decisions and optional
 diagnostics. Correctness-relevant rejection/context cannot become diagnostic-only.
 
 The [F-01–06 case table](rfc-013-external-application-and-backend-integration.md#failure-case-disposition-for-public-review)
@@ -181,21 +197,36 @@ debugging added storage and configuration without a demonstrated caller
 need. This revision removes the collection, its default and capacity checks.
 
 Preserve each owner's required evidence, including the exact producer
-error after transfer under SPEC-014. Complete all mandatory effects before
-any permitted residual policy call. The public result communicates the
+error after transfer under SPEC-014. Apply all mandatory constraints
+independently of product input. The public result communicates the
 actual handoff and remaining safe actions even if diagnostic delivery fails.
 Additional failures may be projected diagnostically. This change is scoped
 to one frame offer. The separate client and UI failures described in
 [client failure ownership](#client-failure-ownership--2026-12-23) retain
 their respective owners.
 
-F-01/02 require owner-specific classification/normalization; F-03 keeps mandatory
-mechanics separate from product choice; F-04 keeps ordinary business recovery
-client-owned without hiding admission failures; F-05 retains exact rejection
-and partial mutation semantics; F-06 preserves pacing, terminal unavailability
-and post-handoff health. Public projection names and finite representation remain
-Spec work. The table and F-04/F-05 boundary remain open for owner review; no blanket
-removal of application rejection from the existing carrier is justified.
+#### Product decisions outside Host
+
+**Q01 · 29 December 2026.** [Option C for F-03/F-06](rfc-013-external-application-and-backend-integration.md#product-response-after-return)
+keeps the detecting owner and coordinator responsible for all mandatory
+effects. The reusable Host needs no residual policy dependency. The product
+acts on a safely returned outcome. It cannot authorize continuation of an
+inoperable session. Required local protection still applies when returning
+would itself be unsafe.
+
+For a transport fault followed by incomplete production after transfer,
+keep the first cause, the accepted handoff and the exact producer failure
+at its owner. Apply runtime quiescence and initiate retirement, with no
+product callback during finalization. The current SPEC-003/015 tables and
+no-call rules remain binding pending review under ADR-015. Check bounded
+retry, terminal refusal and post-transfer health before migrating any route.
+
+F-01/02 require owner-specific classification and normalization. F-03 keeps
+mandatory mechanics separate from product choice. [F-04/F-05](#client-code-at-the-integration-boundary)
+keep client errors local and preserve GiftUI admission and mutation semantics.
+F-06 preserves pacing, terminal unavailability and post-handoff health.
+Owner review of the mapping and migration remains open. Public names and
+finite representation remain Spec work.
 
 Alternatives: generic failed/retry loses publication/handoff information; exporting
 all internal cases couples consumers to implementation; focused bounded outcomes

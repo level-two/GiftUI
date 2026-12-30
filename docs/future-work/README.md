@@ -45,6 +45,8 @@ FW-034 is reserved in the [preparation archive](../iterations/iteration-003-revi
 
 - [FW-067 · Cooperative Startup Cancellation](fw-067-cooperative-startup-cancellation.md) tracks when stop intent during activation could justify skipping later steps.
 
+- [FW-068 · Raster Operation Coverage](fw-068-raster-operation-coverage.md) asks when a concrete workload could justify revisiting the five required operations.
+
 ## Platform-specific graphics and UI
 
 These are independent questions. The current Host accepts contributions for

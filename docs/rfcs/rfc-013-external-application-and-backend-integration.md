@@ -90,6 +90,7 @@ related_future_work:
   - FW-065
   - FW-066
   - FW-067
+  - FW-068
 related_explorations:
   - EXP-002
   - EXP-003
@@ -723,6 +724,28 @@ refer here to the application-specific integration at the executable edge.
 The proposed split leaves that client responsible for assembling the whole
 product. The reusable Host assembles only the UI session. Audit actual
 dependencies and operations before migrating any existing target.
+
+#### Application independence
+
+**Q03/Q04 · maintainer decision for the draft, 29 December 2026.**
+The [Analyzer review](../reviews/rfc-013/q03/client-composition.md#проверка-независимости-от-analyzer)
+found application-specific validation and touch assumptions in the MVP
+stack at `b15b55e7`. Extend the composition rule to reusable Host validation,
+Backend and Input, including touch adapters. None may require the identity,
+measurement rate, queue policy, frame cadence or control layout of Analyzer.
+
+The Analyzer integration qualifies its scheduler, sampling and queue choices
+together against [I4-AC-012](#performance). Assembly Validation still checks
+the actual UI workload, bindings, capacities and device constraints before
+use. A different workload may require another configuration. The same panel
+calibration must remain valid when controls move. Check panel coordinates
+independently of application hit testing.
+
+Keep the [substitution checks](#client-independence-checks) distinct from
+Analyzer qualification. Review SPEC-001/015 before migrating their existing
+validation obligations. The [raster startup check](#independent-endpoint-validation)
+retains all five operations under SPEC-004/014. The maintainer deferred
+the choice of a future minimum to [FW-068](../future-work/fw-068-raster-operation-coverage.md).
 
 ### Assemble once at the application boundary
 
@@ -1439,7 +1462,7 @@ At the first safe serialized boundary in the current or next `service()`,
 the Host runs synchronous, idempotent teardown. Never wait for a callback
 to exit from inside that callback. Signal from an interrupt or nested call
 and let the owner regain control. Report completed stop with the retained
-cause only after [last access](#drive-and-retire-a-session). Product policy
+cause only after [last access](#drive-and-retire-a-session). The [product](#product-response-after-return)
 then decides whether the application continues, recovers or builds a fresh
 session. A stop request alone cannot certify completion.
 
@@ -1746,8 +1769,8 @@ accesses to caller-loaned buffers and callback contexts as well as Host-owned
 state; disconnecting a callback does not retire DMA reading a borrowed buffer. The partially constructed Host/start
 owner retains the acquisition record and all required backing while it performs
 mandatory containment and synchronous cleanup. It returns the original finite
-failure through existing total policy to the product only after no pending or
-in-progress callback can access released Host state. A driver registration that
+failure to the product only after no pending or in-progress callback can
+access released Host state. A driver registration that
 cannot be synchronously detached or drained in the calling context is inadmissible
 for this path. Independently owned platform work may continue only under the
 same no-access-to-Host-or-session-loans proof as normal teardown; borrowed service usability and
@@ -1768,16 +1791,78 @@ prevent reuse before release. A dropped handle, timeout or generation check
 would not establish retirement. This remains a separate Q02 amendment option,
 not the recommended lifecycle and not a quietly added public return type.
 
-Framework owners complete mandatory containment and partial-mutation,
-publication and handoff finalization before residual product policy observes
-the outcome. The product should not interpret internal owner catalogues.
-Client business failures remain application state/recovery. Existing exact
-rejection and execution-context transport remains until an owner amendment
-proves preservation. [FW-041 F-01–06](../future-work/fw-041-framework-client-failure-boundary.md#current-architecture-and-contract-review)
-all apply to extraction: F-01/02 classify/normalize at framework owners; F-03
-separates mandatory effects from product choices; F-04 keeps business representation
-client-owned; F-05 preserves exact partial-mutation outcomes; F-06 scopes public
-lifecycle policy across the three Static integrations. Q01 owns the unsettled public mapping.
+### Product response after return
+
+**Q01 · F-03/F-06 · option C, 29 December 2026.** The maintainer selected
+product decisions outside the reusable Host for this draft. Assembly
+requires no `ResidualFailurePolicy` table or callback. GiftUI never calls
+product code to decide how to finalize an operation or protect the session.
+
+Each owner performs mandatory containment. Execution finalizes actual
+mutation, publication and handoff once. Host continues only permitted work
+while the session remains operable. Loss of operability immediately closes
+ordinary admission and triggers [shutdown through service](#drive-and-retire-a-session)
+without waiting for a product decision. Where safe return is impossible,
+the detecting contract still governs the required protective action.
+
+On safe return the caller learns the outcome and what remains permissible.
+It can request an ordinary stop of an active session. Pending shutdown
+still requires service and keeps loans live until last access. After
+retirement the product can continue without UI or construct a fresh session.
+It cannot undo acceptance, replay an action, relax a retry bound or reopen
+a failed session. The required outcome remains available with diagnostics off.
+
+The [combined failure case](#failure-case-disposition-for-public-review)
+shows why choosing a policy context by priority or intersecting response
+sets adds no necessary decision here. A component fault and a runtime
+invariant affect different scopes. Both owners must act even when the
+first cause alone would have permitted continued runtime work.
+
+**Migration (I4-08).** Preserve [ADR-015](../adrs/adr-015-layered-failure-disposition.md#decision)
+ordering. Reconcile its total policy requirement, the [SPEC-003 policy seam](../specs/spec-003-failure-outcomes-and-containment.md#residual-policy-seam)
+and [SPEC-015 routing](../specs/spec-015-host-configuration.md#error-handling)
+before changing the approved contracts. Map all nine contexts and explicit
+no-call cases to mandatory owner effects, session outcomes and external
+choices. Verify the [construction graph](../reviews/rfc-013/q03/coverage.md)
+and existing pacing, attempt limits and health behavior on all three
+Static integrations. The current policy remains in force until approval.
+
+[FW-041 F-01–06](../future-work/fw-041-framework-client-failure-boundary.md#current-architecture-and-contract-review)
+covers framework classification and normalization (F-01/02), mandatory
+effects and product choices (F-03), client errors and mutation progress
+(F-04/05) and public lifecycle policy across the three Static integrations
+(F-06).
+
+### Client errors at integration boundaries
+
+**Q01/Q03 · F-04/F-05 · maintainer decision for the draft, 29 December 2026.**
+Client code owns its errors wherever it runs, including an action,
+subscription or integration adapter invoked during a GiftUI operation.
+The client decides whether to record, display or recover from an error.
+GiftUI does not accept, classify, store, forward, log or retry client
+errors. This also excludes an opaque client error in the Runtime result.
+A client can display a message through ordinary UI state.
+
+GiftUI enforces its own contracts. If a client submits an update to a
+full GiftUI queue, GiftUI reports the admission refusal to the caller.
+It has no knowledge of the reason for the update. A client error alone
+cannot invalidate a session or authorize replay of an action.
+
+For work already admitted, preserve actual effects and finalize the UI
+operation once. Never publish an incomplete candidate or infer a rollback.
+Only the facts needed by the GiftUI operation can cross this boundary.
+This decision introduces no client error channel, callback or mandatory
+mutation result type. See the [integration cases](../reviews/rfc-013/q03/client-composition.md#ошибки-клиентского-кода).
+
+**Migration gate (I4-08).** The current [SPEC-013 mutation contract](../specs/spec-013-runtime-profiles.md#shared-pipeline-failure-and-mutation-seam)
+and [SPEC-015 compatibility rule](../specs/spec-015-host-configuration.md#compatibility)
+still require exact configured rejection and execution context through
+the owner and policy boundary. Keep that path intact pending approved
+amendments. First map each use of the cause to its client owner and each
+required GiftUI effect to its operation. Then verify the proposed split
+before removing transport. Replacing the cause with a generic framework
+fault or silently dropping it in the current pipeline would violate those
+contracts.
 
 ### Failure-case disposition for public review
 
@@ -1789,7 +1874,8 @@ publication, accepted handoff, containment and valid next actions. Exact causes
 may also be diagnostic; correctness-relevant rejection and execution context
 remain authoritative bounded outcomes under the current contracts.
 
-F-04a–d describe current Analyzer obligations. Observing repositories,
+F-04a–d and F-05a–b record the current Analyzer and pipeline contracts.
+Their client error transport is subject to the [migration gate](#client-errors-at-integration-boundaries). Observing repositories,
 stopping acquisition and rebuilding a failed Analyzer graph are duties of
 the client integration in the proposed split. GiftUI still enforces admission
 and containment of its own runtime. These rows grant no general Host access
@@ -1797,8 +1883,10 @@ to application components.
 
 F-01a and the no-root branch of F-02a describe the existing SPEC-015 baseline.
 In the [Q01.1 direction](#frame-failures-and-containment), both use
-ordinary runtime handling after successful activation. F-06a records
-the existing profile limits. Q01 adds no common retry policy. For all rows,
+ordinary runtime handling after successful activation. The policy rows
+below describe the current baseline. [Option C](#product-response-after-return) retains mandatory
+effects and moves product choices outside Host. F-06a records the
+existing profile limits. Q01 adds no common retry policy. For all rows,
 a disposition that disables the session also triggers [Host retirement](#opportunity-and-device-progress).
 
 | Finding / case | Owning contract | Mutation already performed | Publication | Handoff | Permitted next action |
@@ -1837,19 +1925,20 @@ may expose later failures. With diagnostics off or saturated, the first
 cause, handoff, health, containment and permitted actions remain identical.
 A device fault first observed after return belongs to a later health report.
 
-**F-06 extension for owner review.** Suppose a transport fault follows
+**F-06 · combined faults under [option C](#product-response-after-return).** Suppose a transport fault follows
 transfer and the producer then fails to complete. Report the transport
 fault first. Preserve the exact producer error at its owner under SPEC-014.
 Keep the accepted commit, drain safely, update health and gate input.
 The runtime must quiesce even if the earlier fault was locally contained.
-Count the affected frame once. Respect any explicit no-policy rule.
-Otherwise the proposed single residual route is `safetyNotProven`.
-Review that mapping under SPEC-014/015 and [RFC-005](rfc-005-failure-diagnostics-propagation.md#bounded-public-execution-and-failure-outcomes).
+Count the affected frame once. Runtime-scoped `safetyNotProven` requires
+quiescence. It does not select a product callback. The proposed Host
+initiates retirement and reports the actual session state. Review the
+transition from SPEC-014/015 with [RFC-005](rfc-005-failure-diagnostics-propagation.md#product-decisions-outside-host).
 
 Inject each failure alone, then both in each permitted detection order.
 Check the first cause independently of the final safety outcome, the
 owner's producer error, one accepted commit, one failed frame counted
-and at most one residual policy call. Repeat with diagnostics disabled
+and no product policy call in the proposed Host. Repeat with diagnostics disabled
 and with a full diagnostic buffer. Never delay containment to gather errors.
 
 Dirty state can predate an opportunity. If a partially applied/rejected action
@@ -2167,7 +2256,8 @@ under Q04. Preserve its order and first-failure precedence.
    capacity, stroke workspace and work limits, including facts absent from
    the effective value. A mismatch fails without another resolution.
    Copying the result into both sides hides mismatches. Complete action/model, input/wake
-   and policy checks before constructing live owners.
+   and applicable policy checks before constructing live owners. The current
+   SPEC-015 policy check remains part of the [migration](#product-response-after-return).
 4. Before dependent use confirm the constructed binding still denotes the
    probed device and the actual shared health owner. A reopen that invalidates
    the proof requires retirement and fresh validation even if all descriptor
@@ -2623,6 +2713,9 @@ changing the client alone from changing the UI workload or device requirements.
    while the client's acquisition continues. Verify no stolen subscriber,
    no implicit source stop, no stale callback access and exactly one
    retirement of each UI binding. Repeat with diagnostics disabled.
+4. With the same panel and orientation, move a control and replay the same
+   raw touch at the same point. Require unchanged normalized coordinates
+   and check hit testing against the eligible presented revision.
 
 ### Reference applications and driver evidence
 
@@ -2809,7 +2902,7 @@ formal RFC approval. Simulated outcomes do not close evidence gates.
 
 | ID and exact question | Why / affected outcome | Options and current evidence | Missing evidence or deciding authority | Next discriminating action | Disposition |
 | --- | --- | --- | --- | --- | --- |
-| Q01 — What execution and failure contract bounds an opportunity and retires callbacks? | EI-004/005 | [Q01.1](#frame-failures-and-containment) applies ordinary frame rules and mandatory containment. [Q01.2](#initial-state-and-observation) keeps the model with the client and commits UI observation at publication. [Q01.3](#direct-frame-offer) carries transfer evidence in the synchronous offer result. | Review first-seal delivery, normalization under SPEC-009/013/014, [Q01.4](#failure-case-disposition-for-public-review) owner retention and combined failure routing, and the F-04/F-05 client boundary. | Contrast busy, counted refusal, partial mutation and failure after acceptance with diagnostics off. | **Q01.1–4 and [UI scheduling authority](#ui-scheduling-authority) settled for the draft.** [Notification and service](#scheduler-notification) and [consumer timing](#clock-dependencies) settled. Exact types and owner mappings remain open. |
+| Q01 — What execution and failure contract bounds an opportunity and retires callbacks? | EI-004/005 | [Q01.1](#frame-failures-and-containment) applies ordinary frame rules and mandatory containment. [Q01.2](#initial-state-and-observation) keeps the model with the client and commits UI observation at publication. [Q01.3](#direct-frame-offer) carries transfer evidence in the synchronous offer result. | Review first-seal delivery, normalization under SPEC-009/013/014, [Q01.4](#failure-case-disposition-for-public-review) owner retention and [policy migration](#product-response-after-return), and [F-04/F-05 migration](#client-errors-at-integration-boundaries). | Contrast busy, counted refusal, partial mutation and failure after acceptance with diagnostics off. | **Q01.1–4 and [UI scheduling authority](#ui-scheduling-authority) settled for the draft.** [Notification and service](#scheduler-notification), [consumer timing](#clock-dependencies) and [client error ownership](#client-errors-at-integration-boundaries) settled. [Product response C](#product-response-after-return) selected. Exact types and owner mappings remain open. |
 | Q02 — Which uncancellable operations satisfy synchronous teardown? | EI-004/006/007 | [Synchronous start](#startup-authority-and-service) returns activation failure after cleanup. Host closes ordinary admission on terminal fault and completes shutdown through service. Retire all accesses synchronously or prove independent ownership. | Verify [platform delivery](#shutdown-delivery), last access and [safe public rejection](#public-lifecycle-entry). Two-phase retirement needs separate review. | Inject partial registration, idle fault, competing stop and late DMA. Check presentation authority after storage reuse. | **Q02 direction settled for the draft.** The product holds [stop intent during startup](#stop-intent-during-startup). Platform integration delivers service. Owner review and Q06 adapter qualification remain due. |
 | Q03 — What public assembly/bindings serve independent client applications and integration authors? | EI-001/002/003/007 | Client assembles all application dependencies. Frontend exposes declarative state, observation and actions. Platform Execution remains independent of Input and requires no session clock. [Working direction](#opportunity-and-device-progress) assigns device progress to participants and platform integration. A combined plan is optional in the runner. Assembly Validation checks compatibility before the factory supplies Host Core with verified bindings. | RFC-002/003 draft amendments; ADR-038 edge inventory and minimal export closure remain review work | Separately built client application uses a preset, substitutes input, reaches the same screen action via standard wake and binds exact resources; review every changed construction edge | **[Composition decision recorded](#q03-composition-decision).** Public access, graph review and running consumer proof remain open. No ADR or Spec change. |
 | Q04 — How are stack capabilities and screen requirements kept separate? | EI-006 and Host publication | Bounded typed façade; single GiftUICapabilities resolver; facts acquired outside pure validation; immutable Host snapshot; per-use implementation choices fixed at assembly and checked at admission | RFC-006 and RFC-002 placement amendment review; exact minimal scrolling vocabulary/representation remains open | Same region-only Host rejects required-scroll A, admits explicit-redraw B and independent C within validated capacities; test probe cleanup | **[Four decisions recorded](../reviews/rfc-013/q04/README.md#четыре-решения-для-rfc).** Public contract and owner review open. No global scrollMode or module re-export |
@@ -2822,7 +2915,7 @@ formal RFC approval. Simulated outcomes do not close evidence gates.
 
 | Register | Proposed resolution to review | Distinguishing evidence or judgement |
 | --- | --- | --- |
-| Q01 | Verify [Q01.2](#initial-state-and-observation) delivery and [scheduler authority](#ui-scheduling-authority) across the first seal. Check Analyzer timing at integration. Map [Q01.1](#frame-failures-and-containment) to the existing owner restrictions. Reconcile [Q01.3 normalization](#direct-frame-offer) and verify the result size. Verify Q01.4 preserves the first cause, the exact owner error and one safe disposition for combined faults. Verify shutdown preempts the frame wait. Verify [consumer handling of clock and timing failures](#clock-dependencies) under the existing disposition rules. | SPEC-001/009/010/013/014/015 owners check initial state, active-only execution, first routing, false acceptance and both error orders. RFC-005 checks F-01–06 without diagnostics. |
+| Q01 | Verify [Q01.2](#initial-state-and-observation) delivery and [scheduler authority](#ui-scheduling-authority) across the first seal. Check Analyzer timing at integration. Map [Q01.1](#frame-failures-and-containment) to the existing owner restrictions. Reconcile [Q01.3 normalization](#direct-frame-offer) and verify the result size. Verify Q01.4 preserves the first cause, the exact owner error and one safe disposition for combined faults. Check [client errors and partial mutation](#client-errors-at-integration-boundaries) independently of GiftUI admission failures. Verify [external product response](#product-response-after-return) without a policy callback. Verify shutdown preempts the frame wait. Verify [consumer handling of clock and timing failures](#clock-dependencies) under the existing disposition rules. | SPEC-001/009/010/013/014/015 owners check initial state, active-only execution, first routing, false acceptance and both error orders. RFC-005 checks F-01–06 without diagnostics. |
 | Q02 | Confirm [service delivery](#opportunity-and-device-progress), [controlled startup](#startup-authority-and-service) and [cleanup-only access](#failed-start-cleanup-ownership-and-failure-delivery). Check [stop after return](#stop-intent-during-startup) on both activation paths. Verify [rejection before owner entry](#public-lifecycle-entry) and [retention without service](#shutdown-delivery). | SPEC-015 and ADR-038/039 review authority and lifetime. Qualify actual adapters under Q06, including queued callbacks and blocked executors. |
 | Q03 | Specify the minimal work and outcome contracts for the selected [Frontend subsystem](#frontend-subsystem). Keep domain roles outside the reusable interface. Define Swift representations for the selected [Platform Execution Binding](#opportunity-and-device-progress) and verify [progress and exclusive access](#inter-frame-progress-checks) with and without Input. Specify how [Assembly Validation](#assembly-validation) results stay bound to the checked inputs. Review scoped access, UI workload, modeled eligibility, input and assets. | RFC-002/003 review exports and constructor edges. Demonstrate that equal reports cannot redirect work and stale contacts cannot activate a new binding. |
 | Q04 | Review [public screen declarations](#public-screen-contract) against the selected [endpoint handoff](#independent-endpoint-validation), safe optional probe exclusion and [ordered alternatives](rfc-006-capability-system-architecture.md#q04-composing-requirements). | Reconcile [mixed failure precedence](rfc-006-capability-system-architecture.md#q04-mixed-failure-precedence) with SPEC-004. Verify one resolution, reject a changed projection or device and isolate an over-budget redraw. |
@@ -2838,6 +2931,7 @@ These checks do not confer architecture approval.
 | [FW-010](../future-work/fw-010-backend-transport-submission-retry.md) | Defer post-handoff recovery. Revisit for a specific stack when a reproducible fault prevents a required level of availability or input coherence. |
 | [FW-013](../future-work/fw-013-fine-grained-failure-containment-recovery.md) | Revisit first-frame handling or coordinated recovery only when an ordinary frame rule fails a concrete requirement or measured recovery costs justify optimization. |
 | [FW-065](../future-work/fw-065-secondary-frame-failures.md) | Revisit reporting multiple failures per offer when a reproducible case shows the missing cause impedes diagnosis or a permitted client decision. |
+| [FW-068](../future-work/fw-068-raster-operation-coverage.md) | Keep all five operations. Revisit if an unused operation alone excludes a concrete adapter or causes a measured Static budget failure. |
 | [FW-067](../future-work/fw-067-cooperative-startup-cancellation.md) | Revisit cooperative cancellation if completing activation violates a measured time or energy budget, a product must prevent later effects, or activation becomes resumable. |
 | [FW-066](../future-work/fw-066-asynchronous-host-startup.md) | Revisit a separate request if dispatch to the owner cannot deliver startup, or resumable activation if an unavoidable dependency needs that same executor during activation. |
 | [FW-052](../future-work/fw-052-configuration-and-resource-advice.md) | Search across configurations and suggest changes to a developer. Revisit when a reproducible rejection has a known working alternative that developers struggle to discover. |
@@ -2866,7 +2960,7 @@ These checks do not confer architecture approval.
 | [FW-047](../future-work/fw-047-independent-host-and-application-lifetimes.md) | Independent application attachment and replacement within a live Host. Revisit when a concrete consumer needs to preserve the same session across roots. |
 | FW-035 | Generated frontends concern application authoring. Revisit if a concrete alternative frontend requires a generated graph. |
 | FW-038 | Revisit validation cost if a retained consumer exhibits a measured bottleneck. |
-| FW-041 | Public Host failure ownership is an **open blocker** above. Resolve it before adopting dependent public interfaces. |
+| FW-041 | [Client error ownership](#client-errors-at-integration-boundaries) is settled for the draft. Owner mappings and migration evidence still block adoption of dependent public interfaces. |
 
 Registry operation, third-party certification and separate release pipelines remain excluded product choices; no such delivery is proposed. Existing deferred records below preserve the concrete simulator, resource and migration questions.
 

@@ -6,7 +6,7 @@ status: draft
 authors:
   - Yauheni Lychkouski
 created: 2026-08-15
-updated: 2026-12-27
+updated: 2026-12-29
 proposal:
   - PROPOSAL-007
   - PROPOSAL-004
@@ -37,6 +37,7 @@ related_future_work:
   - FW-018
   - FW-050
   - FW-051
+  - FW-068
 related_explorations: []
 related_spikes:
   - SPIKE-001
@@ -99,6 +100,13 @@ under SPEC-004. The representation, cross-family constraints and public API
 remain open. [FW-008](../future-work/fw-008-generalized-component-traits.md)
 continues to cover generalized discovery and extensibility. This amendment
 does not change accepted ADRs or Specs.
+
+**Q04 · 29 December 2026.** Under [application independence](rfc-013-external-application-and-backend-integration.md#application-independence),
+the resolver needs no client identity. The [operation set check](../reviews/rfc-013/q03/client-composition.md#проверка-независимости-от-analyzer)
+confirmed that SPEC-004 requires all five operations even for a UI without
+lines. Preserve this stack requirement and SPEC-014 adapter coverage.
+Screen alternatives cannot relax it. The maintainer deferred any change
+to the minimum pending a concrete compatibility or resource constraint.
 
 ### Q04 composing requirements
 
@@ -966,6 +974,9 @@ catalogue and resolution need are established.
 
 ## Deferred and Follow-up Work
 
+- [FW-068](../future-work/fw-068-raster-operation-coverage.md) preserves the
+  choice between fixed and workload-specific operation coverage if an
+  unused operation blocks a viable adapter or exceeds a measured budget.
 - [SPIKE-001](../spikes/spike-001-tiled-one-shot-capability-fixtures.md)
   records positive bounded one-shot tiled-path evidence and independent
   pixel-encoding and submission-lifetime compatibility rejection. Its

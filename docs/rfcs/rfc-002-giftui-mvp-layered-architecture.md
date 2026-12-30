@@ -136,6 +136,27 @@ names/signatures and product selection follow Specification review; neither a
 stable foreign binary ABI nor one package per board/profile combination is
 selected.
 
+**Q01 · 29 December 2026.** Under [product response C](rfc-013-external-application-and-backend-integration.md#product-response-after-return)
+the reusable Host takes no residual product policy at construction and
+requests no product decision during execution. The caller acts on the
+returned outcome. Review the current SPEC-015 `residualPolicy` role and
+its construction edges under ADR-038 before changing the approved graph.
+The MVP policy dependency described below remains the current baseline.
+
+**Q01/Q03 · 29 December 2026.** [Client errors](rfc-013-external-application-and-backend-integration.md#client-errors-at-integration-boundaries)
+stay in client code even when a client adapter runs inside a UI step.
+The proposed Runtime and Host interfaces require no client error type,
+opaque error payload or client error handler. Retain the current SPEC-013/015
+transport until the affected contracts are amended.
+
+**Q03 · 29 December 2026.** Apply [application independence](rfc-013-external-application-and-backend-integration.md#application-independence)
+to the reusable Host, Backend and Input. The [MVP review](../reviews/rfc-013/q03/client-composition.md#проверка-независимости-от-analyzer)
+found Analyzer workload checks and a panel calibration justified by specific
+control positions. Keep product acceptance at the integration boundary.
+Validate UI and device limits for each assembly and calibrate touch against
+the panel. Retain the MVP guarantees below and review SPEC-001/015 before
+moving any checks.
+
 **Q02 · 29 December 2026.** The product or its runner invokes
 [synchronous `start()`](rfc-013-external-application-and-backend-integration.md#startup-authority-and-service)
 on the authorized context. Assembly and scheduler registration can precede

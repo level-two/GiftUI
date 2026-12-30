@@ -18,6 +18,25 @@ is [RFC-013 Open Questions](../../rfcs/rfc-013-external-application-and-backend-
 
 ## Current handoff
 
+**29 December 2026 · [Q01 product response, option C](checkpoint-6/lifecycle.md#реакция-продукта-после-возврата).**
+R6-03 / C09, C11–12 / F-03, F-06. The reusable Host requires no policy
+table or callback. The product acts after safe return. Verify combined
+faults without product input and [map the existing policy and graph](../../rfcs/rfc-013-external-application-and-backend-integration.md#product-response-after-return)
+under I4-08 before adopting the new boundary.
+
+**29 December 2026 · [Q01/Q03 client errors](q03/client-composition.md#ошибки-клиентского-кода).**
+C06–07 / C12, I4-08 / I4-AC-009. F-04/F-05 ownership is settled for
+the draft, including client code at integration boundaries. Review the
+[existing rejection transport and migration](../../rfcs/rfc-013-external-application-and-backend-integration.md#client-errors-at-integration-boundaries)
+before changing SPEC-013/015. Verify partial effects independently of the client cause.
+
+**29 December 2026 · [Q03/Q04 application independence](../../rfcs/rfc-013-external-application-and-backend-integration.md#application-independence).**
+R6-05 / R6-12–13. Check reusable Host, Backend and Input with a changed
+client and with a changed UI workload separately. Analyzer keeps its
+integration gates. The five-operation raster requirement stays in force.
+[FW-068](../../future-work/fw-068-raster-operation-coverage.md) records
+when adapter exclusion or measured resource cost would warrant review.
+
 **29 December 2026 · [Q01/Q03 timing ownership](q03/platform-execution.md#часы-и-временные-требования).**
 C02 / C06–08 / C10 / C12–13, REQ-17–19 / 22 / 24. [Clock dependencies](../../rfcs/rfc-013-external-application-and-backend-integration.md#clock-dependencies)
 belong to consumers. Verify event-only service, substitution of a timed
