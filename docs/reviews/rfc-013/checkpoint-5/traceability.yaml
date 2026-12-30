@@ -113,7 +113,7 @@ requirements:
     cases: [T03, T04, T05]
     external_check: null
   REQ-12:
-    section: choosing-a-screen-within-the-validated-workload
+    section: declared-needs-and-setup-outcomes
     needs: [R03.3, R04.3, R05.2, R06.4]
     related_outcomes: [EI-006]
     cp1_questions: [Q04]

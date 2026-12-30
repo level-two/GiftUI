@@ -69,7 +69,7 @@ policy cannot express adequately.
 
 ## Competing uses at assembly
 
-**29 December 2026 · [RFC-013 Q04](../rfcs/rfc-013-external-application-and-backend-integration.md#public-screen-contract).**
+**29 December 2026 · [RFC-013 Q04](../rfcs/rfc-013-external-application-and-backend-integration.md#ui-requirements-and-conditional-use).**
 Two components might each prefer the only hardware scroll window. A
 fixed combination using redraw for one component could satisfy both.
 Finding a feasible combination is a separate question from optimizing

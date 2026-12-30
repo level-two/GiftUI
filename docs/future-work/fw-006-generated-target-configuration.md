@@ -95,7 +95,7 @@ This proposal adds no generator or device-side topology check to I4.
 
 ## Optional UI workload bounds
 
-**29 December 2026 · [RFC-013 Q04](../rfcs/rfc-013-external-application-and-backend-integration.md#public-screen-contract).**
+**29 December 2026 · [RFC-013 Q04](../rfcs/rfc-013-external-application-and-backend-integration.md#ui-requirements-and-conditional-use).**
 Component policies, explicit supplier bounds and the bounded inputs to
 Assembly Validation allow tools to derive some workload facts independently
 of Host Core. [SPIKE-076](../spikes/spike-076-static-requirement-discovery.md)

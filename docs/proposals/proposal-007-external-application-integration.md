@@ -6,7 +6,7 @@ status: accepted
 authors:
   - codex
 created: 2026-10-05
-updated: 2026-12-27
+updated: 2026-12-30
 proposal: []
 related_rfcs:
   - RFC-013
@@ -69,6 +69,15 @@ prototype. Recreating it would give a poor measure of what an application
 author must own. The revised Constraints and EI-003 assess the supported
 workflow directly. RFC-013 Q07 and ITERATION-004 revision 16 follow this
 decision. The target matrix and Analyzer requirements remain unchanged.
+
+**Effective capabilities amendment accepted · 30 December 2026.**
+Eugene [approved separate requirement sets](../iterations/iteration-003-review/proposal-007-acceptance.md#effective-capabilities-amendment)
+on one stack configuration. The previous evidence and scope at `d6678549`
+kept independent content usable on the same Host after rejecting a strict
+use. That left a declared need unmet in a running session. The revised
+check requires complete coverage before activation and a visible notice
+when the stack selects a permitted alternative. EI-001–008 and the
+iteration commitments remain unchanged.
 
 ## Problem
 
@@ -155,7 +164,7 @@ Use a deterministic Test Host with an injected clock, scripted input, controlled
 
 | Obligation | Verification and passing result |
 | --- | --- |
-| Effective capabilities | Keep the controller fixed and swap a scrolling adapter for a region-write adapter. The application and configuration tool agree on the resolved support for each assembly. The required-scroll screen identifies the configuration and limiting adapter, the optional-scroll screen selects redraw, and the independent screen still runs. For a probe-dependent capability, observe the pending result before startup and the resolved result after the probe. |
+| Effective capabilities | Keep the controller fixed and replace its scrolling adapter with a region-write adapter. Compare separate sets of application requirements on the same region-only configuration. A requires hardware scroll, B prefers it but permits redraw, and C needs no scroll. A+B+C fails before activation and identifies A, the configuration and the limiting adapter. B+C reports the substitution and starts if the combined workload fits. C alone starts without a scroll dependency. The application integration and configuration tool agree on each result. For a probe-dependent capability, observe the pending result before startup and the resolved result after the probe. |
 | Resource declarations | Lend a buffer to the driver and follow both references to one reservation with a declared capacity, owner and lifetime. An opaque driver reports its private storage cost as unknown. |
 | Reproducible target profile | Give a second developer the recorded release inputs. From a clean checkout they reproduce the component versions, board revision, buffering policy and limits. Compare the declared configuration with startup observations and identify claims that still require a hardware probe. Repeat after the single-component update in EI-006. |
 
@@ -198,7 +207,9 @@ Consider a display transfer in progress when firmware requests shutdown. Until c
 
 Validate the provision against the selected component’s requirements before advertising the configuration as usable. A busy bus or failed transfer is an operational result and does not by itself change the effective capability set.
 
-For example, a controller may support hardware scrolling while its selected adapter exposes only region writes. A screen requiring hardware scrolling must receive a diagnostic. An analyzer that permits redraw can choose that fallback and account for its cost. A screen with no scrolling requirement can continue to use the same Host.
+The client declares its needs. The stack selects implementations and reports the outcome. If a declared need cannot be met, fail the build, assembly or startup before activation. If a preferred implementation cannot be used but a permitted alternative satisfies the required behavior and resource limits, report the substitution and proceed. The application need not query graphics support or select an implementation at runtime.
+
+For example, a region-write adapter can prevent use of hardware scrolling even when the controller supports it. A strict hardware requirement then prevents startup. A component permitting software redraw can run if the stack can provide it within the validated limits. Exercise these cases using [separate requirement sets](#evidence-for-each-host-obligation).
 
 **Resource declarations.** Distinguish what a component requires, what the assembly supplies and what has been verified. Identify each reservation’s capacity, region, provider, owner, permitted consumer and release condition. Check alignment and accessibility where the driver requires them. Firmware may lend a suitably placed buffer and delegate bus access to an existing arbiter. Attribute costs to the runtime, integration or external platform as appropriate. Preserve the Static allocation guarantees through setup, frame processing and teardown. A borrowed buffer refers to its original reservation. A driver may have opaque private costs, which remain explicitly unknown. For example, a tightly packed 240 × 320 RGB565 frame declares 150 KiB of pixel storage. This value follows from the configuration and covers that buffer alone.
 

@@ -9,7 +9,7 @@
 | Граница | Предложение | Как попытаться его опровергнуть |
 | --- | --- | --- |
 | [Кадр](../../../rfcs/rfc-013-external-application-and-backend-integration.md#direct-frame-offer) | Вызывать endpoint напрямую внутри разрешённого шага. Факт передачи подтверждает владелец, который видит первый необратимый эффект. | Одинаковая ошибка производителя до и после записи первого тайла. Контрольный случай — ложное принятие без передачи. T13–15. |
-| [Возможности](../../../rfcs/rfc-013-external-application-and-backend-integration.md#independent-endpoint-validation) | До активации независимо описать ограничения endpoint. Один раз разрешить вклады сборки, сверить результат, затем проверить тождество созданной привязки. | После пробы открыть устройство заново с тем же описанием. Разрешить альтернативу, которая превышает лимит на одну операцию. T03–05. |
+| [Возможности](../../../rfcs/rfc-013-external-application-and-backend-integration.md#independent-endpoint-validation) | До активации независимо описать ограничения endpoint. Один раз разрешить вклады сборки, сверить результат, затем проверить тождество созданной привязки. | После пробы открыть устройство заново с тем же описанием. Проверить отказ при превышении бюджета последней допустимой реализации на одну операцию. T03–05. |
 | [Ошибка запуска](../../../rfcs/rfc-013-external-application-and-backend-integration.md#failed-start-cleanup-ownership-and-failure-delivery) | После failed доступна только очистка. Возвращать первичную ошибку, когда все зависимые обращения завершены. | При регистрации поставить callback в очередь и вернуть ошибку. Переиспользовать адрес после возврата start и попытаться доставить старый callback. T07–08. |
 
 ## Что требуется решить при ревью
@@ -37,7 +37,7 @@
 | REQ-09 · Смена транспорта | [Интерфейс транспорта](../../../rfcs/rfc-013-external-application-and-backend-integration.md#common-coordination-and-raster-specific-composition) | C01, C10 | T02, T14 |
 | REQ-10 · Допуск конфигурации | [Порядок проверок](../../../rfcs/rfc-013-external-application-and-backend-integration.md#independent-endpoint-validation) | C02, C12 | T03, T05 |
 | REQ-11 · Свойства устройства | [Проба и состояние](../../../rfcs/rfc-013-external-application-and-backend-integration.md#independent-endpoint-validation) | C04, C12 | T03, T04, T05 |
-| REQ-12 · Требования отдельного экрана | [Варианты нагрузки](../../../rfcs/rfc-013-external-application-and-backend-integration.md#choosing-a-screen-within-the-validated-workload) | C04, C12 | T05 |
+| REQ-12 · Заявленные потребности UI | [Варианты нагрузки](../../../rfcs/rfc-013-external-application-and-backend-integration.md#declared-needs-and-setup-outcomes) | C04, C12 | T05 |
 | REQ-13 · Пригодность памяти | [Проверка резервов](../../../rfcs/rfc-013-external-application-and-backend-integration.md#memory--binary-size) | C02, C03 | T05, T06, T15 |
 | REQ-14 · Стоимость и профиль | [Учёт ресурсов](../../../rfcs/rfc-013-external-application-and-backend-integration.md#memory--binary-size) | C03 | T06, T19, T24 |
 | REQ-15 · Ресурсы приложения | [Привязка ресурсов](../../../rfcs/rfc-013-external-application-and-backend-integration.md#replaceable-input-and-application-resource-bindings) | C01, C02, C03 | T05, T06 |

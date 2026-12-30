@@ -22,7 +22,7 @@ target_milestone: null
 
 # SPIKE-076: Static Requirement Discovery from View Types
 
-Evidence for [RFC-013 Q04](../rfcs/rfc-013-external-application-and-backend-integration.md#public-screen-contract).
+Evidence for [RFC-013 Q04](../rfcs/rfc-013-external-application-and-backend-integration.md#ui-requirements-and-conditional-use).
 The [review](../reviews/rfc-013/q04/public-contract.md) discusses implications
 for the API. No protocol change is approved.
 

@@ -54,11 +54,11 @@ findings:
     requirements: [REQ-03, REQ-05, REQ-19, REQ-26, REQ-27]
     section: deterministic-replay-across-bindings
   R6-08:
-    title: "Дорогой запасной экран"
+    title: "Стоимость запасной реализации"
     disposition: decision_pending
     questions: [Q04]
     requirements: [REQ-10, REQ-11, REQ-12, REQ-13]
-    section: choosing-a-screen-within-the-validated-workload
+    section: declared-needs-and-setup-outcomes
   R6-09:
     title: "Выбор реализации и проба"
     disposition: decision_pending

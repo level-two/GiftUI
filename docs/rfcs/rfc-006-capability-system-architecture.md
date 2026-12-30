@@ -6,7 +6,7 @@ status: draft
 authors:
   - Yauheni Lychkouski
 created: 2026-08-15
-updated: 2026-12-29
+updated: 2026-12-30
 proposal:
   - PROPOSAL-007
   - PROPOSAL-004
@@ -70,13 +70,14 @@ owns when they are invoked and which validated inputs reach them.
 | Operation | Inputs and decision | Lifetime |
 | --- | --- | --- |
 | **Capability Resolution** | Apply mandatory stack requirements to owner contributions and explicit policy. Check technical compatibility before preferences. Produce an effective selection with bounds or a typed reason for absence. | Assembly Validation is the single caller during Host assembly. An earlier validation failure makes zero calls. A successful selection stays fixed for the assembled session. |
-| **Requirement Evaluation** | Evaluate explicitly permitted alternatives against the snapshot and their validated workloads and resources. | During Host assembly, retain the choice or local rejection for each declared use. Later screen requests read the result and check admission. |
+| **Requirement Evaluation** | Evaluate explicitly permitted alternatives against the snapshot and their validated workloads and resources. | During assembly select for every declared use or fail the assembly. Report substitutions. Changing application navigation never triggers another selection. |
 
 Each component declares its own facts through an adapter. No contributor
 can establish an end-to-end guarantee alone. Host Core consumes the validated
 configuration and handles operational outcomes. Busy, disconnection and
-failure leave the capability snapshot unchanged. A screen rejection alone
-does not invalidate the session or reject unrelated workloads.
+failure leave the capability snapshot unchanged. A rejected candidate
+eliminates just that implementation. A declared need with no conforming
+implementation prevents the session from becoming active.
 
 **Maintainer decision on supplier scope · 2026-12-23.** GiftUI owns the
 capability catalogue and each family's definition. A supplier can implement
@@ -105,13 +106,13 @@ does not change accepted ADRs or Specs.
 the resolver needs no client identity. The [operation set check](../reviews/rfc-013/q03/client-composition.md#проверка-независимости-от-analyzer)
 confirmed that SPEC-004 requires all five operations even for a UI without
 lines. Preserve this stack requirement and SPEC-014 adapter coverage.
-Screen alternatives cannot relax it. The maintainer deferred any change
+UI alternatives cannot relax it. The maintainer deferred any change
 to the minimum pending a concrete compatibility or resource constraint.
 
 ### Q04 composing requirements
 
-**Maintainer decision · 2026-12-26.** Client order determines preference
-among explicitly permitted alternatives. Select the first matching both the
+**Maintainer decision · 2026-12-26.** The declared order determines
+preference among explicitly permitted alternatives. Select the first matching both the
 semantic requirements and its own validated workload. The [four decisions](../reviews/rfc-013/q04/README.md#четыре-решения-для-rfc)
 also settle the endpoint handoff, optional probes and mixed failure priority
 for the draft. Existing ADRs and specifications remain in force.
@@ -122,18 +123,18 @@ decisions. Their ordering has different meanings.
 | Decision | Who supplies the order | What may change |
 | --- | --- | --- |
 | Resolve a configured stack | GiftUI applies the family rules and the product's permitted set and preferences | Select a technically complete path once. Contributor registration order is immaterial. |
-| Evaluate one screen | Client policy orders acceptable variants. Choosing an adaptive component can adopt its documented order. | Choose the first complete, jointly admissible variant for this workload. Never rank unrelated screens against one another. |
-| Explain a rejection | The owner of the failed check supplies the reason | Preserve the first mandatory failure. For a rejected screen keep the reason for each permitted variant in client order. |
+| Evaluate one declared use | The chosen component defines its permitted implementations in documented order. | Choose the first complete, jointly admissible variant for this workload. Never rank unrelated uses against one another. |
+| Explain a rejection | The owner of the failed check supplies the reason | Preserve the first mandatory failure. For a rejected use keep the reason for each permitted variant in declared order. |
 
 **Stack selection.** A condition that must influence the winning realization
 belongs in the mandatory inputs before applying preferences. Consider full
 and tiled output. If only tiled can meet a required submission bound, a
-preference for full output cannot make it eligible. An optional screen
-cannot constrain this selection merely by being declared first. If the
+preference for full output cannot make it eligible. The first use in
+traversal order receives no priority over other uses. If the
 current vocabulary cannot express a restriction, [Host validation](rfc-013-external-application-and-backend-integration.md#independent-endpoint-validation)
 must reject a mismatched endpoint. It cannot try another realization.
 
-**Screen selection.** Use a finite ordered list of alternatives. Every
+**UI implementation selection.** Use a finite ordered list of alternatives. Every
 condition within one alternative must hold on the same compatible path and
 the same validated workload. In particular, "hardware scroll" and "touch"
 may both be available separately while the binding cannot map touches to
@@ -160,11 +161,15 @@ and device handles outside `GiftUICapabilities` per ADR-019. A valid choice
 requires both answers for the **same** variant. Skip a preferred but
 over-budget variant if a later permitted one passes. Return no choice if
 none passes. Missing or stale evidence never counts as success. The
-application decides which screen to request.
+application controls navigation within its root view.
 
-An alternative returns all eligible variants and leaves the final choice to
-the client. This supports a late product preference but requires the client
-and tools to repeat a selection step and recheck the selected identity.
+**Alternative rejected for this scope · 30 December 2026.** Returning all
+eligible variants for a late client choice would duplicate selection and
+make product code responsible for matching graphics implementations to
+validated uses. The stack selects one implementation for every declared use or fails
+setup. A lower-ranked permitted choice is a successful selection with a
+notice identifying the preferred path, actual choice and limiting reason.
+Failure to meet a strict constraint cannot be downgraded to a notice.
 The selected order makes the choice reproducible. A fixed-size scan visits at most
 the declared variants and their conditions. Validate separately any permitted
 overlap during transitions. Static storage and execution costs require
@@ -209,7 +214,7 @@ different choices. Changing an implementation requires a new assembly.
 
 **Maintainer decision · 2026-12-29 · Option C for declarations.**
 The component defines the required behavior and ordered alternatives.
-[Frontend](rfc-002-giftui-mvp-layered-architecture.md#portable-screen-declarations)
+[Frontend](rfc-002-giftui-mvp-layered-architecture.md#portable-ui-declarations)
 prepares their requirements, supplemented where needed by application
 and supplier guarantees. Composition binds each alternative to its own
 workload evidence. GiftUICapabilities evaluates the resulting bounded
@@ -223,8 +228,8 @@ evidence and preserve the declared order among eligible choices.
 The component can prefer hardware scrolling where the whole path supports
 the requested region, axis, clipping and pointer mapping. Otherwise it can
 use a permitted redraw implementation within its own validated budget.
-Adopting the component adopts this documented policy. The client need not
-reconstruct it for every screen. "Best" means first eligible under the
+Adopting the component adopts this documented policy. Only the stack
+selects the implementation. "Best" means first eligible under the
 policy. Measured cost optimization remains outside this rule.
 
 `HardwareScroll` would require hardware support. A specialized
@@ -235,33 +240,32 @@ a capability family, resolver, supplier extension or platform import.
 Frontend describes the alternatives. GiftUICapabilities evaluates them
 against the frozen snapshot and matching eligibility evidence. Backend
 realizes the admitted behavior. No view interrogates drivers or reruns
-stack resolution. See the [shared limit case](rfc-013-external-application-and-backend-integration.md#public-screen-contract).
+stack resolution. See the [shared limit case](rfc-013-external-application-and-backend-integration.md#ui-requirements-and-conditional-use).
 
 ### Q04 public result proposal
 
-Keep three different questions visible through the [application projection](rfc-002-giftui-mvp-layered-architecture.md#portable-screen-declarations).
+**Scope clarified · 30 December 2026.** The three questions below distinguish
+assembly evidence from operational checks. The application integration can
+inspect the assembly outcome as required by PROPOSAL-007. The [portable UI](rfc-002-giftui-mvp-layered-architecture.md#portable-ui-declarations)
+has no runtime graphics availability query. The form of reporting remains open.
 
 | Question | Bounded answer | Authority |
 | --- | --- | --- |
 | What does this stack support? | Effective behavior and bounds or a typed reason for absence | A read-only observation. A single supported behavior cannot admit a workload. |
-| Which declared variant fits? | The first eligible variant in client order or rejection with reasons tied to the permitted variants | Evaluation of the declaration against the checked composition. A saved answer grants no right to execute. |
-| Can this workload run now? | Admission or a rejection for this request, including stale bindings or an invalid session phase | The [session boundary](rfc-013-external-application-and-backend-integration.md#public-screen-contract) checks current authority. No resolver call. |
+| Which declared variant fits? | The first eligible variant in declared order, with notice of substitution, or failure if none fits | Evaluation of the declaration against the checked composition. A saved answer grants no right to execute. |
+| Can this workload run now? | Admission or a rejection for this request, including stale bindings or an invalid session phase | The [session boundary](rfc-013-external-application-and-backend-integration.md#ui-requirements-and-conditional-use) checks current authority. No resolver call. |
 
-These are distinct meanings. They need not be three public methods.
-An adaptive component can consume the selected implementation internally
-without requiring application code to switch on it. The client can act on a
-rejection without inspecting driver types. Preserve the limiting role,
-configuration and detailed per-variant causes for integration and tooling.
-A stale request cannot be reported as missing hardware. This proposal
-does not add an ambient capability lookup to view evaluation.
+The adaptive component uses its fixed selection internally. Preserve the
+limiting role, configuration and per-variant causes for diagnostics and
+tooling. A stale binding cannot be reported as missing hardware.
 
 ## Capability scope clarification — 2026-12-23
 
 The [client composition decision](rfc-013-external-application-and-backend-integration.md#client-composition-and-declarative-ui)
 clarifies the target-host terminology in Context. The original boundary
 kept target identity out of portable UI. Preserve it when a client replaces
-a concrete data source. The client declares UI requirements and permitted
-fallbacks. GiftUICapabilities evaluates those requirements against the UI
+a concrete data source. The client declares UI needs through components.
+GiftUICapabilities evaluates their permitted alternatives against the UI
 stack. No domain component discovery, repository health probe or use-case
 selection belongs in that process. Verify that changing a data provider
 alone leaves resolution unchanged for identical UI inputs. A changed
@@ -279,13 +283,19 @@ The new draft does not revoke accepted ADRs or change approved Specs. Those
 remain the implementation authority. This amendment is post-MVP under accepted
 PROPOSAL-007, not an expansion of the historical MVP milestone below.
 
-### Immutable stack capabilities and independent screen requirements
+### Immutable stack capabilities and UI requirements
+
+**Q04 · 30 December 2026.** Following the [root view decision](rfc-013-external-application-and-backend-integration.md#root-view-and-navigation),
+apply the rules below to uses in the application hierarchy. Screen requests
+in the earlier example at `d6678549` coupled requirement evaluation to
+navigation even for a nested feature. The [setup rule](rfc-013-external-application-and-backend-integration.md#declared-needs-and-setup-outcomes)
+now covers all declared needs before activation.
 
 Consider a bounded typed application façade and the smallest fixture-driven
 extension for required hardware scrolling and explicitly permitted redraw.
 `GiftUICapabilities` remains the sole owner of capability resolution and the
-rules applying screen requirements/fallback policy. GiftUI does not re-export
-that module. The façade projects typed requests/results without creating a
+rules applying UI requirements and fallback policy. GiftUI does not re-export
+that module. The integration projects assembly results without creating a
 second resolver or leaking component identity into portable feature flags.
 Concrete façade placement/types require coordinated SPEC-002/004/015 review.
 
@@ -296,22 +306,17 @@ activation. Unresolved required facts prevent activation; operational health and
 busy status do not mutate the frozen snapshot. Record configured inputs separately
 from physical unit/probe/session observations. No live re-resolution is introduced.
 
-During assembly apply each declared screen's requirements and fallback
-policy to that same snapshot using capability-owner rules. Activation
-uses the recorded result. On a region-write-only adapter behind a scroll-capable
-controller, hardware scroll resolves unavailable. Screen A requiring it is rejected
-before its workload starts. Screen B explicitly permitting redraw activates on
-**the same Host** if its prevalidated resource envelope permits it; an independent
-screen likewise remains usable. There is no Host-wide `scrollMode` that binds all
-screens to A's or B's policy. Applying requirements is not a second resolution of
-the stack. A changed composition or larger capacity requires fresh assembly.
+For a fixed region-write adapter, compare separate application requirements.
+Strict hardware scrolling prevents activation. A component accepting redraw
+can run together with independent content if the combined workload fits.
+Report the substitution. Neither changing branches nor reading that report
+triggers another resolution. See the [A/B/C review](../reviews/rfc-013/q04/README.md#проверка-наборов-требований)
+for the change from the earlier same-session example.
 
-Alternatives: controller Boolean union overclaims support; Host-wide fallback
-couples independent screens; mutable snapshot violates existing lifetime rules.
-The recommended separation retains the single pure owner and finite Static
-values/workspace. Verify A/B/independent screens on one Host, probe failure and
-rollback, application/tool result agreement, unsuitable redraw capacity and
-component replacement. These are proposed checks, not demonstrated outcomes.
+A union of controller and adapter flags overclaims support. A Host-wide
+`scrollMode` erases per-use requirements. Verify one resolution per assembly
+reaching that stage, probe cleanup, application/tool agreement and refusal
+when the only permitted alternative exceeds the budget.
 
 The original one-family MVP catalogue below is retained as historical rationale;
 this post-MVP amendment proposes a narrowly scoped extension. ADR-017–020 and

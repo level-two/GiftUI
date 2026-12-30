@@ -6,7 +6,7 @@ status: draft
 authors:
   - Yauheni Lychkouski
 created: 2026-08-14
-updated: 2026-12-29
+updated: 2026-12-30
 proposal:
   - PROPOSAL-007
   - PROPOSAL-003
@@ -232,7 +232,7 @@ inputs before implementation. No new role or upward edge is approved.
 | Normalized input | external adapter → standard admission operation | Call-time submit is operational if arguments supplied only at call time; required bound callback/backing remains a constructor input and needs explicit edge review |
 | Wake integration | platform binding → wakeRequester, runtime admission notification | Keep one typed binding; distinguish installation/construction from operational notifications, exact identity/lifetime through quiescence |
 | Source bridge/display | product-owned handle/transport → selected adapter/endpoint factory | Trace all required handle, callback, staging and configuration origins; external resource not representable in existing role model is an amendment question, not an omitted edge |
-| Capability façade | portable declarations → integration adapter → capability owner, then read-only results → client | Review [projection and import direction](#portable-screen-declarations). Retain snapshot lifetime and binding checks on the integration side. |
+| Capability façade | portable declarations → integration adapter → capability owner, then assembly results → application integration | Review [projection and import direction](#portable-ui-declarations). Retain snapshot lifetime and binding checks on the integration side. |
 
 Acceptance evidence: a separately built consumer first assembles a preset,
 then substitutes an input source through public APIs, keeps the same screen,
@@ -268,13 +268,30 @@ test integration. Host Core and portable UI have no dependency on it.
 The physical rules below remain in force pending ADR-033 and
 SPEC-009/011/014/015 review.
 
-### Portable screen declarations
+### Portable UI declarations
+
+**Q04 · 30 December 2026.** The application supplies its root view and
+controls navigation through its view hierarchy and state. A change from
+dashboard to details uses the same root integration. The [Host boundary](rfc-013-external-application-and-backend-integration.md#root-view-and-navigation)
+requires no screen identity, registry or navigation request. The earlier
+screen examples at `d6678549` describe application behavior.
+
+**Q04 · client boundary · 30 December 2026.** A condition such as
+`if showHistory` reflects application state. It says nothing about the
+importance of history to the product or the availability of graphics
+operations. Portable UI declares behavior by using components. GiftUI
+provides no runtime graphics availability query, availability wrapper or
+client implementation switch in this design. [Selection](rfc-006-capability-system-architecture.md#q04-adaptive-and-strict-components)
+belongs to the stack even when an external event changes the branch.
+Cover declared uses across supported states before activation, including
+an initially hidden branch. A permitted fallback is reported during setup.
+An unmet need fails setup. See [Q04 outcomes](rfc-013-external-application-and-backend-integration.md#declared-needs-and-setup-outcomes).
 
 **Q04 maintainer decision · 2026-12-29 · Option C for declarations.**
 Preserve the [SPEC-002 public contract](../specs/spec-002-portable-foundation.md#public-contract).
 The UI author selects a component and adopts its documented behavior and
 permitted implementations. Frontend prepares the available requirements
-before [Assembly Validation](rfc-013-external-application-and-backend-integration.md#public-screen-contract).
+before [Assembly Validation](rfc-013-external-application-and-backend-integration.md#ui-requirements-and-conditional-use).
 Simple UI with sufficient evidence needs no handwritten inventory.
 
 Compiler-inferred `Body` and typed child positions can supply hints.

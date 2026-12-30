@@ -100,3 +100,25 @@ on all three Static targets. No reconstruction of the earlier setup is due.
 [Q07](../../rfcs/rfc-013-external-application-and-backend-integration.md#client-setup-and-adapter-replacement)
 records the proposed checks. Analyzer behavior, resource and timing
 requirements remain in force. Approval covers the criterion change only.
+
+## Effective capabilities amendment
+
+On 30 December 2026 Eugene explicitly approved replacing the same-Host
+A/B/C check in [PROPOSAL-007](../../proposals/proposal-007-external-application-integration.md#evidence-for-each-host-obligation)
+with different application requirements on one fixed stack configuration.
+
+> Да. С A запуск отклоняется, с B и C стек сообщает о перерисовке и запускается
+
+The prior [configured Host obligations](../../proposals/proposal-007-external-application-integration.md#configured-host-obligations)
+at `d6678549` aimed to preserve unrelated UI after local rejection. This
+would leave a declared use unsupported and require handling a later attempt
+to display it. Now every declared need must be covered before activation,
+including needs in conditional UI. The stack reports a permitted substitution
+without requiring a client decision. A strict requirement still fails setup
+if it cannot be met.
+
+[RFC-013 Q04](../../rfcs/rfc-013-external-application-and-backend-integration.md#declared-needs-and-setup-outcomes),
+RFC-002, RFC-006 and the [review cases](../../reviews/rfc-013/q04/README.md#проверка-наборов-требований)
+carry the change through REQ-12, C04, T05 and R6-08. This acceptance changes
+the Proposal example and evidence only. Iteration scopes, RFC approval,
+accepted ADRs, approved Specifications and implementation gates are unchanged.

@@ -73,6 +73,13 @@ features:
     # 2026-12-26 RFC-013 Q05 working descriptor model, Opaque settings and deferred FW-053/054: docs/reviews/rfc-013/q05/README.md
     # 2026-12-26 RFC-013 Q05 resource review: docs/reviews/rfc-013/q05/README.md and docs/future-work/fw-052-configuration-and-resource-advice.md
     # 2026-12-26 RFC-013 Q05 review and FW-006 boundary: docs/reviews/rfc-013/q05/README.md
+    # 2026-12-30 PROPOSAL-007 effective capabilities amendment / RFC-013 Q04 / REQ-12, C04, T05, R6-08.
+    # docs/iterations/iteration-003-review/proposal-007-acceptance.md#effective-capabilities-amendment
+    # docs/reviews/rfc-013/q04/README.md#проверка-наборов-требований
+    # 2026-12-30 RFC-013 / RFC-002 / RFC-006 Q04 graphics selection (C04, R6-08).
+    # docs/reviews/rfc-013/q04/public-contract.md#выбор-графической-реализации
+    # 2026-12-30 RFC-013 / RFC-002 / RFC-006 Q04 root view and navigation (EI-003, REQ-12, C04, R6-08).
+    # docs/reviews/rfc-013/q04/public-contract.md#корневое-представление-и-навигация
     # 2026-12-29 RFC-013 / RFC-006 Q04 retains joint validation of declared alternatives.
     # Automatic search deferred to docs/future-work/fw-007-cost-aware-capability-planning.md#competing-uses-at-assembly
     # 2026-12-29 RFC-013 / RFC-002 / RFC-006 Q04 option C for UI declarations (R6-08).
