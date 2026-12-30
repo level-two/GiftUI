@@ -21,6 +21,7 @@ features:
   # Prior approved baseline 87490c93 retained in each RFC; accepted ADRs/Specs unchanged.
   # November answers and companion amendments: docs/reviews/rfc-013/answers-and-companion-amendments.md.
   external-application-integration:
+    # 2026-12-30 RFC-013 stage 1 inventory, review only: docs/reviews/rfc-013/inventory/README.md
     # 2026-12-29 RFC-013 / RFC-002 / RFC-005 Q01 external product response C (R6-03, FW-041 F-03/F-06, I4-08).
     # docs/rfcs/rfc-013-external-application-and-backend-integration.md#product-response-after-return
     # 2026-12-29 RFC-013 / RFC-002 / RFC-005 Q01/Q03 client errors (FW-041 F-04/F-05, I4-08 / I4-AC-009).

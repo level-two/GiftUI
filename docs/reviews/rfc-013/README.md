@@ -18,6 +18,13 @@ is [RFC-013 Open Questions](../../rfcs/rfc-013-external-application-and-backend-
 
 ## Current handoff
 
+**30 December 2026 · [Stage 1 target architecture inventory](inventory/README.md).**
+Read the [maps](inventory/maps.md), [boundary index](inventory/boundaries.md)
+and [open decisions](inventory/decisions.md) against the
+[chronology and owner constraints](inventory/reconciliation.md).
+This review uses `67a94de6` after the Q04 reporting amendment. Discuss the
+inventory before developing the contracts. RFC-013 remains draft.
+
 **30 December 2026 · [Q04 reporting, option C](q04/public-contract.md#результаты-для-инструментов).**
 [FW-069](../../future-work/fw-069-capability-inspection.md) defers the public
 projection and independent inspection from Q03 to the first consuming tool.

@@ -1,0 +1,91 @@
+# Navigation for this review only. Join CP5 requirements by C number.
+# Each list indexes relevant responsibilities, not a normative construction graph.
+baseline: 67a94de64e9906bbdd1630df52a42e4ae5c43f7c
+date: "2026-12-30"
+branch: iteration-004-host
+feature: external-application-integration
+iteration: ITERATION-004
+approved_scope_revision: 16
+proposal: PROPOSAL-007
+rfc: RFC-013
+path: docs/rfcs/rfc-013-external-application-and-backend-integration.md
+stage: 1
+review_only: true
+prior_indexes:
+  requirements: docs/reviews/rfc-013/checkpoint-5/traceability.yaml
+  findings: docs/reviews/rfc-013/checkpoint-6/traceability.yaml
+files:
+  X: clients.md
+  V: clients.md
+  A: composition.md
+  F: participants.md
+  B: participants.md
+  I: participants.md
+  E: execution.md
+  C: boundaries.md
+  U: boundaries.md
+  D: decisions.md
+  G: reconciliation.md
+contracts:
+  C01:
+    entries: [A01, A02, A03, A04, A05, A06, A07, A08, A09, X01, X02, X03, X11, F02, F03]
+    views: [U01, U02, U04, U11]
+  C02:
+    entries: [A08, A09, A10, A11, A12, A16, A17, A24, A25, A26, A27, A28, A29, E01, B02]
+    views: [U02, U04, U05, U07, U09]
+  C03:
+    entries: [A11, A12, A13, A14, A15, F05, F08, F10, B05, B07, B09, B12, X11, X12]
+    views: [U02, U04, U05, U07]
+  C04:
+    entries: [A07, A17, A18, A19, A20, A21, A22, A23, A24, A29, F03, F12, B01, B06, X13]
+    views: [U01, U02, U05, U09]
+  C05:
+    entries: [E01, E02, E03, E04, E05, E09, E10, A26, A27, A28, X01, X04, X06]
+    views: [U02, U03]
+  C06:
+    entries: [X04, X06, X07, X08, X10, I04, E09, E13, E14, E15, F07]
+    views: [U01, U03, U06]
+  C07:
+    entries: [E02, E03, E06, E07, E08, E09, E10, E11, E13, E15, E16, E18, F01, F04, F06, F07, F08, F09, F10, F11, F12, F14, F15, X04, X05, X09, X10]
+    views: [U01, U03, U06]
+  C08:
+    entries: [I01, I02, I03, I04, E15, E16, B11, B12, F14, F15, V05]
+    views: [U06, U08]
+  C09:
+    entries: [E16, E17, E18, E19, E20, F11, F12, F13, F14, B01, B02, B03, B04, B07]
+    views: [U05, U08]
+  C10:
+    entries: [B03, B04, B05, B06, B07, B08, B09, B10, B11, B12, A14, A28, E11, E12, E18, E19, I01, X11]
+    views: [U03, U04, U05, U06, U08]
+  C11:
+    entries: [E02, E05, E06, E09, E12, E14, E23, E24, X01, X06, X08, X11, X12, A13, A14, A27, A28, B07, B11, B12]
+    views: [U02, U03, U04, U05, U06, U07, U08]
+  C12:
+    entries: [E03, E05, E17, E19, E20, E21, E22, E23, X02, X08, X09, A29, B11]
+    views: [U01, U03, U05, U08, U09]
+  C13:
+    entries: [V01, V02, V03, V04, V05, V06, E10, E11, I02, I03, B06, X13]
+    views: [U08]
+  C14:
+    entries: [A01, A02, A03, A04, A30, A31, A32, X13, V06]
+    views: [U09, U10, U12]
+# CP5 records these without a session contract.
+external_checks:
+  REQ-02: [U02, U11]
+  REQ-28: [U11]
+  REQ-31: [U10, U12]
+  REQ-32: [U10, U12]
+open_questions:
+  D01: [C09, C10, U05, G07]
+  D02: [C02, C03, C05, C11, U02, U03, U04, G04, G09]
+  D03: [C05, C06, C07, U01, G04]
+  D04: [C06, C07, C10, U03, G06]
+  D05: [C07, C08, U01, G05]
+owner_review:
+  Q01: [G01, G04, G06]
+  Q02: [G04, G09, G11]
+  Q03: [G03, G04, G05, G07, G09, G11]
+  Q04: [G02, G03, G10]
+  Q05: [G08, G10]
+  Q06: [G08, G09, G11]
+  Q07: [G07, G08]

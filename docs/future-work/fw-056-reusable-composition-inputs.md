@@ -9,7 +9,8 @@ created: 2026-12-27
 updated: 2026-12-30
 source:
   - RFC-013
-related_future_work: []
+related_future_work:
+  - FW-069
 related_explorations: []
 related_spikes: []
 promoted_to: []
