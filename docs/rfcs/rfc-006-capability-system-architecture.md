@@ -38,6 +38,7 @@ related_future_work:
   - FW-050
   - FW-051
   - FW-068
+  - FW-069
 related_explorations: []
 related_spikes:
   - SPIKE-001
@@ -244,10 +245,12 @@ stack resolution. See the [shared limit case](rfc-013-external-application-and-b
 
 ### Q04 public result proposal
 
-**Scope clarified · 30 December 2026.** The three questions below distinguish
-assembly evidence from operational checks. The application integration can
-inspect the assembly outcome as required by PROPOSAL-007. The [portable UI](rfc-002-giftui-mvp-layered-architecture.md#portable-ui-declarations)
-has no runtime graphics availability query. The form of reporting remains open.
+**Q04 reporting · 30 December 2026.** At `5c6736ca` the draft considered
+a public façade for the results below. The maintainer chose option C and
+deferred its design to [FW-069](../future-work/fw-069-capability-inspection.md) with the
+first consuming tool. Keep these distinctions inside the stack. The
+integration communicates [setup outcomes](rfc-013-external-application-and-backend-integration.md#declared-needs-and-setup-outcomes).
+No new public query or inspection operation is needed for these checks.
 
 | Question | Bounded answer | Authority |
 | --- | --- | --- |
@@ -256,8 +259,9 @@ has no runtime graphics availability query. The form of reporting remains open.
 | Can this workload run now? | Admission or a rejection for this request, including stale bindings or an invalid session phase | The [session boundary](rfc-013-external-application-and-backend-integration.md#ui-requirements-and-conditional-use) checks current authority. No resolver call. |
 
 The adaptive component uses its fixed selection internally. Preserve the
-limiting role, configuration and per-variant causes for diagnostics and
-tooling. A stale binding cannot be reported as missing hardware.
+limiting reason and role for a reported substitution or failure. The
+integration identifies the actual binding. A stale binding cannot be reported
+as missing hardware.
 
 ## Capability scope clarification — 2026-12-23
 
@@ -291,13 +295,11 @@ in the earlier example at `d6678549` coupled requirement evaluation to
 navigation even for a nested feature. The [setup rule](rfc-013-external-application-and-backend-integration.md#declared-needs-and-setup-outcomes)
 now covers all declared needs before activation.
 
-Consider a bounded typed application façade and the smallest fixture-driven
-extension for required hardware scrolling and explicitly permitted redraw.
-`GiftUICapabilities` remains the sole owner of capability resolution and the
-rules applying UI requirements and fallback policy. GiftUI does not re-export
-that module. The integration projects assembly results without creating a
-second resolver or leaking component identity into portable feature flags.
-Concrete façade placement/types require coordinated SPEC-002/004/015 review.
+Use the smallest fixture-driven vocabulary for the hardware scroll and
+redraw example. `GiftUICapabilities` owns resolution and evaluation of
+declared alternatives. The integration reports the setup outcome. Portable
+UI receives no runtime graphics query or re-export of resolver types.
+The tool-facing projection belongs to [the deferred option](#q04-public-result-proposal).
 
 Acquire needed platform facts outside pure Host validation. The product/platform
 binding owns side effects and synchronous cleanup; pass owned immutable facts
@@ -309,22 +311,22 @@ from physical unit/probe/session observations. No live re-resolution is introduc
 For a fixed region-write adapter, compare separate application requirements.
 Strict hardware scrolling prevents activation. A component accepting redraw
 can run together with independent content if the combined workload fits.
-Report the substitution. Neither changing branches nor reading that report
-triggers another resolution. See the [A/B/C review](../reviews/rfc-013/q04/README.md#проверка-наборов-требований)
+Report the substitution. Changing branches and reporting the outcome
+never trigger another resolution. See the [A/B/C review](../reviews/rfc-013/q04/README.md#проверка-наборов-требований)
 for the change from the earlier same-session example.
 
 A union of controller and adapter flags overclaims support. A Host-wide
 `scrollMode` erases per-use requirements. Verify one resolution per assembly
-reaching that stage, probe cleanup, application/tool agreement and refusal
-when the only permitted alternative exceeds the budget.
+reaching that stage, probe cleanup and refusal when the only permitted
+alternative exceeds the budget. Check application/tool agreement with FW-069.
 
 The original one-family MVP catalogue below is retained as historical rationale;
 this post-MVP amendment proposes a narrowly scoped extension. ADR-017–020 and
 SPEC-004 remain authoritative until the later acceptance/amendment steps.
 RFC-006 owns vocabulary/resolution; RFC-013 owns Host admission/publication;
 RFC-002 owns import placement. Each evaluates its boundary without treating a
-sibling draft as authority. Review the exact minimal vocabulary and façade
-placement under Q04 before declaring the amendment approved.
+sibling draft as authority. Review the minimal vocabulary and setup outcome
+boundary under Q04 before declaring the amendment approved.
 
 [Maintainer answers and amendment routing](../reviews/rfc-013/answers-and-companion-amendments.md)
 record the current review scope. The retained sections below describe the
@@ -1004,6 +1006,9 @@ diagnostic fields, and byte budgets are Specification questions after the
 catalogue and resolution need are established.
 
 ## Deferred and Follow-up Work
+
+- [FW-069](../future-work/fw-069-capability-inspection.md) defers public capability inspection
+  until a consuming tool needs to compare or reproduce effective results.
 
 - [FW-068](../future-work/fw-068-raster-operation-coverage.md) preserves the
   choice between fixed and workload-specific operation coverage if an

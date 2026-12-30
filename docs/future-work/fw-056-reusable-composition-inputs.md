@@ -6,7 +6,7 @@ status: captured
 authors:
   - codex
 created: 2026-12-27
-updated: 2026-12-29
+updated: 2026-12-30
 source:
   - RFC-013
 related_future_work: []
@@ -65,8 +65,9 @@ convey live grants or a validation verdict.
 **29 December 2026 · [Q03 option A](../reviews/rfc-013/q03/conclusion.md#единая-операция-сборки).**
 Replaying settings and retaining verified inputs are separate needs. The
 [public assembly operation](../rfcs/rfc-013-external-application-and-backend-integration.md#public-assembly-operation)
-keeps verified inputs internal. Independent inspection covers planning.
-An inactive assembly covers delayed startup.
+keeps verified inputs internal. An inactive assembly covers delayed startup.
+On 30 December the maintainer deferred independent inspection for planning
+to [FW-069](fw-069-capability-inspection.md).
 
 Revisit a typed handoff only if a concrete integration must validate now,
 cannot yet construct the participants, and repeating validation later

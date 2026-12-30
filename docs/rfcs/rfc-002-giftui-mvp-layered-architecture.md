@@ -59,6 +59,7 @@ related_future_work:
   - FW-016
   - FW-017
   - FW-063
+  - FW-069
 related_explorations: []
 related_spikes: []
 supersedes: []
@@ -200,8 +201,8 @@ SPEC-015 target obligations remain in force.
 **Q03 · 29 December 2026 · option A.** The [public assembly operation](rfc-013-external-application-and-backend-integration.md#public-assembly-operation)
 keeps validation, construction and verification together for both preset
 and explicit inputs. Integration authors can supply components through
-their typed contracts without wiring the validator to the factory. A
-separate report supports inspection only. Activation still requires `start()`.
+their typed contracts without wiring the validator to the factory.
+Activation still requires `start()`.
 
 **Q03 · 29 December 2026.** Under [participant access after assembly](rfc-013-external-application-and-backend-integration.md#participant-access-after-assembly),
 the concrete assembly supplies verified session bindings to Host Core.
@@ -232,7 +233,7 @@ inputs before implementation. No new role or upward edge is approved.
 | Normalized input | external adapter → standard admission operation | Call-time submit is operational if arguments supplied only at call time; required bound callback/backing remains a constructor input and needs explicit edge review |
 | Wake integration | platform binding → wakeRequester, runtime admission notification | Keep one typed binding; distinguish installation/construction from operational notifications, exact identity/lifetime through quiescence |
 | Source bridge/display | product-owned handle/transport → selected adapter/endpoint factory | Trace all required handle, callback, staging and configuration origins; external resource not representable in existing role model is an amendment question, not an omitted edge |
-| Capability façade | portable declarations → integration adapter → capability owner, then assembly results → application integration | Review [projection and import direction](#portable-ui-declarations). Retain snapshot lifetime and binding checks on the integration side. |
+| Capability declarations and setup outcomes | portable declarations → integration adapter → capability owner, then assembly results → application integration | Review [setup reporting and import direction](#portable-ui-declarations). Retain snapshot lifetime and binding checks on the integration side. |
 
 Acceptance evidence: a separately built consumer first assembles a preset,
 then substitutes an input source through public APIs, keeps the same screen,
@@ -311,10 +312,13 @@ prove compile-time generation or authorize a change to the `View` protocol.
 Compare a framework witness with generated metadata under SPEC-006,
 including opaque returns, unknown wrappers and Static costs.
 
-An adapter at the integration boundary can see the portable projection
-and `GiftUICapabilities`. It translates the declaration and projects the
-outcome without reimplementing selection. Neither module needs to import
-the other. Keep snapshot access, validated workload bindings, raw probe
+**Q04 reporting · 30 December 2026.** At `5c6736ca` Q03 included an
+independent report and Q04 considered a public façade. The maintainer
+deferred both to [FW-069](../future-work/fw-069-capability-inspection.md) for the
+first tool needing inspection. The integration translates declarations
+and reports setup outcomes without reimplementing selection. Neither
+`GiftUI` nor `GiftUICapabilities` needs to import the other. Keep snapshot
+access, validated workload bindings, raw probe
 observations and diagnostic provenance out of the portable types. Do not
 re-export resolver types through aliases or generic constraints.
 
@@ -1482,6 +1486,9 @@ Specifications remain required before implementation of their public
 contracts.
 
 ## Deferred and Follow-up Work
+
+- [FW-069](../future-work/fw-069-capability-inspection.md) defers public capability inspection
+  until a consuming tool needs to compare or reproduce effective results.
 
 - [FW-063](../future-work/fw-063-additional-runtime-profile.md) preserves the
   second-profile question. Revisit when a concrete product cannot meet its

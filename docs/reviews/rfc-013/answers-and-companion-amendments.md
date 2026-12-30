@@ -46,6 +46,11 @@ that no companion RFC was being changed.
 
 ## Companion scope
 
+> **30 December 2026.** The table records the November baseline. The
+> [Q04 review](q04/public-contract.md#результаты-для-инструментов) defers
+> the public façade and standalone inspection to [FW-069](../../future-work/fw-069-capability-inspection.md).
+> Requirements now cover all declared uses before activation.
+
 | RFC | Draft amendment | Existing authority kept |
 | --- | --- | --- |
 | [RFC-002](../../rfcs/rfc-002-giftui-mvp-layered-architecture.md#rfc-013-companion-amendment--2026-11-28) | Focused public assembly/import boundary and ADR-038 edge review | ADR-007/008/038, SPEC-002 and owner contracts |

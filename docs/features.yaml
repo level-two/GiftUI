@@ -73,6 +73,9 @@ features:
     # 2026-12-26 RFC-013 Q05 working descriptor model, Opaque settings and deferred FW-053/054: docs/reviews/rfc-013/q05/README.md
     # 2026-12-26 RFC-013 Q05 resource review: docs/reviews/rfc-013/q05/README.md and docs/future-work/fw-052-configuration-and-resource-advice.md
     # 2026-12-26 RFC-013 Q05 review and FW-006 boundary: docs/reviews/rfc-013/q05/README.md
+    # 2026-12-30 RFC-013 / RFC-006 / RFC-002 Q04 reporting option C, Q03 assembly, EI-006, REQ-11/12, C04, T05, R6-08.
+    # Setup outcomes retained. Tool inspection and notice delivery deferred to docs/future-work/fw-069-capability-inspection.md
+    # docs/reviews/rfc-013/q04/public-contract.md#результаты-для-инструментов
     # 2026-12-30 PROPOSAL-007 effective capabilities amendment / RFC-013 Q04 / REQ-12, C04, T05, R6-08.
     # docs/iterations/iteration-003-review/proposal-007-acceptance.md#effective-capabilities-amendment
     # docs/reviews/rfc-013/q04/README.md#проверка-наборов-требований

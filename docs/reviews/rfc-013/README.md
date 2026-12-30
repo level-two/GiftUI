@@ -18,6 +18,12 @@ is [RFC-013 Open Questions](../../rfcs/rfc-013-external-application-and-backend-
 
 ## Current handoff
 
+**30 December 2026 · [Q04 reporting, option C](q04/public-contract.md#результаты-для-инструментов).**
+[FW-069](../../future-work/fw-069-capability-inspection.md) defers the public
+projection and independent inspection from Q03 to the first consuming tool.
+Keep setup outcomes and evidence for EI-006. Tool agreement remains unverified.
+This updates the earlier façade proposals and inspection checks below.
+
 **30 December 2026 · [Q04 root view and navigation](q04/public-contract.md#корневое-представление-и-навигация).**
 EI-003 / REQ-12 / C04 / R6-08. Application navigation needs no screen
 request to Host. [The stack selects graphics implementations](q04/public-contract.md#выбор-графической-реализации)
@@ -26,8 +32,9 @@ The [accepted amendment](../../iterations/iteration-003-review/proposal-007-acce
 replaces earlier same-Host checks, including the historical B1 disposition
 below. Compare [separate requirement sets](q04/README.md#проверка-наборов-требований)
 on a fixed configuration. Fail setup for unmet needs, report permitted
-substitutions and proceed. Public reporting details and implementation
-evidence remain open.
+substitutions and proceed. [Notice delivery](../../future-work/fw-069-capability-inspection.md#substitution-notices)
+is deferred until a supported component needs it. Implementation evidence
+remains open.
 
 **29 December 2026 · [Q01 product response, option C](checkpoint-6/lifecycle.md#реакция-продукта-после-возврата).**
 R6-03 / C09, C11–12 / F-03, F-06. The reusable Host requires no policy
@@ -56,7 +63,7 @@ binds the evidence per alternative before validation. Check opaque
 components and unresolved geometry under Q06. [Joint validation](q04/public-contract.md#совместимость-и-поиск-комбинаций)
 remains mandatory. [FW-007](../../future-work/fw-007-cost-aware-capability-planning.md#competing-uses-at-assembly)
 defers automatic combination search until independent choices block a
-supported workload with a proven feasible fixed assignment. Public reporting remains open. R6-08 still needs independent client proof.
+supported workload with a proven feasible fixed assignment. R6-08 still needs independent client proof.
 
 **29 December 2026 · [Q01/Q03 timing ownership](q03/platform-execution.md#часы-и-временные-требования).**
 C02 / C06–08 / C10 / C12–13, REQ-17–19 / 22 / 24. [Clock dependencies](../../rfcs/rfc-013-external-application-and-backend-integration.md#clock-dependencies)
@@ -78,7 +85,7 @@ under I4-06.
 C01–04 / C05, REQ-01 / 06–07 / 10–11 / 13 / 16, EI-003, I4-AC-003/007.
 The [public operation](../../rfcs/rfc-013-external-application-and-backend-integration.md#public-assembly-operation)
 keeps checked inputs with the factory through verification of both routes.
-Check that a prior inspection cannot authorize a changed workload or
+Check that a prior success cannot authorize a changed workload or
 substituted binding. [FW-056](../../future-work/fw-056-reusable-composition-inputs.md#checked-inputs-across-calls)
 records when to reconsider a separate handoff.
 
@@ -358,7 +365,7 @@ formatting edits, as preparation history; it is not the current question status.
 | Q01 public execution/failure boundary     | Preserve singular wake and exact owner containment/rejection; expose focused product outcomes instead of copied analyzer catalogues            | Review F-01–06 mapping, bounded outcomes and failed-start policy; do not lose partial-mutation/publication/handoff semantics                                        |
 | Q02 teardown/driver admission             | Retain synchronous teardown; drain Host-owned access with independent progress or detach independently owned platform work with no Host access | Confirm adapter admission rules. Same-loop live Host backing is incompatible; choose a separate SPEC-015 two-phase amendment only if required                       |
 | Q03 public composition/bindings           | Focused public typed assembly, presets and source bridge including input and exact resource binding, versus minimal wrapper                    | Approve boundary/ADR-038 graph treatment and SPEC-005 access route; exact names/signatures follow Spec, actual independent build remains required                   |
-| Q04 capability façade and owner extension | Bounded typed façade plus minimal required-scroll/explicit-redraw resolver amendment, versus integration-only exposure                         | Confirm one resolver, no re-export, pre-workload choice and immutable result; check separate requirement sets on one configuration; reconcile probe order with pure validation |
+| Q04 capability outcomes and owner extension | Bounded setup outcome and required-scroll/explicit-redraw example. Tool inspection is deferred to FW-069                         | Confirm one resolver, no re-export, pre-workload choice and immutable result; check separate requirement sets on one configuration; reconcile probe order with pure validation |
 | Q05 supported configurations and evidence | Named variants/overrides with exact configuration plus unit/session observation lineage, versus wider unsupported claims                       | Name support/release owners and accepted evidence envelope; any I4 delivery expansion needs separate scope disposition                                              |
 
 Q06 is an explicit adoption/feasibility gate for actual foreign and strict

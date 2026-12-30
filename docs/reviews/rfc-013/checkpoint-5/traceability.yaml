@@ -103,6 +103,8 @@ requirements:
     contracts: [C02, C12]
     cases: [T03, T05]
     external_check: null
+  # 2026-12-30 Q04, C04 / T05: setup outcomes retained. Independent inspection and public reporting for tools deferred.
+  # docs/future-work/fw-069-capability-inspection.md, docs/reviews/rfc-013/q04/public-contract.md#результаты-для-инструментов
   REQ-11:
     section: independent-endpoint-validation
     needs: [R03.3, R06.4, R10.3]
